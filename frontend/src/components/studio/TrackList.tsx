@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject, UIEventHandler } from "react";
-import { StudioTrack, TRACK_LANE_HEIGHT } from "@/lib/studio";
+import { StudioTrack, TRACK_LANE_HEIGHT, isAudioTrack } from "@/lib/studio";
 import { cn } from "@/lib/cn";
 import type { Instrument } from "@/lib/types";
 
@@ -53,16 +53,20 @@ export function TrackList({
                 <label className="pl-3 text-[10px] text-zinc-500">
                   <span className="sr-only">{track.name} instrument</span>
                   <select
-                    value={track.instrumentId}
+                    value={isAudioTrack(track) ? "audio-input" : track.instrumentId}
+                    disabled={isAudioTrack(track)}
                     onChange={(event) => onInstrument(track.id, event.target.value)}
-                    className="w-full rounded border border-zinc-800 bg-zinc-950 px-1 py-0.5 text-[11px] text-zinc-200"
+                    className="w-full rounded border border-zinc-800 bg-zinc-950 px-1 py-0.5 text-[11px] text-zinc-200 disabled:opacity-70"
                   >
-                    {instruments.length === 0 ? <option value={track.instrumentId}>{track.instrumentId}</option> : null}
-                    {instruments.map((instrument) => (
-                      <option key={instrument.id} value={instrument.id}>
-                        {instrument.name}
-                      </option>
-                    ))}
+                    {isAudioTrack(track) ? <option value="audio-input">Microphone audio</option> : null}
+                    {!isAudioTrack(track) && instruments.length === 0 ? <option value={track.instrumentId}>{track.instrumentId}</option> : null}
+                    {!isAudioTrack(track)
+                      ? instruments.map((instrument) => (
+                          <option key={instrument.id} value={instrument.id}>
+                            {instrument.name}
+                          </option>
+                        ))
+                      : null}
                   </select>
                 </label>
                 <div className="flex items-center gap-1 pl-3">

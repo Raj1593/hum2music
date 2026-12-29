@@ -224,11 +224,11 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
           <h2 className="text-3xl font-semibold tracking-tight">Record & import</h2>
           <p className="mt-2 max-w-2xl text-sm text-zinc-400">
             Capture a hum or vocal from the microphone, or import an audio file. Takes can be replayed here. In the studio
-            they are placed on the armed track. Pitch conversion is not available yet.
+            they are placed on the Vocal / Hum track. Pitch conversion is not available yet.
           </p>
         </div>
       ) : (
-        <p className="text-xs text-zinc-500">New takes land on the armed track and play with the transport.</p>
+        <p className="text-xs text-zinc-500">New takes land on the Vocal / Hum track and play with the transport.</p>
       )}
 
       <Panel className="p-4">

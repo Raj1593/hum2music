@@ -1,5 +1,5 @@
 import type { MidiNote, StudioTrack } from "@/lib/studio";
-import { defaultTracks, seedNotes } from "@/lib/studio";
+import { defaultTracks, isAudioTrack, isMidiTrack, normalizeTrack, seedNotes } from "@/lib/studio";
 
 export const SESSION_VERSION = 1;
 export const PENDING_INSTRUMENT_KEY = "hum2music.pendingInstrument";
@@ -57,15 +57,35 @@ export function loadSession(projectId?: string | null): StudioSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StudioSession;
     if (parsed.version !== SESSION_VERSION || !Array.isArray(parsed.tracks)) return null;
-    return parsed;
+    return normalizeSession(parsed);
   } catch {
     return null;
   }
 }
 
+export function normalizeSession(session: StudioSession): StudioSession {
+  const tracks = session.tracks.map((track) => normalizeTrack(track));
+  const notesByTrack = { ...session.notesByTrack };
+  for (const track of tracks) {
+    if (isAudioTrack(track)) {
+      delete notesByTrack[track.id];
+    }
+  }
+  const audioTrack = tracks.find((track) => isAudioTrack(track));
+  const takes = session.takes.map((take) => {
+    const owner = tracks.find((track) => track.id === take.trackId);
+    if (audioTrack && owner && isMidiTrack(owner)) {
+      return { ...take, trackId: audioTrack.id };
+    }
+    return take;
+  });
+  return { ...session, tracks, notesByTrack, takes };
+}
+
 export function saveSession(session: StudioSession): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(sessionKey(session.projectId), JSON.stringify(session));
+  const normalized = normalizeSession(session);
+  window.localStorage.setItem(sessionKey(normalized.projectId), JSON.stringify(normalized));
 }
 
 export function readActiveProjectId(): string | null {
@@ -88,7 +108,13 @@ export function loadActiveSession(): StudioSession {
 }
 
 export function recordingDestination(session: StudioSession): StudioTrack | undefined {
-  return session.tracks.find((track) => track.armed) ?? session.tracks.find((track) => track.id === session.selectedTrackId);
+  const tracks = session.tracks.map((track) => normalizeTrack(track));
+  return (
+    tracks.find((track) => track.armed && isAudioTrack(track)) ??
+    tracks.find((track) => isAudioTrack(track)) ??
+    tracks.find((track) => track.armed) ??
+    tracks.find((track) => track.id === session.selectedTrackId)
+  );
 }
 
 export type CapturedTakeInput = {

@@ -15,12 +15,13 @@ import {
   loadSession,
   loadTakeBlob,
   readPendingInstrument,
+  normalizeSession,
   saveSession,
   writeActiveProjectId,
   type StudioSession,
   type TakeMeta,
 } from "@/lib/session-store";
-import { STEPS_PER_BEAT, TOTAL_STEPS, type MidiNote, type StudioClip, type StudioTrack } from "@/lib/studio";
+import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, type MidiNote, type StudioClip, type StudioTrack } from "@/lib/studio";
 import type { Instrument, Project } from "@/lib/types";
 
 type Dock = "piano" | "record";
@@ -49,9 +50,10 @@ export function StudioWorkspace({ projectId }: Props) {
   sessionRef.current = session;
 
   const persist = useCallback((next: StudioSession) => {
-    sessionRef.current = next;
-    setSession(next);
-    saveSession(next);
+    const normalized = normalizeSession(next);
+    sessionRef.current = normalized;
+    setSession(normalized);
+    saveSession(normalized);
   }, []);
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function StudioWorkspace({ projectId }: Props) {
     const pending = readPendingInstrument();
     if (pending) {
       stored.tracks = stored.tracks.map((track) =>
-        track.id === stored.selectedTrackId ? { ...track, instrumentId: pending } : track,
+        track.id === stored.selectedTrackId && !isAudioTrack(track) ? { ...track, instrumentId: pending } : track,
       );
       clearPendingInstrument();
     }
@@ -104,16 +106,20 @@ export function StudioWorkspace({ projectId }: Props) {
       .then((next) => {
         setProject(next);
         setSession((current) => {
-          const merged: StudioSession = {
+          const merged = normalizeSession({
             ...current,
             projectId,
             tempoBpm: current.tempoBpm || next.tempo_bpm,
             tracks: current.tracks.map((track, index) => {
               const remote = next.tracks[index];
               if (!remote) return track;
-              return { ...track, name: remote.name, instrumentId: track.instrumentId || remote.instrument_id };
+              return {
+                ...track,
+                name: remote.name,
+                instrumentId: isAudioTrack(track) ? track.instrumentId : track.instrumentId || remote.instrument_id,
+              };
             }),
-          };
+          });
           saveSession(merged);
           return merged;
         });
@@ -161,9 +167,11 @@ export function StudioWorkspace({ projectId }: Props) {
   }, [playing]);
 
   const engineTakes = useCallback((): EngineTake[] => {
+    const audioTrackIds = new Set(sessionRef.current.tracks.filter((track) => isAudioTrack(track)).map((track) => track.id));
     return sessionRef.current.takes.flatMap((take) => {
       const buffer = buffersRef.current.get(take.id);
-      return buffer ? [{ id: take.id, trackId: take.trackId, startStep: take.startStep, buffer }] : [];
+      if (!buffer || !audioTrackIds.has(take.trackId)) return [];
+      return [{ id: take.id, trackId: take.trackId, startStep: take.startStep, buffer }];
     });
   }, []);
 
@@ -226,6 +234,8 @@ export function StudioWorkspace({ projectId }: Props) {
   }
 
   function updateNotes(notes: MidiNote[]) {
+    const selected = session.tracks.find((track) => track.id === session.selectedTrackId);
+    if (!selected || isAudioTrack(selected)) return;
     persist({
       ...session,
       notesByTrack: { ...session.notesByTrack, [session.selectedTrackId]: notes },
@@ -252,7 +262,9 @@ export function StudioWorkspace({ projectId }: Props) {
     }));
   }, [session]);
 
-  const selectedNotes = session.notesByTrack[session.selectedTrackId] ?? [];
+  const selectedTrack = session.tracks.find((track) => track.id === session.selectedTrackId);
+  const selectedIsAudio = selectedTrack ? isAudioTrack(selectedTrack) : false;
+  const selectedNotes = selectedIsAudio ? [] : (session.notesByTrack[session.selectedTrackId] ?? []);
   const projectName = project?.name ?? "Untitled session";
 
   return (
@@ -296,7 +308,9 @@ export function StudioWorkspace({ projectId }: Props) {
               updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, volume } : track)))
             }
             onInstrument={(id, instrumentId) =>
-              updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, instrumentId } : track)))
+              updateTracks((tracks) =>
+                tracks.map((track) => (track.id === id && !isAudioTrack(track) ? { ...track, instrumentId } : track)),
+              )
             }
           />
         </div>
@@ -324,7 +338,13 @@ export function StudioWorkspace({ projectId }: Props) {
         </div>
         <div className="min-h-0 flex-1 overflow-hidden">
           {dock === "piano" ? (
-            <PianoRoll notes={selectedNotes} playhead={playhead} onChange={updateNotes} />
+            selectedIsAudio ? (
+              <div className="flex h-full items-center px-4 text-sm text-zinc-400">
+                Vocal / Hum plays recorded microphone audio only. Select a MIDI track to edit piano-roll notes.
+              </div>
+            ) : (
+              <PianoRoll notes={selectedNotes} playhead={playhead} onChange={updateNotes} />
+            )
           ) : (
             <div className="h-full overflow-auto">
               <RecordDeck compact takes={session.takes} onTake={(take) => void handleTake(take)} />
@@ -338,7 +358,7 @@ export function StudioWorkspace({ projectId }: Props) {
 
 function clipsForTrack(track: StudioTrack, notes: MidiNote[], takes: TakeMeta[], tempoBpm: number): StudioClip[] {
   const clips: StudioClip[] = [];
-  if (notes.length > 0) {
+  if (!isAudioTrack(track) && notes.length > 0) {
     const start = Math.min(...notes.map((note) => note.startStep));
     const end = Math.max(...notes.map((note) => note.startStep + note.durationSteps));
     clips.push({
@@ -349,7 +369,7 @@ function clipsForTrack(track: StudioTrack, notes: MidiNote[], takes: TakeMeta[],
       kind: "midi",
     });
   }
-  for (const take of takes.filter((item) => item.trackId === track.id)) {
+  for (const take of takes.filter((item) => item.trackId === track.id && isAudioTrack(track))) {
     const lengthSteps = Math.max(STEPS_PER_BEAT, Math.round(take.duration / (60 / tempoBpm / STEPS_PER_BEAT)));
     clips.push({
       id: take.id,

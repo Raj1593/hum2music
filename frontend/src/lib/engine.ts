@@ -1,5 +1,4 @@
-import { STEPS_PER_BEAT, TOTAL_STEPS, type MidiNote, type StudioTrack } from "@/lib/studio";
-
+import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, isMidiTrack, type MidiNote, type StudioTrack } from "@/lib/studio";
 
 export type EngineTake = {
   id: string;
@@ -15,6 +14,21 @@ type PlayOptions = {
   tracks: StudioTrack[];
   notesByTrack: Record<string, MidiNote[]>;
   takes: EngineTake[];
+};
+
+export type TrackPlaybackInspect = {
+  trackId: string;
+  kind: "midi" | "audio";
+  gain: number;
+  midiSources: number;
+  audioSources: number;
+  rms: number;
+};
+
+type ScheduledSource = {
+  trackId: string;
+  kind: "midi" | "audio";
+  node: AudioScheduledSourceNode;
 };
 
 function midiToFreq(pitch: number): number {
@@ -37,12 +51,14 @@ export class StudioEngine {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
   private trackGains = new Map<string, GainNode>();
-  private sources: AudioScheduledSourceNode[] = [];
+  private trackAnalysers = new Map<string, AnalyserNode>();
+  private sources: ScheduledSource[] = [];
   private voices: GainNode[] = [];
   private startedAt = 0;
   private startStep = 0;
   private tempoBpm = 120;
   private looping = true;
+  private playGeneration = 0;
   playing = false;
 
   async ensure(): Promise<AudioContext> {
@@ -70,6 +86,7 @@ export class StudioEngine {
 
   async play(options: PlayOptions): Promise<void> {
     const context = await this.ensure();
+    const generation = ++this.playGeneration;
     this.stopSources();
     this.tempoBpm = options.tempoBpm;
     this.looping = options.looping;
@@ -81,8 +98,11 @@ export class StudioEngine {
     const stepSeconds = secondsPerStep(options.tempoBpm);
     const remainingSteps = Math.max(0, TOTAL_STEPS - options.playhead);
     const windowSeconds = remainingSteps * stepSeconds;
+    const tracksById = new Map(options.tracks.map((track) => [track.id, track]));
 
     for (const track of options.tracks) {
+      this.trackGain(track.id);
+      if (!isMidiTrack(track)) continue;
       const notes = options.notesByTrack[track.id] ?? [];
       for (const note of notes) {
         this.scheduleNote(track, note, options.playhead, stepSeconds, windowSeconds);
@@ -90,12 +110,19 @@ export class StudioEngine {
     }
 
     for (const take of options.takes) {
+      const track = tracksById.get(take.trackId);
+      if (!track || !isAudioTrack(track)) continue;
       this.scheduleTake(take, options.playhead, stepSeconds, windowSeconds);
+    }
+
+    if (generation !== this.playGeneration) {
+      this.stopSources();
     }
   }
 
   pause(): number {
     const playhead = this.currentPlayhead();
+    this.playGeneration += 1;
     this.stopSources();
     this.playing = false;
     this.startStep = playhead;
@@ -103,6 +130,7 @@ export class StudioEngine {
   }
 
   stop(): void {
+    this.playGeneration += 1;
     this.stopSources();
     this.playing = false;
     this.startStep = 0;
@@ -116,6 +144,32 @@ export class StudioEngine {
 
   hasReachedEnd(): boolean {
     return this.playing && !this.looping && this.currentPlayhead() >= TOTAL_STEPS - 0.001;
+  }
+
+  inspect(tracks: StudioTrack[] = []): TrackPlaybackInspect[] {
+    return tracks.map((track) => {
+      const analyser = this.trackAnalysers.get(track.id);
+      const gain = this.trackGains.get(track.id);
+      let rms = 0;
+      if (analyser) {
+        const data = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (const value of data) {
+          const centered = (value - 128) / 128;
+          sum += centered * centered;
+        }
+        rms = Math.sqrt(sum / data.length);
+      }
+      return {
+        trackId: track.id,
+        kind: isAudioTrack(track) ? "audio" : "midi",
+        gain: gain?.gain.value ?? 0,
+        midiSources: this.sources.filter((source) => source.trackId === track.id && source.kind === "midi").length,
+        audioSources: this.sources.filter((source) => source.trackId === track.id && source.kind === "audio").length,
+        rms,
+      };
+    });
   }
 
   async decode(data: ArrayBuffer): Promise<AudioBuffer> {
@@ -158,6 +212,7 @@ export class StudioEngine {
     this.context = null;
     this.master = null;
     this.trackGains.clear();
+    this.trackAnalysers.clear();
   }
 
   private trackGain(trackId: string): GainNode {
@@ -167,8 +222,12 @@ export class StudioEngine {
       throw new Error("Audio engine is not ready");
     }
     const gain = this.context.createGain();
-    gain.connect(this.master);
+    const analyser = this.context.createAnalyser();
+    analyser.fftSize = 512;
+    gain.connect(analyser);
+    analyser.connect(this.master);
     this.trackGains.set(trackId, gain);
+    this.trackAnalysers.set(trackId, analyser);
     return gain;
   }
 
@@ -179,7 +238,7 @@ export class StudioEngine {
     stepSeconds: number,
     windowSeconds: number,
   ): void {
-    if (!this.context) return;
+    if (!this.context || !isMidiTrack(track)) return;
     const startOffset = (note.startStep - playhead) * stepSeconds;
     const duration = Math.max(0.05, note.durationSteps * stepSeconds);
     if (startOffset + duration <= 0 || startOffset >= windowSeconds) return;
@@ -203,7 +262,7 @@ export class StudioEngine {
       source.connect(gain);
       source.start(when);
       source.stop(stopAt);
-      this.sources.push(source);
+      this.sources.push({ trackId: track.id, kind: "midi", node: source });
       return;
     }
 
@@ -213,7 +272,7 @@ export class StudioEngine {
     osc.connect(gain);
     osc.start(when);
     osc.stop(stopAt);
-    this.sources.push(osc);
+    this.sources.push({ trackId: track.id, kind: "midi", node: osc });
   }
 
   private scheduleTake(take: EngineTake, playhead: number, stepSeconds: number, windowSeconds: number): void {
@@ -228,18 +287,18 @@ export class StudioEngine {
     source.connect(this.trackGain(take.trackId));
     const when = this.context.currentTime + Math.max(0, startOffset);
     source.start(when, bufferOffset);
-    this.sources.push(source);
+    this.sources.push({ trackId: take.trackId, kind: "audio", node: source });
   }
 
   private stopSources(): void {
     for (const source of this.sources) {
       try {
-        source.stop();
+        source.node.stop();
       } catch {
         /* already stopped */
       }
       try {
-        source.disconnect();
+        source.node.disconnect();
       } catch {
         /* already disconnected */
       }
@@ -257,3 +316,7 @@ export class StudioEngine {
 }
 
 export const studioEngine = new StudioEngine();
+
+if (typeof window !== "undefined") {
+  (window as Window & { hum2musicEngine?: StudioEngine }).hum2musicEngine = studioEngine;
+}

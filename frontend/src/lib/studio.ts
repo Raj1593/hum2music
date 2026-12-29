@@ -14,10 +14,13 @@ export type StudioClip = {
   kind: "audio" | "midi" | "empty";
 };
 
+export type TrackKind = "midi" | "audio";
+
 export type StudioTrack = {
   id: string;
   name: string;
   instrumentId: string;
+  kind: TrackKind;
   color: string;
   muted: boolean;
   solo: boolean;
@@ -60,6 +63,7 @@ export function defaultTracks(): StudioTrack[] {
       id: "t1",
       name: "Lead",
       instrumentId: "grand-piano",
+      kind: "midi",
       color: TRACK_COLORS[0],
       muted: false,
       solo: false,
@@ -71,6 +75,7 @@ export function defaultTracks(): StudioTrack[] {
       id: "t2",
       name: "Bass",
       instrumentId: "finger-bass",
+      kind: "midi",
       color: TRACK_COLORS[1],
       muted: false,
       solo: false,
@@ -82,6 +87,7 @@ export function defaultTracks(): StudioTrack[] {
       id: "t3",
       name: "Drums",
       instrumentId: "drum-kit",
+      kind: "midi",
       color: TRACK_COLORS[2],
       muted: false,
       solo: false,
@@ -93,6 +99,7 @@ export function defaultTracks(): StudioTrack[] {
       id: "t4",
       name: "Vocal / Hum",
       instrumentId: "grand-piano",
+      kind: "audio",
       color: TRACK_COLORS[3],
       muted: false,
       solo: false,
@@ -106,6 +113,24 @@ export function defaultTracks(): StudioTrack[] {
 export function trackAudible(track: StudioTrack, tracks: StudioTrack[]): boolean {
   const anySolo = tracks.some((item) => item.solo);
   return !track.muted && (!anySolo || track.solo);
+}
+
+export function inferTrackKind(track: Pick<StudioTrack, "id" | "name" | "kind">): TrackKind {
+  if (track.kind === "audio" || track.kind === "midi") return track.kind;
+  if (track.id === "t4" || /vocal|hum/i.test(track.name)) return "audio";
+  return "midi";
+}
+
+export function isAudioTrack(track: Pick<StudioTrack, "id" | "name" | "kind">): boolean {
+  return inferTrackKind(track) === "audio";
+}
+
+export function isMidiTrack(track: Pick<StudioTrack, "id" | "name" | "kind">): boolean {
+  return inferTrackKind(track) === "midi";
+}
+
+export function normalizeTrack(track: StudioTrack): StudioTrack {
+  return { ...track, kind: inferTrackKind(track) };
 }
 
 export function seedNotes(): MidiNote[] {
