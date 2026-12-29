@@ -1,14 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PianoRoll } from "@/components/studio/PianoRoll";
-import { RecordDeck } from "@/components/studio/RecordDeck";
+import { RecordDeck, type CapturedTake } from "@/components/studio/RecordDeck";
 import { Timeline } from "@/components/studio/Timeline";
 import { TrackList } from "@/components/studio/TrackList";
 import { TransportBar } from "@/components/studio/TransportBar";
 import { ApiError, api } from "@/lib/api";
-import { defaultTracks, seedNotes, STEPS_PER_BEAT, TOTAL_STEPS, type MidiNote, type StudioTrack } from "@/lib/studio";
-import type { Project } from "@/lib/types";
+import { studioEngine, type EngineTake } from "@/lib/engine";
+import {
+  clearPendingInstrument,
+  emptySession,
+  loadSession,
+  loadTakeBlob,
+  readPendingInstrument,
+  saveSession,
+  saveTakeBlob,
+  type StudioSession,
+  type TakeMeta,
+} from "@/lib/session-store";
+import { STEPS_PER_BEAT, TOTAL_STEPS, type MidiNote, type StudioClip, type StudioTrack } from "@/lib/studio";
+import type { Instrument, Project } from "@/lib/types";
 
 type Dock = "piano" | "record";
 
@@ -19,14 +31,53 @@ type Props = {
 export function StudioWorkspace({ projectId }: Props) {
   const [project, setProject] = useState<Project | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [tracks, setTracks] = useState<StudioTrack[]>(defaultTracks);
-  const [selectedId, setSelectedId] = useState("t1");
-  const [notes, setNotes] = useState<MidiNote[]>(seedNotes);
+  const [session, setSession] = useState<StudioSession>(() => emptySession(projectId ?? null));
+  const [instruments, setInstruments] = useState<Instrument[]>([]);
   const [playing, setPlaying] = useState(false);
-  const [looping, setLooping] = useState(true);
-  const [tempoBpm, setTempoBpm] = useState(120);
   const [playhead, setPlayhead] = useState(0);
   const [dock, setDock] = useState<Dock>("piano");
+  const [engineError, setEngineError] = useState<string | null>(null);
+  const buffersRef = useRef<Map<string, AudioBuffer>>(new Map());
+  const sessionRef = useRef(session);
+  const restartingRef = useRef(false);
+  sessionRef.current = session;
+
+  const persist = useCallback((next: StudioSession) => {
+    sessionRef.current = next;
+    setSession(next);
+    saveSession(next);
+  }, []);
+
+  useEffect(() => {
+    const stored = loadSession(projectId ?? null) ?? emptySession(projectId ?? null);
+    const pending = readPendingInstrument();
+    if (pending) {
+      stored.tracks = stored.tracks.map((track) =>
+        track.id === stored.selectedTrackId ? { ...track, instrumentId: pending } : track,
+      );
+      clearPendingInstrument();
+    }
+    setSession(stored);
+    saveSession(stored);
+    setPlayhead(0);
+    setPlaying(false);
+    studioEngine.stop();
+
+    void Promise.all(
+      stored.takes.map(async (take) => {
+        const blob = await loadTakeBlob(take.id);
+        if (!blob) return;
+        const buffer = await studioEngine.decode(await blob.arrayBuffer());
+        buffersRef.current.set(take.id, buffer);
+      }),
+    ).catch(() => {
+      setEngineError("Some saved takes could not be decoded.");
+    });
+  }, [projectId]);
+
+  useEffect(() => {
+    api.listInstruments().then(setInstruments).catch(() => setInstruments([]));
+  }, []);
 
   useEffect(() => {
     if (!projectId) return;
@@ -34,16 +85,20 @@ export function StudioWorkspace({ projectId }: Props) {
       .getProject(projectId)
       .then((next) => {
         setProject(next);
-        setTempoBpm(next.tempo_bpm);
-        if (next.tracks.length > 0) {
-          setTracks((current) =>
-            current.map((track, index) => {
+        setSession((current) => {
+          const merged: StudioSession = {
+            ...current,
+            projectId,
+            tempoBpm: current.tempoBpm || next.tempo_bpm,
+            tracks: current.tracks.map((track, index) => {
               const remote = next.tracks[index];
               if (!remote) return track;
-              return { ...track, name: remote.name, instrumentId: remote.instrument_id };
+              return { ...track, name: remote.name, instrumentId: track.instrumentId || remote.instrument_id };
             }),
-          );
-        }
+          };
+          saveSession(merged);
+          return merged;
+        });
         setLoadError(null);
       })
       .catch((error: unknown) => {
@@ -52,59 +107,170 @@ export function StudioWorkspace({ projectId }: Props) {
   }, [projectId]);
 
   useEffect(() => {
-    if (!playing) return;
-    const msPerStep = (60 / tempoBpm / STEPS_PER_BEAT) * 1000;
-    const timer = window.setInterval(() => {
-      setPlayhead((current) => {
-        const next = current + 1;
-        if (next >= TOTAL_STEPS) return looping ? 0 : TOTAL_STEPS - 1;
-        return next;
-      });
-    }, msPerStep);
-    return () => window.clearInterval(timer);
-  }, [playing, tempoBpm, looping]);
+    studioEngine.applyMix(session.tracks);
+  }, [session.tracks]);
 
   useEffect(() => {
-    if (!playing || looping) return;
-    if (playhead >= TOTAL_STEPS - 1) setPlaying(false);
-  }, [playhead, playing, looping]);
+    if (!playing) return;
+    let frame = 0;
+    const tick = () => {
+      const nextHead = studioEngine.currentPlayhead();
+      if (nextHead >= TOTAL_STEPS) {
+        if (sessionRef.current.looping) {
+          if (!restartingRef.current) {
+            restartingRef.current = true;
+            void startPlayback(0).finally(() => {
+              restartingRef.current = false;
+            });
+          }
+          return;
+        }
+        studioEngine.stop();
+        setPlaying(false);
+        setPlayhead(TOTAL_STEPS);
+        return;
+      }
+      setPlayhead(nextHead);
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+    // playhead is read only to detect loop wrap
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing]);
 
-  const projectName = useMemo(() => project?.name ?? "Untitled session", [project]);
+  const engineTakes = useCallback((): EngineTake[] => {
+    return sessionRef.current.takes.flatMap((take) => {
+      const buffer = buffersRef.current.get(take.id);
+      return buffer ? [{ id: take.id, trackId: take.trackId, startStep: take.startStep, buffer }] : [];
+    });
+  }, []);
 
-  function toggleTrack(id: string, key: "muted" | "solo" | "armed") {
-    setTracks((current) => current.map((track) => (track.id === id ? { ...track, [key]: !track[key] } : track)));
+  async function startPlayback(fromStep: number) {
+    try {
+      setEngineError(null);
+      await studioEngine.play({
+        tempoBpm: sessionRef.current.tempoBpm,
+        playhead: fromStep,
+        looping: sessionRef.current.looping,
+        tracks: sessionRef.current.tracks,
+        notesByTrack: sessionRef.current.notesByTrack,
+        takes: engineTakes(),
+      });
+      setPlayhead(fromStep);
+      setPlaying(true);
+    } catch (error) {
+      setEngineError(error instanceof Error ? error.message : "Playback failed");
+      setPlaying(false);
+    }
   }
+
+  async function handlePlayToggle() {
+    if (playing) {
+      const pausedAt = studioEngine.pause();
+      setPlaying(false);
+      setPlayhead(pausedAt);
+      return;
+    }
+    await startPlayback(playhead >= TOTAL_STEPS ? 0 : playhead);
+  }
+
+  function handleStop() {
+    studioEngine.stop();
+    setPlaying(false);
+    setPlayhead(0);
+  }
+
+  function updateTracks(updater: (tracks: StudioTrack[]) => StudioTrack[]) {
+    persist({ ...session, tracks: updater(session.tracks) });
+  }
+
+  function updateNotes(notes: MidiNote[]) {
+    persist({
+      ...session,
+      notesByTrack: { ...session.notesByTrack, [session.selectedTrackId]: notes },
+    });
+  }
+
+  async function handleTake(captured: CapturedTake) {
+    const armed = session.tracks.find((track) => track.armed) ?? session.tracks.find((track) => track.id === session.selectedTrackId);
+    if (!armed) return;
+    const id = `take-${Date.now()}`;
+    await saveTakeBlob(id, captured.blob);
+    const buffer = await studioEngine.decode(await captured.blob.arrayBuffer());
+    buffersRef.current.set(id, buffer);
+    const meta: TakeMeta = {
+      id,
+      sessionKey: projectId ?? "untitled",
+      trackId: armed.id,
+      name: captured.name,
+      source: captured.source,
+      mimeType: captured.blob.type || "audio/webm",
+      duration: captured.duration,
+      sampleRate: captured.sampleRate,
+      startStep: Math.floor(playhead),
+      createdAt: new Date().toISOString(),
+    };
+    persist({ ...session, takes: [meta, ...session.takes] });
+  }
+
+  const timelineTracks = useMemo(() => {
+    return session.tracks.map((track) => ({
+      ...track,
+      clips: clipsForTrack(track, session.notesByTrack[track.id] ?? [], session.takes, session.tempoBpm),
+    }));
+  }, [session]);
+
+  const selectedNotes = session.notesByTrack[session.selectedTrackId] ?? [];
+  const projectName = project?.name ?? "Untitled session";
 
   return (
     <div className="flex h-[calc(100vh-7.5rem)] min-h-[640px] flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#090a0d] md:h-[calc(100vh-5.5rem)]">
       <TransportBar
         playing={playing}
-        looping={looping}
-        tempoBpm={tempoBpm}
+        looping={session.looping}
+        tempoBpm={session.tempoBpm}
         playhead={playhead}
         projectName={projectName}
-        onPlayToggle={() => setPlaying((value) => !value)}
-        onStop={() => {
-          setPlaying(false);
-          setPlayhead(0);
+        onPlayToggle={() => void handlePlayToggle()}
+        onStop={handleStop}
+        onLoopToggle={() => persist({ ...session, looping: !session.looping })}
+        onTempoChange={(bpm) => {
+          const tempoBpm = Math.min(240, Math.max(40, bpm || 40));
+          persist({ ...session, tempoBpm });
+          if (playing) void startPlayback(playhead);
         }}
-        onLoopToggle={() => setLooping((value) => !value)}
-        onTempoChange={(bpm) => setTempoBpm(Math.min(240, Math.max(40, bpm || 40)))}
       />
       {loadError ? <p className="border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{loadError}</p> : null}
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]">
+      {engineError ? <p className="border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{engineError}</p> : null}
+      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
         <div className="hidden min-h-0 md:block">
           <TrackList
-            tracks={tracks}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-            onToggle={toggleTrack}
+            tracks={session.tracks}
+            instruments={instruments}
+            selectedId={session.selectedTrackId}
+            onSelect={(id) => persist({ ...session, selectedTrackId: id })}
+            onToggle={(id, key) =>
+              updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, [key]: !track[key] } : track)))
+            }
             onVolume={(id, volume) =>
-              setTracks((current) => current.map((track) => (track.id === id ? { ...track, volume } : track)))
+              updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, volume } : track)))
+            }
+            onInstrument={(id, instrumentId) =>
+              updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, instrumentId } : track)))
             }
           />
         </div>
-        <Timeline tracks={tracks} selectedId={selectedId} playhead={playhead} onSelect={setSelectedId} onSeek={setPlayhead} />
+        <Timeline
+          tracks={timelineTracks}
+          selectedId={session.selectedTrackId}
+          playhead={playhead}
+          onSelect={(id) => persist({ ...session, selectedTrackId: id })}
+          onSeek={(step) => {
+            setPlayhead(step);
+            if (playing) void startPlayback(step);
+          }}
+        />
       </div>
       <div className="border-t border-zinc-800">
         <div className="flex gap-1 bg-[#101218] px-2 py-1" role="tablist" aria-label="Studio docks">
@@ -116,11 +282,41 @@ export function StudioWorkspace({ projectId }: Props) {
           </DockTab>
         </div>
         <div className="h-[260px] overflow-auto">
-          {dock === "piano" ? <PianoRoll notes={notes} playhead={playhead} onChange={setNotes} /> : <RecordDeck compact />}
+          {dock === "piano" ? (
+            <PianoRoll notes={selectedNotes} playhead={playhead} onChange={updateNotes} />
+          ) : (
+            <RecordDeck compact takes={session.takes} onTake={(take) => void handleTake(take)} />
+          )}
         </div>
       </div>
     </div>
   );
+}
+
+function clipsForTrack(track: StudioTrack, notes: MidiNote[], takes: TakeMeta[], tempoBpm: number): StudioClip[] {
+  const clips: StudioClip[] = [];
+  if (notes.length > 0) {
+    const start = Math.min(...notes.map((note) => note.startStep));
+    const end = Math.max(...notes.map((note) => note.startStep + note.durationSteps));
+    clips.push({
+      id: `${track.id}-midi`,
+      startStep: start,
+      lengthSteps: Math.max(STEPS_PER_BEAT, end - start),
+      label: "MIDI",
+      kind: "midi",
+    });
+  }
+  for (const take of takes.filter((item) => item.trackId === track.id)) {
+    const lengthSteps = Math.max(STEPS_PER_BEAT, Math.round(take.duration / (60 / tempoBpm / STEPS_PER_BEAT)));
+    clips.push({
+      id: take.id,
+      startStep: take.startStep,
+      lengthSteps: Math.min(TOTAL_STEPS - take.startStep, lengthSteps),
+      label: take.name,
+      kind: "audio",
+    });
+  }
+  return clips;
 }
 
 function DockTab({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {

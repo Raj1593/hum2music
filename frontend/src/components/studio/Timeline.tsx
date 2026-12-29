@@ -1,6 +1,6 @@
 "use client";
 
-import { ARRANGEMENT_BARS, BEATS_PER_BAR, STEPS_PER_BEAT, StudioTrack, TOTAL_STEPS } from "@/lib/studio";
+import { ARRANGEMENT_BARS, BEATS_PER_BAR, STEPS_PER_BEAT, StudioTrack, TOTAL_STEPS, trackAudible } from "@/lib/studio";
 
 type Props = {
   tracks: StudioTrack[];
@@ -31,42 +31,45 @@ export function Timeline({ tracks, selectedId, playhead, onSelect, onSeek }: Pro
         <Playhead playhead={playhead} />
       </div>
       <div className="relative flex-1 overflow-auto">
-        {tracks.map((track) => (
-          <button
-            key={track.id}
-            type="button"
-            onClick={() => onSelect(track.id)}
-            className={`relative flex h-16 w-full items-center overflow-hidden border-b border-zinc-800/80 ${
-              track.id === selectedId ? "bg-white/[0.03]" : ""
-            }`}
-            aria-label={`${track.name} lane`}
-          >
-            <div
-              className="absolute inset-0 opacity-40"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 1px), #27272a calc(12.5% - 1px), #27272a 12.5%)",
-              }}
-            />
-            {track.clips.map((clip) => (
-              <span
-                key={clip.id}
-                className="absolute top-3 h-10 rounded-md px-2 text-left text-[11px] font-medium text-zinc-950"
+        {tracks.map((track) => {
+          const audible = trackAudible(track, tracks);
+          return (
+            <button
+              key={track.id}
+              type="button"
+              onClick={() => onSelect(track.id)}
+              className={`relative flex min-h-16 w-full items-center overflow-hidden border-b border-zinc-800/80 ${
+                track.id === selectedId ? "bg-white/[0.03]" : ""
+              }`}
+              aria-label={`${track.name} lane`}
+            >
+              <div
+                className="absolute inset-0 opacity-40"
                 style={{
-                  left: `${(clip.startStep / TOTAL_STEPS) * 100}%`,
-                  width: `${(clip.lengthSteps / TOTAL_STEPS) * 100}%`,
-                  background: track.muted ? "#3f3f46" : track.color,
-                  opacity: track.muted ? 0.45 : 0.9,
+                  backgroundImage:
+                    "repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 1px), #27272a calc(12.5% - 1px), #27272a 12.5%)",
                 }}
-              >
-                {clip.label}
-              </span>
-            ))}
-            {track.clips.length === 0 ? (
-              <span className="relative z-10 px-3 text-xs text-zinc-600">Empty lane — record or import audio</span>
-            ) : null}
-          </button>
-        ))}
+              />
+              {track.clips.map((clip) => (
+                <span
+                  key={clip.id}
+                  className="absolute top-3 h-10 rounded-md px-2 text-left text-[11px] font-medium text-zinc-950"
+                  style={{
+                    left: `${(clip.startStep / TOTAL_STEPS) * 100}%`,
+                    width: `${(clip.lengthSteps / TOTAL_STEPS) * 100}%`,
+                    background: audible ? track.color : "#3f3f46",
+                    opacity: audible ? 0.9 : 0.4,
+                  }}
+                >
+                  {clip.label}
+                </span>
+              ))}
+              {track.clips.length === 0 ? (
+                <span className="relative z-10 px-3 text-xs text-zinc-600">Empty lane — record or import audio</span>
+              ) : null}
+            </button>
+          );
+        })}
         <Playhead playhead={playhead} />
       </div>
     </div>
@@ -77,7 +80,7 @@ function Playhead({ playhead }: { playhead: number }) {
   return (
     <div
       className="pointer-events-none absolute inset-y-0 z-20 w-px bg-amber-400"
-      style={{ left: `${(playhead / TOTAL_STEPS) * 100}%` }}
+      style={{ left: `${(Math.min(playhead, TOTAL_STEPS) / TOTAL_STEPS) * 100}%` }}
       aria-hidden
     />
   );

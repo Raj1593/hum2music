@@ -5,26 +5,40 @@ import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { Waveform } from "@/components/ui/Waveform";
 import { decodeWaveform, pickRecorderMimeType, type WaveformPeaks } from "@/lib/audio";
+import { loadTakeBlob, type TakeMeta } from "@/lib/session-store";
 
-type Take = {
+export type CapturedTake = {
   name: string;
-  url: string;
   source: "microphone" | "upload";
+  blob: Blob;
+  duration: number;
+  sampleRate: number;
   waveform: WaveformPeaks | null;
 };
 
-export function RecordDeck({ compact = false }: { compact?: boolean }) {
+type LocalTake = CapturedTake & { url: string };
+
+type Props = {
+  compact?: boolean;
+  takes?: TakeMeta[];
+  onTake?: (take: CapturedTake) => void;
+};
+
+export function RecordDeck({ compact = false, takes, onTake }: Props) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
   const [recording, setRecording] = useState(false);
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [takes, setTakes] = useState<Take[]>([]);
+  const [localTakes, setLocalTakes] = useState<LocalTake[]>([]);
+  const [restoredTakes, setRestoredTakes] = useState<LocalTake[]>([]);
   const mediaRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
   const rafRef = useRef<number>(0);
+  const localTakesRef = useRef<LocalTake[]>([]);
+  localTakesRef.current = localTakes;
 
   useEffect(() => {
     if (!navigator.mediaDevices?.enumerateDevices) return;
@@ -35,14 +49,49 @@ export function RecordDeck({ compact = false }: { compact?: boolean }) {
     });
   }, [deviceId]);
 
-  const takesRef = useRef<Take[]>([]);
-  takesRef.current = takes;
+  useEffect(() => {
+    if (!takes?.length) {
+      setRestoredTakes([]);
+      return;
+    }
+    let cancelled = false;
+    const urls: string[] = [];
+    void Promise.all(
+      takes.map(async (take) => {
+        const blob = await loadTakeBlob(take.id);
+        if (!blob) return null;
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        let waveform: WaveformPeaks | null = null;
+        try {
+          waveform = await decodeWaveform(await blob.arrayBuffer());
+        } catch {
+          waveform = null;
+        }
+        return {
+          name: take.name,
+          source: take.source,
+          blob,
+          duration: take.duration,
+          sampleRate: take.sampleRate,
+          waveform,
+          url,
+        } satisfies LocalTake;
+      }),
+    ).then((items) => {
+      if (!cancelled) setRestoredTakes(items.filter((item): item is LocalTake => item !== null));
+    });
+    return () => {
+      cancelled = true;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [takes]);
 
   useEffect(() => {
     return () => {
       stopMeter();
       streamRef.current?.getTracks().forEach((track) => track.stop());
-      takesRef.current.forEach((take) => URL.revokeObjectURL(take.url));
+      localTakesRef.current.forEach((take) => URL.revokeObjectURL(take.url));
     };
   }, []);
 
@@ -110,15 +159,26 @@ export function RecordDeck({ compact = false }: { compact?: boolean }) {
     setRecording(false);
   }
 
-  async function finalizeTake(name: string, blob: Blob, source: Take["source"]) {
-    const url = URL.createObjectURL(blob);
+  async function finalizeTake(name: string, blob: Blob, source: CapturedTake["source"]) {
     let waveform: WaveformPeaks | null = null;
     try {
       waveform = await decodeWaveform(await blob.arrayBuffer());
     } catch {
       waveform = null;
     }
-    setTakes((current) => [{ name, url, source, waveform }, ...current]);
+    const captured: CapturedTake = {
+      name,
+      source,
+      blob,
+      duration: waveform?.duration ?? 0,
+      sampleRate: waveform?.sampleRate ?? 0,
+      waveform,
+    };
+    if (onTake) {
+      onTake(captured);
+    }
+    const url = URL.createObjectURL(blob);
+    setLocalTakes((current) => [{ ...captured, url }, ...current]);
   }
 
   async function onUpload(event: ChangeEvent<HTMLInputElement>) {
@@ -129,17 +189,21 @@ export function RecordDeck({ compact = false }: { compact?: boolean }) {
     await finalizeTake(file.name, file, "upload");
   }
 
+  const listed = localTakes.length > 0 ? localTakes : restoredTakes.length > 0 ? restoredTakes : (takes ?? []);
+
   return (
     <div className={compact ? "space-y-3 p-3" : "mx-auto max-w-5xl space-y-5"}>
       {!compact ? (
         <div>
           <h2 className="text-3xl font-semibold tracking-tight">Record & import</h2>
           <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-            Capture a hum or vocal from the microphone, or import an audio file. Takes stay in this browser session.
-            Pitch conversion is not available in Phase 2.
+            Capture a hum or vocal from the microphone, or import an audio file. Takes can be replayed here. In the studio
+            they are placed on the armed track. Pitch conversion is not available yet.
           </p>
         </div>
-      ) : null}
+      ) : (
+        <p className="text-xs text-zinc-500">New takes land on the armed track and play with the transport.</p>
+      )}
 
       <Panel className="p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
@@ -188,35 +252,39 @@ export function RecordDeck({ compact = false }: { compact?: boolean }) {
 
       <section aria-label="Session takes">
         <h3 className="text-sm font-medium uppercase tracking-[0.18em] text-zinc-500">Takes</h3>
-        {takes.length === 0 ? (
+        {listed.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-zinc-800 p-6 text-sm text-zinc-500">
             No takes yet. Record from the microphone or upload a WAV, MP3, or WebM file.
           </p>
         ) : (
           <ul className="mt-3 space-y-3">
-            {takes.map((take) => (
-              <li key={take.url}>
-                <Panel className="p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{take.name}</p>
-                      <p className="text-xs text-zinc-500">
-                        {take.source === "microphone" ? "Microphone capture" : "Imported file"}
-                        {take.waveform ? ` · ${take.waveform.duration.toFixed(2)}s · ${take.waveform.sampleRate} Hz` : ""}
-                      </p>
+            {listed.map((take) => {
+              const playable = "url" in take;
+              return (
+                <li key={playable ? take.url : take.id}>
+                  <Panel className="p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{take.name}</p>
+                        <p className="text-xs text-zinc-500">
+                          {take.source === "microphone" ? "Microphone capture" : "Imported file"}
+                          {"duration" in take && take.duration
+                            ? ` · ${take.duration.toFixed(2)}s`
+                            : ""}
+                          {playable && take.waveform ? ` · ${take.waveform.sampleRate} Hz` : ""}
+                        </p>
+                      </div>
+                      {playable ? <audio controls src={take.url} className="h-8 max-w-full" /> : null}
                     </div>
-                    <audio controls src={take.url} className="h-8 max-w-full" />
-                  </div>
-                  {take.waveform ? (
-                    <div className="mt-3">
-                      <Waveform peaks={take.waveform.peaks} label={`Waveform for ${take.name}`} />
-                    </div>
-                  ) : (
-                    <p className="mt-3 text-xs text-zinc-500">Waveform preview is unavailable for this file.</p>
-                  )}
-                </Panel>
-              </li>
-            ))}
+                    {playable && take.waveform ? (
+                      <div className="mt-3">
+                        <Waveform peaks={take.waveform.peaks} label={`Waveform for ${take.name}`} />
+                      </div>
+                    ) : null}
+                  </Panel>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

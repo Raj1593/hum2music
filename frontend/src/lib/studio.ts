@@ -102,6 +102,11 @@ export function defaultTracks(): StudioTrack[] {
   ];
 }
 
+export function trackAudible(track: StudioTrack, tracks: StudioTrack[]): boolean {
+  const anySolo = tracks.some((item) => item.solo);
+  return !track.muted && (!anySolo || track.solo);
+}
+
 export function seedNotes(): MidiNote[] {
   return [
     { id: "n1", pitch: 60, startStep: 0, durationSteps: 4, velocity: 96 },

@@ -1,0 +1,129 @@
+import type { MidiNote, StudioTrack } from "@/lib/studio";
+import { defaultTracks, seedNotes } from "@/lib/studio";
+
+export const SESSION_VERSION = 1;
+export const PENDING_INSTRUMENT_KEY = "hum2music.pendingInstrument";
+
+export type TakeMeta = {
+  id: string;
+  sessionKey: string;
+  trackId: string;
+  name: string;
+  source: "microphone" | "upload";
+  mimeType: string;
+  duration: number;
+  sampleRate: number;
+  startStep: number;
+  createdAt: string;
+};
+
+export type StudioSession = {
+  version: number;
+  projectId: string | null;
+  tempoBpm: number;
+  looping: boolean;
+  selectedTrackId: string;
+  tracks: StudioTrack[];
+  notesByTrack: Record<string, MidiNote[]>;
+  takes: TakeMeta[];
+};
+
+const DB_NAME = "hum2music-audio";
+const TAKE_STORE = "takes";
+
+export function sessionKey(projectId?: string | null): string {
+  return projectId ? `hum2music.session.${projectId}` : "hum2music.session.untitled";
+}
+
+export function emptySession(projectId: string | null, tempoBpm = 120): StudioSession {
+  const tracks = defaultTracks();
+  return {
+    version: SESSION_VERSION,
+    projectId,
+    tempoBpm,
+    looping: true,
+    selectedTrackId: tracks[0]?.id ?? "t1",
+    tracks,
+    notesByTrack: { [tracks[0].id]: seedNotes() },
+    takes: [],
+  };
+}
+
+export function loadSession(projectId?: string | null): StudioSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(sessionKey(projectId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StudioSession;
+    if (parsed.version !== SESSION_VERSION || !Array.isArray(parsed.tracks)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session: StudioSession): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(sessionKey(session.projectId), JSON.stringify(session));
+}
+
+export function readPendingInstrument(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(PENDING_INSTRUMENT_KEY);
+}
+
+export function writePendingInstrument(instrumentId: string): void {
+  window.localStorage.setItem(PENDING_INSTRUMENT_KEY, instrumentId);
+}
+
+export function clearPendingInstrument(): void {
+  window.localStorage.removeItem(PENDING_INSTRUMENT_KEY);
+}
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(TAKE_STORE)) {
+        db.createObjectStore(TAKE_STORE);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function saveTakeBlob(id: string, blob: Blob): Promise<void> {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(TAKE_STORE, "readwrite");
+    tx.objectStore(TAKE_STORE).put(blob, id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
+export async function loadTakeBlob(id: string): Promise<Blob | null> {
+  const db = await openDb();
+  const blob = await new Promise<Blob | null>((resolve, reject) => {
+    const tx = db.transaction(TAKE_STORE, "readonly");
+    const request = tx.objectStore(TAKE_STORE).get(id);
+    request.onsuccess = () => resolve((request.result as Blob | undefined) ?? null);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return blob;
+}
+
+export async function deleteTakeBlob(id: string): Promise<void> {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(TAKE_STORE, "readwrite");
+    tx.objectStore(TAKE_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}

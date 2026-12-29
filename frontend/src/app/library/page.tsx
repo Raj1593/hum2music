@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { ApiError, api } from "@/lib/api";
+import { studioEngine } from "@/lib/engine";
+import { writePendingInstrument } from "@/lib/session-store";
 import type { Instrument } from "@/lib/types";
 
 export default function LibraryPage() {
@@ -12,6 +16,8 @@ export default function LibraryPage() {
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     api
@@ -33,13 +39,13 @@ export default function LibraryPage() {
     return matchesFamily && haystack.includes(query.trim().toLowerCase());
   });
 
-  const selected = instruments.find((instrument) => instrument.id === selectedId) ?? filtered[0] ?? null;
+  const selected = filtered.find((instrument) => instrument.id === selectedId) ?? filtered[0] ?? null;
 
   return (
     <div className="mx-auto max-w-6xl">
       <h2 className="text-3xl font-semibold tracking-tight">Instrument Library</h2>
       <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-        Catalog metadata from the API. Preview playback and SoundFont rendering are not enabled in Phase 2.
+        Catalog metadata from the API. Preview uses a browser oscillator, not SoundFont rendering.
       </p>
 
       <div className="mt-6 flex flex-col gap-3 md:flex-row">
@@ -110,7 +116,28 @@ export default function LibraryPage() {
                   <dd className="text-right text-zinc-200">{selected.synthesis}</dd>
                 </div>
               </dl>
-              <p className="mt-4 text-xs text-zinc-500">Assigning this patch to a track will land with the audio engine later.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button
+                  onClick={() => {
+                    setPreviewError(null);
+                    void studioEngine.previewInstrument(selected.id).catch((err: unknown) => {
+                      setPreviewError(err instanceof Error ? err.message : "Preview failed");
+                    });
+                  }}
+                >
+                  Preview
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    writePendingInstrument(selected.id);
+                    router.push("/studio");
+                  }}
+                >
+                  Assign to selected track
+                </Button>
+              </div>
+              {previewError ? <p className="mt-2 text-xs text-red-400">{previewError}</p> : null}
             </>
           ) : (
             <p className="text-sm text-zinc-500">No instruments match this filter.</p>

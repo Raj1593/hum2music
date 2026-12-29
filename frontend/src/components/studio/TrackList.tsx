@@ -2,16 +2,19 @@
 
 import { StudioTrack } from "@/lib/studio";
 import { cn } from "@/lib/cn";
+import type { Instrument } from "@/lib/types";
 
 type Props = {
   tracks: StudioTrack[];
+  instruments: Instrument[];
   selectedId: string;
   onSelect: (id: string) => void;
   onToggle: (id: string, key: "muted" | "solo" | "armed") => void;
   onVolume: (id: string, volume: number) => void;
+  onInstrument: (id: string, instrumentId: string) => void;
 };
 
-export function TrackList({ tracks, selectedId, onSelect, onToggle, onVolume }: Props) {
+export function TrackList({ tracks, instruments, selectedId, onSelect, onToggle, onVolume, onInstrument }: Props) {
   return (
     <div className="flex h-full flex-col border-r border-zinc-800 bg-[#0e1014]">
       <div className="flex h-8 items-center border-b border-zinc-800 px-3 text-[11px] uppercase tracking-[0.18em] text-zinc-500">
@@ -21,8 +24,8 @@ export function TrackList({ tracks, selectedId, onSelect, onToggle, onVolume }: 
         {tracks.map((track) => {
           const selected = track.id === selectedId;
           return (
-            <li key={track.id} className="h-16 border-b border-zinc-800/80">
-              <div className={cn("flex h-full flex-col justify-center px-2", selected ? "bg-amber-500/10" : "hover:bg-zinc-900/80")}>
+            <li key={track.id} className="min-h-16 border-b border-zinc-800/80">
+              <div className={cn("flex h-full flex-col justify-center gap-1 px-2 py-1", selected ? "bg-amber-500/10" : "hover:bg-zinc-900/80")}>
                 <button
                   type="button"
                   onClick={() => onSelect(track.id)}
@@ -32,10 +35,24 @@ export function TrackList({ tracks, selectedId, onSelect, onToggle, onVolume }: 
                   <span className="h-6 w-1.5 rounded-full" style={{ background: track.color }} aria-hidden />
                   <span className="min-w-0">
                     <span className="block truncate text-sm text-zinc-100">{track.name}</span>
-                    <span className="block truncate text-[11px] text-zinc-500">{track.instrumentId}</span>
                   </span>
                 </button>
-                <div className="mt-1 flex items-center gap-1 pl-3">
+                <label className="pl-3 text-[10px] text-zinc-500">
+                  <span className="sr-only">{track.name} instrument</span>
+                  <select
+                    value={track.instrumentId}
+                    onChange={(event) => onInstrument(track.id, event.target.value)}
+                    className="w-full rounded border border-zinc-800 bg-zinc-950 px-1 py-0.5 text-[11px] text-zinc-200"
+                  >
+                    {instruments.length === 0 ? <option value={track.instrumentId}>{track.instrumentId}</option> : null}
+                    {instruments.map((instrument) => (
+                      <option key={instrument.id} value={instrument.id}>
+                        {instrument.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="flex items-center gap-1 pl-3">
                   <TrackToggle label="M" pressed={track.muted} onClick={() => onToggle(track.id, "muted")} title="Mute" />
                   <TrackToggle label="S" pressed={track.solo} onClick={() => onToggle(track.id, "solo")} title="Solo" />
                   <TrackToggle label="R" pressed={track.armed} onClick={() => onToggle(track.id, "armed")} title="Arm" danger />

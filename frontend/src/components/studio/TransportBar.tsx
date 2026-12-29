@@ -57,7 +57,7 @@ export function TransportBar({
           className="w-16 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-sm text-zinc-100"
         />
       </label>
-      <p className="ml-auto hidden text-xs text-zinc-500 lg:block">Playhead is visual in Phase 2. Mix playback is not wired.</p>
+      <p className="ml-auto hidden text-xs text-zinc-500 lg:block">Web Audio preview synth and recorded takes. No AI conversion.</p>
     </div>
   );
 }
