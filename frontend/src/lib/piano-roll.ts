@@ -4,10 +4,10 @@ export type SnapResolution = "bar" | "half" | "quarter" | "eighth" | "sixteenth"
 
 export const SNAP_OPTIONS: Array<{ id: SnapResolution; label: string; steps: number }> = [
   { id: "bar", label: "Bar", steps: BEATS_PER_BAR * STEPS_PER_BEAT },
-  { id: "half", label: "1/2 bar", steps: (BEATS_PER_BAR * STEPS_PER_BEAT) / 2 },
-  { id: "quarter", label: "1/4", steps: STEPS_PER_BEAT },
-  { id: "eighth", label: "1/8", steps: STEPS_PER_BEAT / 2 },
-  { id: "sixteenth", label: "1/16", steps: 1 },
+  { id: "half", label: "Half note", steps: (BEATS_PER_BAR * STEPS_PER_BEAT) / 2 },
+  { id: "quarter", label: "Quarter note", steps: STEPS_PER_BEAT },
+  { id: "eighth", label: "Eighth note", steps: STEPS_PER_BEAT / 2 },
+  { id: "sixteenth", label: "Sixteenth note", steps: 1 },
   { id: "off", label: "Off", steps: 0 },
 ];
 

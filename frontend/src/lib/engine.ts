@@ -1,4 +1,5 @@
 import { pianoSampler, isPianoInstrument, velocityGain, type PianoSampleStatus } from "@/lib/piano-sampler";
+import type { PerformanceControls } from "@/lib/instruments/types";
 import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, isMidiTrack, type MidiNote, type StudioTrack } from "@/lib/studio";
 
 export type EngineTake = {
@@ -31,6 +32,7 @@ type ScheduledSource = {
   kind: "midi" | "audio";
   node: AudioScheduledSourceNode;
   voice: GainNode;
+  extra?: GainNode;
 };
 
 function midiToFreq(pitch: number): number {
@@ -65,7 +67,10 @@ export class StudioEngine {
   private masterVolume = 0.86;
   pianoStatus: PianoSampleStatus = "idle";
   pianoError: string | null = null;
+  pianoLoaded = 0;
+  pianoTotal = 49;
   playing = false;
+  performanceControls: PerformanceControls = { articulation: "normal", expression: 1 };
 
   async ensure(): Promise<AudioContext> {
     if (!this.context) {
@@ -96,7 +101,22 @@ export class StudioEngine {
     const status = await pianoSampler.load(context);
     this.pianoStatus = status;
     this.pianoError = pianoSampler.error;
+    this.pianoLoaded = pianoSampler.loaded;
+    this.pianoTotal = pianoSampler.total;
     return status;
+  }
+
+  pianoProgressLabel(): string {
+    this.pianoLoaded = pianoSampler.loaded;
+    this.pianoTotal = pianoSampler.total;
+    if (this.pianoStatus === "loading" || pianoSampler.status === "loading") {
+      return `Loading piano samples ${this.pianoLoaded}/${this.pianoTotal}…`;
+    }
+    if (this.pianoStatus === "ready") return "Piano samples ready.";
+    if (this.pianoStatus === "fallback") {
+      return this.pianoError ?? "Piano samples unavailable. Using fallback synth.";
+    }
+    return "Piano samples idle.";
   }
 
   setMasterVolume(volume: number): void {
@@ -234,11 +254,19 @@ export class StudioEngine {
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.exponentialRampToValueAtTime(velocityGain(96), now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+        const makeup = context.createGain();
+        makeup.gain.value = sample.makeupGain;
+        makeup.connect(gain);
         gain.connect(this.master ?? context.destination);
         const source = context.createBufferSource();
         source.buffer = sample.buffer;
         source.playbackRate.value = sample.playbackRate;
-        source.connect(gain);
+        source.connect(makeup);
+        source.onended = () => {
+          source.disconnect();
+          makeup.disconnect();
+          gain.disconnect();
+        };
         source.start(now);
         source.stop(now + 1.15);
         source.onended = () => {
@@ -317,8 +345,16 @@ export class StudioEngine {
 
     const when = this.context.currentTime + Math.max(0, startOffset);
     const stopAt = this.context.currentTime + Math.min(windowSeconds, startOffset + duration);
-    const release = isPianoInstrument(track.instrumentId) ? 0.22 : 0.08;
-    const peak = isPianoInstrument(track.instrumentId) ? velocityGain(note.velocity) : Math.max(0.05, note.velocity / 127) * 0.28;
+    const sample = isPianoInstrument(track.instrumentId) ? pianoSampler.resolve(note.pitch) : null;
+    const release = isPianoInstrument(track.instrumentId) ? 0.28 : 0.08;
+    const peak = Math.min(
+      0.95,
+      sample
+        ? velocityGain(note.velocity)
+        : isPianoInstrument(track.instrumentId)
+          ? velocityGain(note.velocity)
+          : Math.max(0.05, note.velocity / 127) * 0.28,
+    );
     const gain = this.context.createGain();
     gain.gain.setValueAtTime(0.0001, when);
     gain.gain.exponentialRampToValueAtTime(peak, when + 0.012);
@@ -339,13 +375,15 @@ export class StudioEngine {
       return;
     }
 
-    const sample = isPianoInstrument(track.instrumentId) ? pianoSampler.resolve(note.pitch) : null;
     if (sample) {
+      const makeup = this.context.createGain();
+      makeup.gain.value = sample.makeupGain;
       const source = this.context.createBufferSource();
       source.buffer = sample.buffer;
       source.playbackRate.value = sample.playbackRate;
-      source.connect(gain);
-      this.attachSource(track.id, "midi", source, gain);
+      source.connect(makeup);
+      makeup.connect(gain);
+      this.attachSource(track.id, "midi", source, gain, makeup);
       source.start(when);
       source.stop(Math.min(stopAt + release, when + sample.buffer.duration / sample.playbackRate));
       return;
@@ -378,8 +416,14 @@ export class StudioEngine {
     source.start(when, bufferOffset);
   }
 
-  private attachSource(trackId: string, kind: "midi" | "audio", node: AudioScheduledSourceNode, voice: GainNode): void {
-    const entry: ScheduledSource = { trackId, kind, node, voice };
+  private attachSource(
+    trackId: string,
+    kind: "midi" | "audio",
+    node: AudioScheduledSourceNode,
+    voice: GainNode,
+    extra?: GainNode,
+  ): void {
+    const entry: ScheduledSource = { trackId, kind, node, voice, extra };
     this.sources.push(entry);
     node.onended = () => {
       this.releaseSource(entry);
@@ -396,6 +440,13 @@ export class StudioEngine {
       entry.voice.disconnect();
     } catch {
       /* already disconnected */
+    }
+    if (entry.extra) {
+      try {
+        entry.extra.disconnect();
+      } catch {
+        /* already disconnected */
+      }
     }
     this.sources = this.sources.filter((source) => source !== entry);
   }
@@ -419,6 +470,13 @@ export class StudioEngine {
         source.voice.disconnect();
       } catch {
         /* already disconnected */
+      }
+      if (source.extra) {
+        try {
+          source.extra.disconnect();
+        } catch {
+          /* already disconnected */
+        }
       }
     }
   }

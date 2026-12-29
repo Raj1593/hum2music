@@ -81,6 +81,7 @@ export function TrackList({
                       max={1}
                       step={0.01}
                       value={track.volume}
+                      title={`${track.name} volume`}
                       onChange={(event) => onVolume(track.id, Number(event.target.value))}
                       className="w-14 accent-amber-500"
                     />

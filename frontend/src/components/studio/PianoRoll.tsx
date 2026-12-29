@@ -23,7 +23,7 @@ type DragState = {
   selectedIds: string[];
 };
 
-const ROW_HEIGHT = 20;
+const ROW_HEIGHT = 22;
 const LABEL_WIDTH = 48;
 
 export function PianoRoll({ notes, playhead, onChange }: Props) {
@@ -34,6 +34,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
   }, []);
   const [cursor, setCursor] = useState({ pitch: 60, step: 0 });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [snap, setSnap] = useState<SnapResolution>("sixteenth");
   const [draftNotes, setDraftNotes] = useState<MidiNote[] | null>(null);
   const [velocityDraft, setVelocityDraft] = useState<number | null>(null);
@@ -43,6 +44,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
   const draftRef = useRef<MidiNote[] | null>(null);
   const notesRef = useRef(notes);
   const emittedRef = useRef<string>("");
+  const suppressClickRef = useRef(false);
   notesRef.current = notes;
 
   const visibleNotes = draftNotes ?? notes;
@@ -185,6 +187,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
       startNotes: cloneNotes(notes),
       selectedIds: nextSelected,
     };
+    suppressClickRef.current = true;
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -282,7 +285,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
         <div>
           <h3 className="text-sm font-medium">Piano roll</h3>
           <p className="text-[11px] text-zinc-500">
-            Drag notes to move or resize. Snap, multi-select, velocity, undo, and redo stay on this track.
+            Drag notes to move pitch and timing. Drag edges to resize. Shift-click to multi-select.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -357,10 +360,10 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
       >
         <div className="relative min-w-[720px]">
           {pitches.map((pitch) => (
-            <div key={pitch} role="row" className="flex h-5">
+            <div key={pitch} role="row" className="flex h-[22px]">
               <div
                 className={cn(
-                  "sticky left-0 z-10 w-12 shrink-0 border-b border-r border-zinc-800 px-1 text-[10px] leading-5",
+                  "sticky left-0 z-10 w-12 shrink-0 border-b border-r border-zinc-800 px-1 text-[10px] leading-[22px]",
                   isBlackKey(pitch) ? "bg-zinc-900 text-zinc-400" : "bg-zinc-100 text-zinc-900",
                 )}
               >
@@ -376,11 +379,15 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
                       role="gridcell"
                       aria-label={`${midiName(pitch)} step ${step + 1}${noteAt(pitch, step) ? " note" : ""}`}
                       onClick={(event) => {
+                        if (suppressClickRef.current) {
+                          suppressClickRef.current = false;
+                          return;
+                        }
                         setCursor({ pitch, step });
                         createOrSelect(pitch, step, event.shiftKey || event.ctrlKey || event.metaKey);
                       }}
                       className={cn(
-                        "h-5 flex-1 border-b border-r",
+                        "h-[22px] flex-1 border-b border-r",
                         step % 4 === 0 ? "border-zinc-700" : "border-zinc-800/70",
                         isBlackKey(pitch) ? "bg-[#12141a]" : "bg-[#16181f]",
                         focused && "ring-1 ring-inset ring-sky-400",
@@ -395,17 +402,20 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
             const row = PIANO_HIGH - note.pitch;
             if (row < 0 || note.pitch < PIANO_LOW) return null;
             const selected = selectedIds.includes(note.id);
+            const hovered = hoveredId === note.id;
             return (
               <div
                 key={note.id}
                 role="button"
                 tabIndex={-1}
                 aria-label={`${midiName(note.pitch)} note`}
-                title={`${midiName(note.pitch)} · drag to move, edges to resize`}
+                title={`${midiName(note.pitch)} · vel ${note.velocity} · drag to move, edges to resize`}
                 onPointerDown={(event) => beginDrag(event, note, "move")}
+                onPointerEnter={() => setHoveredId(note.id)}
+                onPointerLeave={() => setHoveredId((current) => (current === note.id ? null : current))}
                 className={cn(
-                  "absolute z-20 h-5 min-w-2 cursor-grab rounded-sm border border-amber-200/40 px-1 text-[10px] leading-5 text-zinc-950",
-                  selected ? "bg-amber-300" : "bg-amber-500",
+                  "absolute z-20 h-[22px] min-w-2 cursor-grab touch-none rounded-sm border px-1 text-[10px] leading-[22px] text-zinc-950",
+                  selected ? "border-sky-200 bg-amber-200" : hovered ? "border-amber-100 bg-amber-400" : "border-amber-200/40 bg-amber-500",
                   draftNotes && selected && "cursor-grabbing ring-1 ring-sky-300",
                 )}
                 style={{

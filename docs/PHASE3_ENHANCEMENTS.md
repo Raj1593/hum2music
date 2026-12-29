@@ -5,11 +5,13 @@ These enhancements sit on top of the Phase 3 humming-to-MIDI pipeline. Extractio
 ## Phase 3.1 — Piano sound
 
 - Grand Piano MIDI playback uses bundled FluidR3 acoustic grand samples for MIDI notes 36–84.
-- Samples are cached in memory after the first load. The transport bar shows loading, ready, or fallback status.
+- Samples are cached in memory after the first load. Quiet source samples are peak-normalized so the default piano is audible without clipping.
+- The transport bar shows loading progress, ready, or fallback status.
 - If samples cannot be loaded, playback falls back to the previous oscillator synth.
 - MIDI velocity scales note intensity. Piano notes use a short attack and a release tail so overlapping notes can ring together.
 - Master volume is independent of per-track volume. Mute and solo still apply at the track gain stage.
 - A compressor on the master bus reduces clipping when several notes overlap.
+- Instrument metadata, sample loading, and rendering live in `frontend/src/lib/instruments/` so later sampled, physical-model, or neural engines can plug in without rewriting the mixer.
 
 ## Phase 3.2 — Recording management and MIDI editing
 

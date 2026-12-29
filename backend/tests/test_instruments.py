@@ -11,4 +11,4 @@ def test_instrument_catalog() -> None:
     instruments = response.json()
     assert len(instruments) >= 1
     assert instruments[0]["id"]
-    assert "SoundFont" in instruments[0]["synthesis"]
+    assert "piano" in instruments[0]["synthesis"].lower() or "sampled" in instruments[0]["synthesis"].lower()

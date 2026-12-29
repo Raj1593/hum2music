@@ -90,15 +90,22 @@ export function StudioWorkspace({ projectId }: Props) {
   useEffect(() => {
     const stored = loadSession(projectId ?? null);
     if (!stored) return;
-    void Promise.all(
+    void Promise.allSettled(
       stored.takes.map(async (take) => {
         const blob = await loadTakeBlob(take.id);
-        if (!blob) return;
+        if (!blob) {
+          throw new Error(`Missing audio for ${take.name}`);
+        }
         const buffer = await studioEngine.decode(await blob.arrayBuffer());
         buffersRef.current.set(take.id, buffer);
       }),
-    ).catch(() => {
-      setEngineError("Some saved takes could not be decoded.");
+    ).then((results) => {
+      const failed = results.filter((result) => result.status === "rejected").length;
+      if (failed > 0) {
+        setEngineError(
+          `${failed} saved take${failed === 1 ? "" : "s"} could not be decoded. Other recordings remain available.`,
+        );
+      }
     });
   }, [projectId]);
 
@@ -109,18 +116,23 @@ export function StudioWorkspace({ projectId }: Props) {
   useEffect(() => {
     let cancelled = false;
     setPianoStatus("Loading piano samples…");
+    const progressTimer = window.setInterval(() => {
+      if (!cancelled) setPianoStatus(studioEngine.pianoProgressLabel());
+    }, 120);
     void studioEngine
       .preloadPiano()
-      .then((status) => {
-        if (cancelled) return;
-        if (status === "ready") setPianoStatus("Piano samples ready.");
-        else setPianoStatus(studioEngine.pianoError ?? "Piano samples unavailable. Using fallback synth.");
+      .then(() => {
+        if (!cancelled) setPianoStatus(studioEngine.pianoProgressLabel());
       })
       .catch(() => {
         if (!cancelled) setPianoStatus("Piano samples unavailable. Using fallback synth.");
+      })
+      .finally(() => {
+        window.clearInterval(progressTimer);
       });
     return () => {
       cancelled = true;
+      window.clearInterval(progressTimer);
     };
   }, []);
 
@@ -419,7 +431,7 @@ export function StudioWorkspace({ projectId }: Props) {
           }}
         />
       </div>
-      <div className="relative z-10 flex h-[clamp(14rem,48vh,26rem)] min-h-0 shrink-0 flex-col overflow-hidden border-t border-zinc-800">
+      <div className="relative z-10 flex h-[clamp(18rem,56vh,34rem)] min-h-0 shrink-0 flex-col overflow-hidden border-t border-zinc-800">
         <div className="flex shrink-0 gap-1 bg-[#101218] px-2 py-1" role="tablist" aria-label="Studio docks">
           <DockTab active={dock === "piano"} onClick={() => setDock("piano")}>
             Piano roll

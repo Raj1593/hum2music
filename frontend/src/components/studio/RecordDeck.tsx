@@ -231,16 +231,19 @@ export function RecordDeck({ compact = false, takes, onTake, onExtractMelody, on
     await finalizeTake(file.name, file, "upload");
   }
 
-  const restoredOnly = restoredTakes.filter(
-    (take) => !localTakes.some((local) => local.name === take.name && local.duration === take.duration),
-  );
-  const listed: Array<LocalTake | TakeMeta> =
-    localTakes.length > 0 || restoredOnly.length > 0 ? [...localTakes, ...restoredOnly] : (takes ?? []);
+  const listed: Array<LocalTake | TakeMeta> = takes?.length
+    ? takes.map((meta) => {
+        return (
+          localTakes.find((take) => take.id === meta.id) ??
+          restoredTakes.find((take) => take.id === meta.id) ??
+          meta
+        );
+      })
+    : localTakes;
 
   function takeIdFor(take: LocalTake | TakeMeta): string | undefined {
     if ("id" in take && take.id) return take.id;
-    const match = takes?.find((item) => item.name === take.name && item.duration === ("duration" in take ? take.duration : item.duration));
-    return match?.id;
+    return undefined;
   }
 
   async function deleteListedTake(take: LocalTake | TakeMeta) {
