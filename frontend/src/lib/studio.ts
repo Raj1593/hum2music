@@ -2,8 +2,8 @@ export const BEATS_PER_BAR = 4;
 export const STEPS_PER_BEAT = 4;
 export const ARRANGEMENT_BARS = 4;
 export const TOTAL_STEPS = ARRANGEMENT_BARS * BEATS_PER_BAR * STEPS_PER_BEAT;
-export const PIANO_LOW = 48; // C3
-export const PIANO_HIGH = 72; // C5
+export const PIANO_LOW = 36; // C2
+export const PIANO_HIGH = 84; // C6
 export const TRACK_LANE_HEIGHT = 92;
 
 export type StudioClip = {
@@ -68,7 +68,7 @@ export function defaultTracks(): StudioTrack[] {
       muted: false,
       solo: false,
       armed: true,
-      volume: 0.82,
+      volume: 0.9,
       clips: [{ id: "c1", startStep: 0, lengthSteps: 32, label: "MIDI clip", kind: "midi" }],
     },
     {

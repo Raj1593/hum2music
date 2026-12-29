@@ -1,5 +1,14 @@
 import type { MidiNote, StudioTrack } from "@/lib/studio";
-import { defaultTracks, isAudioTrack, isMidiTrack, normalizeTrack, seedNotes } from "@/lib/studio";
+import {
+  STEPS_PER_BEAT,
+  TOTAL_STEPS,
+  defaultTracks,
+  isAudioTrack,
+  isMidiTrack,
+  normalizeTrack,
+  seedNotes,
+} from "@/lib/studio";
+import type { ExtractedMidiNote } from "@/lib/types";
 
 export const SESSION_VERSION = 1;
 export const PENDING_INSTRUMENT_KEY = "hum2music.pendingInstrument";
@@ -23,6 +32,7 @@ export type StudioSession = {
   projectId: string | null;
   tempoBpm: number;
   looping: boolean;
+  masterVolume: number;
   selectedTrackId: string;
   tracks: StudioTrack[];
   notesByTrack: Record<string, MidiNote[]>;
@@ -43,6 +53,7 @@ export function emptySession(projectId: string | null, tempoBpm = 120): StudioSe
     projectId,
     tempoBpm,
     looping: true,
+    masterVolume: 0.86,
     selectedTrackId: tracks[0]?.id ?? "t1",
     tracks,
     notesByTrack: { [tracks[0].id]: seedNotes() },
@@ -79,7 +90,9 @@ export function normalizeSession(session: StudioSession): StudioSession {
     }
     return take;
   });
-  return { ...session, tracks, notesByTrack, takes };
+  const masterVolume =
+    typeof session.masterVolume === "number" ? Math.max(0, Math.min(1, session.masterVolume)) : 0.86;
+  return { ...session, tracks, notesByTrack, takes, masterVolume };
 }
 
 export function saveSession(session: StudioSession): void {
@@ -105,6 +118,49 @@ export function writeActiveProjectId(projectId?: string | null): void {
 export function loadActiveSession(): StudioSession {
   const projectId = readActiveProjectId();
   return loadSession(projectId) ?? emptySession(projectId);
+}
+
+export function leadMidiTrack(session: StudioSession): StudioTrack | undefined {
+  const tracks = session.tracks.map((track) => normalizeTrack(track));
+  return tracks.find((track) => track.name === "Lead" && isMidiTrack(track)) ?? tracks.find((track) => isMidiTrack(track));
+}
+
+export function extractedNotesToMidi(notes: ExtractedMidiNote[], tempoBpm: number): MidiNote[] {
+  const secondsPerStep = 60 / tempoBpm / STEPS_PER_BEAT;
+  return notes.flatMap((note, index) => {
+    const startStep = Math.max(0, Math.round(note.start / secondsPerStep));
+    if (startStep >= TOTAL_STEPS) return [];
+    const durationSteps = Math.max(1, Math.round(note.duration / secondsPerStep));
+    return [
+      {
+        id: `ext-${Date.now()}-${index}-${note.note}`,
+        pitch: Math.max(0, Math.min(127, Math.round(note.note))),
+        startStep,
+        durationSteps: Math.min(durationSteps, TOTAL_STEPS - startStep),
+        velocity: Math.max(1, Math.min(127, Math.round(note.velocity))),
+      },
+    ];
+  });
+}
+
+export function applyExtractedMelody(
+  session: StudioSession,
+  notes: MidiNote[],
+): StudioSession {
+  const lead = leadMidiTrack(session);
+  if (!lead) return session;
+  const tracks = session.tracks.map((track) => normalizeTrack(track));
+  const notesByTrack = { ...session.notesByTrack };
+  for (const track of tracks) {
+    if (isAudioTrack(track)) delete notesByTrack[track.id];
+  }
+  notesByTrack[lead.id] = notes;
+  return {
+    ...session,
+    tracks,
+    notesByTrack,
+    selectedTrackId: lead.id,
+  };
 }
 
 export function recordingDestination(session: StudioSession): StudioTrack | undefined {
@@ -147,6 +203,15 @@ export async function attachTakeToSession(
     createdAt: new Date().toISOString(),
   };
   return { ...session, takes: [take, ...session.takes] };
+}
+
+export async function deleteTakeFromSession(session: StudioSession, takeId: string): Promise<StudioSession> {
+  try {
+    await deleteTakeBlob(takeId);
+  } catch {
+    // Metadata is still removed so a missing blob cannot resurrect the take after refresh.
+  }
+  return { ...session, takes: session.takes.filter((take) => take.id !== takeId) };
 }
 
 export function readPendingInstrument(): string | null {

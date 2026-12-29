@@ -60,7 +60,7 @@ export default function DashboardPage() {
         <p className="text-[11px] uppercase tracking-[0.28em] text-amber-400/80">Control room</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">HUM2MUSIC studio</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
-          Arrange sessions, sketch MIDI, and capture a hum. Instrument conversion is not part of this interface phase.
+          Arrange sessions, sketch MIDI, capture a hum, and extract the melody onto the Lead track.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           <Button onClick={() => setModalOpen(true)}>Create New Project</Button>

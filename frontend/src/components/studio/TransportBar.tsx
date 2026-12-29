@@ -8,11 +8,14 @@ type Props = {
   looping: boolean;
   tempoBpm: number;
   playhead: number;
+  masterVolume: number;
+  pianoStatus: string;
   projectName: string;
   onPlayToggle: () => void;
   onStop: () => void;
   onLoopToggle: () => void;
   onTempoChange: (bpm: number) => void;
+  onMasterVolume: (volume: number) => void;
 };
 
 export function TransportBar({
@@ -20,11 +23,14 @@ export function TransportBar({
   looping,
   tempoBpm,
   playhead,
+  masterVolume,
+  pianoStatus,
   projectName,
   onPlayToggle,
   onStop,
   onLoopToggle,
   onTempoChange,
+  onMasterVolume,
 }: Props) {
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-zinc-800 bg-[#101218] px-3 py-2">
@@ -57,7 +63,22 @@ export function TransportBar({
           className="w-16 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-sm text-zinc-100"
         />
       </label>
-      <p className="ml-auto hidden text-xs text-zinc-500 lg:block">Web Audio preview synth and recorded takes. No AI conversion.</p>
+      <label className="flex items-center gap-2 text-xs text-zinc-400">
+        Master
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={masterVolume}
+          title="Master output volume"
+          onChange={(event) => onMasterVolume(Number(event.target.value))}
+          className="w-20 accent-amber-500"
+        />
+      </label>
+      <p className="ml-auto text-xs text-zinc-500">
+        {pianoStatus} Extract Melody writes Lead MIDI from a hum.
+      </p>
     </div>
   );
 }

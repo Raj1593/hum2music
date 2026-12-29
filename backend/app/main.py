@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
-from app.api import health, instruments, projects, settings
+from app.api import audio, health, instruments, projects, settings
 from app.config import get_settings
 from app.db import init_db
 from app.logging import configure_logging
@@ -37,7 +37,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="HUM2MUSIC API",
-    description="Phase 1 backend: projects, instrument catalog, settings, and health. No AI conversion endpoints yet.",
+    description="HUM2MUSIC API: projects, instruments, settings, health, and local humming-to-MIDI extraction.",
     version=__version__,
     lifespan=lifespan,
 )
@@ -96,3 +96,4 @@ app.include_router(health.router)
 app.include_router(projects.router, prefix=app_settings.api_v1_prefix)
 app.include_router(instruments.router, prefix=app_settings.api_v1_prefix)
 app.include_router(settings.router, prefix=app_settings.api_v1_prefix)
+app.include_router(audio.router, prefix=app_settings.api_v1_prefix)

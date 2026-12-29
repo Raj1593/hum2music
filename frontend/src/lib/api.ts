@@ -1,4 +1,4 @@
-import type { AppSettings, Health, Instrument, Project, Ready } from "./types";
+import type { AppSettings, ExtractMidiResponse, Health, Instrument, Project, Ready } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -12,6 +12,19 @@ export class ApiError extends Error {
   }
 }
 
+async function parseError(response: Response): Promise<ApiError> {
+  let detail = `Request failed (${response.status})`;
+  let requestId: string | undefined;
+  try {
+    const body = (await response.json()) as { error?: string; request_id?: string };
+    detail = body.error ?? detail;
+    requestId = body.request_id;
+  } catch {
+    /* ignore non-JSON */
+  }
+  return new ApiError(detail, response.status, requestId);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
@@ -23,16 +36,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    let detail = `Request failed (${response.status})`;
-    let requestId: string | undefined;
-    try {
-      const body = (await response.json()) as { error?: string; request_id?: string };
-      detail = body.error ?? detail;
-      requestId = body.request_id;
-    } catch {
-      /* ignore non-JSON */
-    }
-    throw new ApiError(detail, response.status, requestId);
+    throw await parseError(response);
+  }
+
+  return (await response.json()) as T;
+}
+
+async function upload<T>(path: string, body: FormData): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    body,
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw await parseError(response);
   }
 
   return (await response.json()) as T;
@@ -55,6 +73,11 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+  extractMidi: (file: Blob, filename = "hum.wav") => {
+    const form = new FormData();
+    form.append("file", file, filename);
+    return upload<ExtractMidiResponse>("/api/v1/audio/extract-midi", form);
+  },
 };
 
 export { API_URL };

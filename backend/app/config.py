@@ -26,6 +26,10 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     skip_db_init: bool = False
+    max_audio_upload_bytes: int = 15 * 1024 * 1024
+    max_audio_duration_seconds: float = 60.0
+    min_audio_duration_seconds: float = 0.12
+    analysis_sample_rate: int = 22050
 
     @property
     def cors_origin_list(self) -> List[str]:

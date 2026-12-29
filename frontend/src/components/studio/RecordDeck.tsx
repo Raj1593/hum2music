@@ -16,20 +16,25 @@ export type CapturedTake = {
   waveform: WaveformPeaks | null;
 };
 
-type LocalTake = CapturedTake & { url: string };
+type LocalTake = CapturedTake & { url: string; id?: string; missing?: boolean };
 
 type Props = {
   compact?: boolean;
   takes?: TakeMeta[];
-  onTake?: (take: CapturedTake) => void | Promise<void>;
+  onTake?: (take: CapturedTake) => void | Promise<void | string>;
+  onExtractMelody?: (take: CapturedTake) => Promise<string>;
+  onDeleteTake?: (takeId: string) => Promise<void>;
 };
 
-export function RecordDeck({ compact = false, takes, onTake }: Props) {
+export function RecordDeck({ compact = false, takes, onTake, onExtractMelody, onDeleteTake }: Props) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
   const [recording, setRecording] = useState(false);
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [extractingKey, setExtractingKey] = useState<string | null>(null);
+  const [extractMessage, setExtractMessage] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [localTakes, setLocalTakes] = useState<LocalTake[]>([]);
   const [restoredTakes, setRestoredTakes] = useState<LocalTake[]>([]);
   const mediaRef = useRef<MediaRecorder | null>(null);
@@ -60,7 +65,19 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
     void Promise.all(
       takes.map(async (take) => {
         const blob = await loadTakeBlob(take.id);
-        if (!blob) return null;
+        if (!blob) {
+          return {
+            id: take.id,
+            name: take.name,
+            source: take.source,
+            blob: new Blob(),
+            duration: take.duration,
+            sampleRate: take.sampleRate,
+            waveform: null,
+            url: "",
+            missing: true,
+          } satisfies LocalTake;
+        }
         const url = URL.createObjectURL(blob);
         urls.push(url);
         let waveform: WaveformPeaks | null = null;
@@ -70,6 +87,7 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
           waveform = null;
         }
         return {
+          id: take.id,
           name: take.name,
           source: take.source,
           blob,
@@ -80,7 +98,7 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
         } satisfies LocalTake;
       }),
     ).then((items) => {
-      if (!cancelled) setRestoredTakes(items.filter((item): item is LocalTake => item !== null));
+      if (!cancelled) setRestoredTakes(items);
     });
     return () => {
       cancelled = true;
@@ -196,11 +214,13 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
       waveform,
     };
     if (!aliveRef.current) return;
+    let takeId: string | undefined;
     if (onTake) {
-      await onTake(captured);
+      const createdId = await onTake(captured);
+      if (typeof createdId === "string") takeId = createdId;
     }
     const url = URL.createObjectURL(blob);
-    setLocalTakes((current) => [{ ...captured, url }, ...current]);
+    setLocalTakes((current) => [{ ...captured, url, id: takeId }, ...current]);
   }
 
   async function onUpload(event: ChangeEvent<HTMLInputElement>) {
@@ -217,18 +237,47 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
   const listed: Array<LocalTake | TakeMeta> =
     localTakes.length > 0 || restoredOnly.length > 0 ? [...localTakes, ...restoredOnly] : (takes ?? []);
 
+  function takeIdFor(take: LocalTake | TakeMeta): string | undefined {
+    if ("id" in take && take.id) return take.id;
+    const match = takes?.find((item) => item.name === take.name && item.duration === ("duration" in take ? take.duration : item.duration));
+    return match?.id;
+  }
+
+  async function deleteListedTake(take: LocalTake | TakeMeta) {
+    const takeId = takeIdFor(take);
+    if (!takeId || !onDeleteTake) {
+      setError("This recording could not be identified for deletion.");
+      return;
+    }
+    const confirmed = window.confirm(`Delete recording "${take.name}"? This cannot be undone.`);
+    if (!confirmed) return;
+    setError(null);
+    setDeletingId(takeId);
+    try {
+      await onDeleteTake(takeId);
+      setLocalTakes((current) => current.filter((item) => takeIdFor(item) !== takeId && item.id !== takeId));
+      setRestoredTakes((current) => current.filter((item) => item.id !== takeId));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The recording could not be deleted.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div className={compact ? "space-y-3 p-3" : "mx-auto max-w-5xl space-y-5"}>
       {!compact ? (
         <div>
           <h2 className="text-3xl font-semibold tracking-tight">Record & import</h2>
           <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-            Capture a hum or vocal from the microphone, or import an audio file. Takes can be replayed here. In the studio
-            they are placed on the Vocal / Hum track. Pitch conversion is not available yet.
+            Capture a hum or vocal from the microphone, or import an audio file. Preview the take, then extract the
+            melody. The original recording stays on Vocal / Hum; extracted MIDI is written to Lead.
           </p>
         </div>
       ) : (
-        <p className="text-xs text-zinc-500">New takes land on the Vocal / Hum track and play with the transport.</p>
+        <p className="text-xs text-zinc-500">
+          New takes land on Vocal / Hum. Extract Melody writes detected notes to the Lead MIDI track.
+        </p>
       )}
 
       <Panel className="p-4">
@@ -274,6 +323,7 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
           </div>
         </div>
         {error ? <p className="mt-3 text-sm text-red-400">{error}</p> : null}
+        {extractMessage ? <p className="mt-3 text-sm text-emerald-300">{extractMessage}</p> : null}
       </Panel>
 
       <section aria-label="Session takes">
@@ -285,9 +335,11 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
         ) : (
           <ul className="mt-3 space-y-3">
             {listed.map((take) => {
-              const playable = "url" in take;
+              const playable = "url" in take && Boolean(take.url) && !("missing" in take && take.missing);
+              const takeKey = ("id" in take && take.id) || ("url" in take && take.url) || take.name;
+              const extracting = extractingKey === takeKey;
               return (
-                <li key={playable ? take.url : take.id}>
+                <li key={takeKey}>
                   <Panel className="p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
@@ -298,9 +350,46 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
                             ? ` · ${take.duration.toFixed(2)}s`
                             : ""}
                           {playable && take.waveform ? ` · ${take.waveform.sampleRate} Hz` : ""}
+                          {"missing" in take && take.missing ? " · Audio file missing from storage" : ""}
                         </p>
                       </div>
-                      {playable ? <audio controls src={take.url} className="h-8 max-w-full" /> : null}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {playable ? <audio controls src={take.url} className="h-8 max-w-full" /> : null}
+                        {playable && onExtractMelody ? (
+                          <Button
+                            variant="primary"
+                            disabled={extracting}
+                            onClick={() => {
+                              setError(null);
+                              setExtractMessage(null);
+                              setExtractingKey(takeKey);
+                              void onExtractMelody(take)
+                                .then((message) => {
+                                  if (aliveRef.current) setExtractMessage(message);
+                                })
+                                .catch((err: unknown) => {
+                                  if (!aliveRef.current) return;
+                                  setError(err instanceof Error ? err.message : "Melody extraction failed.");
+                                })
+                                .finally(() => {
+                                  if (aliveRef.current) setExtractingKey(null);
+                                });
+                            }}
+                          >
+                            {extracting ? "Extracting melody…" : "Extract Melody"}
+                          </Button>
+                        ) : null}
+                        {onDeleteTake ? (
+                          <Button
+                            variant="danger"
+                            disabled={deletingId === takeIdFor(take)}
+                            title={`Delete ${take.name}`}
+                            onClick={() => void deleteListedTake(take)}
+                          >
+                            {deletingId === takeIdFor(take) ? "Deleting…" : "Delete"}
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                     {playable && take.waveform ? (
                       <div className="mt-3">

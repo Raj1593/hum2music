@@ -3,7 +3,8 @@
 Professional AI-powered music production app.
 
 **Phase 1** established the FastAPI backend, PostgreSQL, Redis, Celery, and Docker.
-**Phase 2** adds the professional studio UI. Humming conversion, mixing, and synthesis are not implemented yet.
+**Phase 2** adds the professional studio UI.
+**Phase 3** adds local humming-to-MIDI extraction with Librosa pYIN. Phase 3.1/3.2 add sample-based piano playback, take deletion, and piano-roll editing. Mixdown is not implemented yet.
 
 ## Stack
 
@@ -86,6 +87,7 @@ npm run build
 | GET | `/api/v1/projects/{id}` | Project detail |
 | GET | `/api/v1/instruments` | Static SoundFont catalog metadata |
 | GET/PATCH | `/api/v1/settings` | Hybrid processing preferences |
+| POST | `/api/v1/audio/extract-midi` | Upload WAV audio and extract MIDI notes with pYIN |
 
 ## UI routes
 
@@ -103,3 +105,4 @@ npm run build
 - [Phase 1 notes](docs/PHASE1.md)
 - [Phase 2 notes](docs/PHASE2.md)
 - [Phase 2 completion audit](docs/PHASE2_AUDIT.md)
+- [Phase 3 notes](docs/PHASE3.md)

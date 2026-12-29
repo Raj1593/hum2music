@@ -64,3 +64,22 @@ class ReadyResponse(BaseModel):
     database: str
     redis: str
     celery_broker: str
+
+
+class ExtractedNoteRead(BaseModel):
+    note: int = Field(ge=0, le=127)
+    name: str
+    start: float = Field(ge=0)
+    duration: float = Field(gt=0)
+    velocity: int = Field(ge=1, le=127)
+    confidence: float = Field(ge=0, le=1)
+
+
+class ExtractMidiResponse(BaseModel):
+    status: str
+    sample_rate: int
+    original_sample_rate: int
+    duration: float
+    algorithm: str
+    note_count: int
+    notes: list[ExtractedNoteRead]

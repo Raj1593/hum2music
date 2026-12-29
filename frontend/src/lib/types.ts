@@ -43,3 +43,22 @@ export type Ready = {
   redis: string;
   celery_broker: string;
 };
+
+export type ExtractedMidiNote = {
+  note: number;
+  name: string;
+  start: number;
+  duration: number;
+  velocity: number;
+  confidence: number;
+};
+
+export type ExtractMidiResponse = {
+  status: string;
+  sample_rate: number;
+  original_sample_rate: number;
+  duration: number;
+  algorithm: string;
+  note_count: number;
+  notes: ExtractedMidiNote[];
+};

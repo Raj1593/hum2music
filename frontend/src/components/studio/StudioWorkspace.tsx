@@ -7,11 +7,16 @@ import { Timeline } from "@/components/studio/Timeline";
 import { TrackList } from "@/components/studio/TrackList";
 import { TransportBar } from "@/components/studio/TransportBar";
 import { ApiError, api } from "@/lib/api";
+import { blobToWavBlob } from "@/lib/audio";
 import { studioEngine, type EngineTake } from "@/lib/engine";
 import {
+  applyExtractedMelody,
   attachTakeToSession,
   clearPendingInstrument,
+  deleteTakeFromSession,
   emptySession,
+  extractedNotesToMidi,
+  leadMidiTrack,
   loadSession,
   loadTakeBlob,
   readPendingInstrument,
@@ -39,6 +44,8 @@ export function StudioWorkspace({ projectId }: Props) {
   const [playhead, setPlayhead] = useState(0);
   const [dock, setDock] = useState<Dock>("piano");
   const [engineError, setEngineError] = useState<string | null>(null);
+  const [extractStatus, setExtractStatus] = useState<string | null>(null);
+  const [pianoStatus, setPianoStatus] = useState("Loading piano samples…");
   const buffersRef = useRef<Map<string, AudioBuffer>>(new Map());
   const sessionRef = useRef(session);
   const restartingRef = useRef(false);
@@ -98,6 +105,28 @@ export function StudioWorkspace({ projectId }: Props) {
   useEffect(() => {
     api.listInstruments().then(setInstruments).catch(() => setInstruments([]));
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPianoStatus("Loading piano samples…");
+    void studioEngine
+      .preloadPiano()
+      .then((status) => {
+        if (cancelled) return;
+        if (status === "ready") setPianoStatus("Piano samples ready.");
+        else setPianoStatus(studioEngine.pianoError ?? "Piano samples unavailable. Using fallback synth.");
+      })
+      .catch(() => {
+        if (!cancelled) setPianoStatus("Piano samples unavailable. Using fallback synth.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    studioEngine.setMasterVolume(session.masterVolume);
+  }, [session.masterVolume]);
 
   useEffect(() => {
     if (!projectId) return;
@@ -253,6 +282,65 @@ export function StudioWorkspace({ projectId }: Props) {
     } catch {
       setEngineError("The new take was saved, but it could not be decoded for playback.");
     }
+    return created.id;
+  }
+
+  async function handleDeleteTake(takeId: string) {
+    const current = sessionRef.current;
+    if (!current.takes.some((take) => take.id === takeId)) {
+      throw new Error("That recording is no longer in this session.");
+    }
+    const next = await deleteTakeFromSession(current, takeId);
+    buffersRef.current.delete(takeId);
+    persist(next);
+    if (next.takes.length !== current.takes.length - 1) {
+      throw new Error("The recording metadata could not be updated.");
+    }
+  }
+
+  async function handleExtractMelody(captured: CapturedTake): Promise<string> {
+    const current = sessionRef.current;
+    const lead = leadMidiTrack(current);
+    if (!lead) {
+      throw new Error("No Lead MIDI track is available for extracted notes.");
+    }
+
+    let wav: Blob;
+    try {
+      wav = (await blobToWavBlob(captured.blob)).wav;
+    } catch {
+      throw new Error("This take could not be decoded for melody extraction. Try a WAV file.");
+    }
+
+    const result = await api.extractMidi(wav, "hum.wav");
+    if (result.status !== "completed") {
+      throw new Error("Melody extraction did not complete.");
+    }
+    if (result.notes.length === 0) {
+      throw new Error("No pitched notes were detected in this take. Try a clearer hum with less silence.");
+    }
+
+    const existing = current.notesByTrack[lead.id] ?? [];
+    if (existing.length > 0) {
+      const confirmed = window.confirm(
+        `Lead already has ${existing.length} MIDI note${existing.length === 1 ? "" : "s"}. Replace them with the extracted melody?`,
+      );
+      if (!confirmed) {
+        return "Extraction finished. Existing Lead notes were kept.";
+      }
+    }
+
+    const midiNotes = extractedNotesToMidi(result.notes, current.tempoBpm);
+    if (midiNotes.length === 0) {
+      throw new Error("Detected notes fell outside the current 4-bar arrangement.");
+    }
+
+    persist(applyExtractedMelody(sessionRef.current, midiNotes));
+    setDock("piano");
+    const names = result.notes.slice(0, 6).map((note) => note.name).join(", ");
+    const message = `Wrote ${midiNotes.length} note${midiNotes.length === 1 ? "" : "s"} to Lead (${names}${result.notes.length > 6 ? ", …" : ""}). Original audio remains on Vocal / Hum.`;
+    setExtractStatus(message);
+    return message;
   }
 
   const timelineTracks = useMemo(() => {
@@ -274,6 +362,8 @@ export function StudioWorkspace({ projectId }: Props) {
         looping={session.looping}
         tempoBpm={session.tempoBpm}
         playhead={playhead}
+        masterVolume={session.masterVolume}
+        pianoStatus={pianoStatus}
         projectName={projectName}
         onPlayToggle={() => void handlePlayToggle()}
         onStop={handleStop}
@@ -283,9 +373,11 @@ export function StudioWorkspace({ projectId }: Props) {
           persist({ ...session, tempoBpm });
           if (playing) void startPlayback(playhead);
         }}
+        onMasterVolume={(masterVolume) => persist({ ...session, masterVolume })}
       />
       {loadError ? <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{loadError}</p> : null}
       {engineError ? <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{engineError}</p> : null}
+      {extractStatus ? <p className="shrink-0 border-b border-emerald-900/50 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-200">{extractStatus}</p> : null}
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden md:grid-cols-[240px_minmax(0,1fr)]">
         <div className="hidden h-full min-h-0 overflow-hidden md:block">
           <TrackList
@@ -327,7 +419,7 @@ export function StudioWorkspace({ projectId }: Props) {
           }}
         />
       </div>
-      <div className="relative z-10 flex h-[clamp(9.5rem,34vh,17.5rem)] min-h-0 shrink-0 flex-col overflow-hidden border-t border-zinc-800">
+      <div className="relative z-10 flex h-[clamp(14rem,48vh,26rem)] min-h-0 shrink-0 flex-col overflow-hidden border-t border-zinc-800">
         <div className="flex shrink-0 gap-1 bg-[#101218] px-2 py-1" role="tablist" aria-label="Studio docks">
           <DockTab active={dock === "piano"} onClick={() => setDock("piano")}>
             Piano roll
@@ -347,7 +439,13 @@ export function StudioWorkspace({ projectId }: Props) {
             )
           ) : (
             <div className="h-full overflow-auto">
-              <RecordDeck compact takes={session.takes} onTake={(take) => void handleTake(take)} />
+              <RecordDeck
+                compact
+                takes={session.takes}
+                onTake={(take) => handleTake(take)}
+                onExtractMelody={handleExtractMelody}
+                onDeleteTake={handleDeleteTake}
+              />
             </div>
           )}
         </div>

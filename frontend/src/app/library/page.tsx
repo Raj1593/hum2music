@@ -45,7 +45,7 @@ export default function LibraryPage() {
     <div className="mx-auto max-w-6xl">
       <h2 className="text-3xl font-semibold tracking-tight">Instrument Library</h2>
       <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-        Catalog metadata from the API. Preview uses a browser oscillator, not SoundFont rendering.
+        Catalog metadata from the API. Grand Piano preview uses bundled FluidR3 samples; other instruments still use the oscillator preview.
       </p>
 
       <div className="mt-6 flex flex-col gap-3 md:flex-row">

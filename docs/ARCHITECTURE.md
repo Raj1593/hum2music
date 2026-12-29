@@ -178,7 +178,7 @@ Settings accept `local`, `cloud`, or `hybrid`. Phase 1 stores the preference onl
 ## Planned (later phases)
 
 - Web Audio API, Tone.js, WaveSurfer.js in the studio.
-- Librosa / pYIN / Basic Pitch for pitch and note tracking (local, no paid keys).
+- Librosa pYIN humming-to-MIDI extraction is implemented in Phase 3 (`POST /api/v1/audio/extract-midi`).
 - Pretty MIDI + FluidSynth for synthesis.
 - Pedalboard for mix/master.
 - Celery jobs for long conversions.
