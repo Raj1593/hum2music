@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyboardEvent, useMemo, useState } from "react";
+import { KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { MidiNote, PIANO_HIGH, PIANO_LOW, TOTAL_STEPS, isBlackKey, midiName } from "@/lib/studio";
 import { cn } from "@/lib/cn";
@@ -19,6 +19,12 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
   }, []);
   const [cursor, setCursor] = useState({ pitch: 60, step: 0 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedId && !notes.some((note) => note.id === selectedId)) {
+      setSelectedId(null);
+    }
+  }, [notes, selectedId]);
 
   function noteAt(pitch: number, step: number): MidiNote | undefined {
     return notes.find((note) => note.pitch === pitch && step >= note.startStep && step < note.startStep + note.durationSteps);

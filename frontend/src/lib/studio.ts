@@ -4,6 +4,7 @@ export const ARRANGEMENT_BARS = 4;
 export const TOTAL_STEPS = ARRANGEMENT_BARS * BEATS_PER_BAR * STEPS_PER_BEAT;
 export const PIANO_LOW = 48; // C3
 export const PIANO_HIGH = 72; // C5
+export const TRACK_LANE_HEIGHT = 92;
 
 export type StudioClip = {
   id: string;

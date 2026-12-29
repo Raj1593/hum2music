@@ -38,6 +38,7 @@ export class StudioEngine {
   private master: GainNode | null = null;
   private trackGains = new Map<string, GainNode>();
   private sources: AudioScheduledSourceNode[] = [];
+  private voices: GainNode[] = [];
   private startedAt = 0;
   private startStep = 0;
   private tempoBpm = 120;
@@ -97,6 +98,7 @@ export class StudioEngine {
     const playhead = this.currentPlayhead();
     this.stopSources();
     this.playing = false;
+    this.startStep = playhead;
     return playhead;
   }
 
@@ -190,6 +192,7 @@ export class StudioEngine {
     gain.gain.exponentialRampToValueAtTime(0.18 * velocity, when + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, stopAt);
     gain.connect(this.trackGain(track.id));
+    this.voices.push(gain);
 
     if (track.instrumentId.includes("drum")) {
       const buffer = this.context.createBuffer(1, Math.floor(this.context.sampleRate * 0.12), this.context.sampleRate);
@@ -235,8 +238,21 @@ export class StudioEngine {
       } catch {
         /* already stopped */
       }
+      try {
+        source.disconnect();
+      } catch {
+        /* already disconnected */
+      }
+    }
+    for (const voice of this.voices) {
+      try {
+        voice.disconnect();
+      } catch {
+        /* already disconnected */
+      }
     }
     this.sources = [];
+    this.voices = [];
   }
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ARRANGEMENT_BARS, BEATS_PER_BAR, STEPS_PER_BEAT, StudioTrack, TOTAL_STEPS, trackAudible } from "@/lib/studio";
+import { ARRANGEMENT_BARS, BEATS_PER_BAR, STEPS_PER_BEAT, StudioTrack, TOTAL_STEPS, TRACK_LANE_HEIGHT, trackAudible } from "@/lib/studio";
 
 type Props = {
   tracks: StudioTrack[];
@@ -38,9 +38,10 @@ export function Timeline({ tracks, selectedId, playhead, onSelect, onSeek }: Pro
               key={track.id}
               type="button"
               onClick={() => onSelect(track.id)}
-              className={`relative flex min-h-16 w-full items-center overflow-hidden border-b border-zinc-800/80 ${
+              className={`relative flex w-full items-center overflow-hidden border-b border-zinc-800/80 ${
                 track.id === selectedId ? "bg-white/[0.03]" : ""
               }`}
+              style={{ height: TRACK_LANE_HEIGHT }}
               aria-label={`${track.name} lane`}
             >
               <div
@@ -58,7 +59,7 @@ export function Timeline({ tracks, selectedId, playhead, onSelect, onSeek }: Pro
                     left: `${(clip.startStep / TOTAL_STEPS) * 100}%`,
                     width: `${(clip.lengthSteps / TOTAL_STEPS) * 100}%`,
                     background: audible ? track.color : "#3f3f46",
-                    opacity: audible ? 0.9 : 0.4,
+                    opacity: audible ? 0.92 : 0.55,
                   }}
                 >
                   {clip.label}

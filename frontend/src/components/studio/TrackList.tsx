@@ -1,6 +1,6 @@
 "use client";
 
-import { StudioTrack } from "@/lib/studio";
+import { StudioTrack, TRACK_LANE_HEIGHT } from "@/lib/studio";
 import { cn } from "@/lib/cn";
 import type { Instrument } from "@/lib/types";
 
@@ -24,8 +24,8 @@ export function TrackList({ tracks, instruments, selectedId, onSelect, onToggle,
         {tracks.map((track) => {
           const selected = track.id === selectedId;
           return (
-            <li key={track.id} className="min-h-16 border-b border-zinc-800/80">
-              <div className={cn("flex h-full flex-col justify-center gap-1 px-2 py-1", selected ? "bg-amber-500/10" : "hover:bg-zinc-900/80")}>
+            <li key={track.id} className="border-b border-zinc-800/80" style={{ height: TRACK_LANE_HEIGHT }}>
+              <div className={cn("flex h-full flex-col justify-center gap-1 overflow-hidden px-2 py-1", selected ? "bg-amber-500/10" : "hover:bg-zinc-900/80")}>
                 <button
                   type="button"
                   onClick={() => onSelect(track.id)}

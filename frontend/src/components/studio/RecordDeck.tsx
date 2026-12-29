@@ -38,6 +38,7 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
   const audioContextRef = useRef<AudioContext | null>(null);
   const rafRef = useRef<number>(0);
   const localTakesRef = useRef<LocalTake[]>([]);
+  const aliveRef = useRef(true);
   localTakesRef.current = localTakes;
 
   useEffect(() => {
@@ -88,9 +89,19 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
   }, [takes]);
 
   useEffect(() => {
+    aliveRef.current = true;
     return () => {
+      aliveRef.current = false;
+      if (mediaRef.current && mediaRef.current.state !== "inactive") {
+        try {
+          mediaRef.current.stop();
+        } catch {
+          /* recorder already stopped */
+        }
+      }
       stopMeter();
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
       localTakesRef.current.forEach((take) => URL.revokeObjectURL(take.url));
     };
   }, []);
@@ -141,10 +152,12 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
         if (event.data.size > 0) chunksRef.current.push(event.data);
       };
       recorder.onstop = () => {
-        void finalizeTake("microphone-take.webm", new Blob(chunksRef.current, { type: recorder.mimeType }), "microphone");
         stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
         stopMeter();
+        if (!aliveRef.current) return;
         setLevel(0);
+        void finalizeTake("microphone-take.webm", new Blob(chunksRef.current, { type: recorder.mimeType }), "microphone");
       };
       mediaRef.current = recorder;
       recorder.start();
@@ -155,7 +168,15 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
   }
 
   function stopRecording() {
-    mediaRef.current?.stop();
+    const recorder = mediaRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.stop();
+    } else {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      stopMeter();
+      setLevel(0);
+    }
     setRecording(false);
   }
 
@@ -174,6 +195,7 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
       sampleRate: waveform?.sampleRate ?? 0,
       waveform,
     };
+    if (!aliveRef.current) return;
     if (onTake) {
       onTake(captured);
     }
@@ -189,7 +211,11 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
     await finalizeTake(file.name, file, "upload");
   }
 
-  const listed = localTakes.length > 0 ? localTakes : restoredTakes.length > 0 ? restoredTakes : (takes ?? []);
+  const restoredOnly = restoredTakes.filter(
+    (take) => !localTakes.some((local) => local.name === take.name && local.duration === take.duration),
+  );
+  const listed: Array<LocalTake | TakeMeta> =
+    localTakes.length > 0 || restoredOnly.length > 0 ? [...localTakes, ...restoredOnly] : (takes ?? []);
 
   return (
     <div className={compact ? "space-y-3 p-3" : "mx-auto max-w-5xl space-y-5"}>

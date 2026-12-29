@@ -40,6 +40,8 @@ export function StudioWorkspace({ projectId }: Props) {
   const buffersRef = useRef<Map<string, AudioBuffer>>(new Map());
   const sessionRef = useRef(session);
   const restartingRef = useRef(false);
+  const playGenRef = useRef(0);
+  const transportRef = useRef<"stopped" | "playing" | "paused">("stopped");
   sessionRef.current = session;
 
   const persist = useCallback((next: StudioSession) => {
@@ -61,8 +63,19 @@ export function StudioWorkspace({ projectId }: Props) {
     saveSession(stored);
     setPlayhead(0);
     setPlaying(false);
+    transportRef.current = "stopped";
     studioEngine.stop();
 
+    return () => {
+      playGenRef.current += 1;
+      transportRef.current = "stopped";
+      studioEngine.stop();
+    };
+  }, [projectId]);
+
+  useEffect(() => {
+    const stored = loadSession(projectId ?? null);
+    if (!stored) return;
     void Promise.all(
       stored.takes.map(async (take) => {
         const blob = await loadTakeBlob(take.id);
@@ -123,8 +136,11 @@ export function StudioWorkspace({ projectId }: Props) {
               restartingRef.current = false;
             });
           }
+          frame = window.requestAnimationFrame(tick);
           return;
         }
+        playGenRef.current += 1;
+        transportRef.current = "stopped";
         studioEngine.stop();
         setPlaying(false);
         setPlayhead(TOTAL_STEPS);
@@ -147,6 +163,8 @@ export function StudioWorkspace({ projectId }: Props) {
   }, []);
 
   async function startPlayback(fromStep: number) {
+    const gen = ++playGenRef.current;
+    transportRef.current = "playing";
     try {
       setEngineError(null);
       await studioEngine.play({
@@ -157,9 +175,15 @@ export function StudioWorkspace({ projectId }: Props) {
         notesByTrack: sessionRef.current.notesByTrack,
         takes: engineTakes(),
       });
+      if (gen !== playGenRef.current) {
+        if (transportRef.current !== "playing") studioEngine.stop();
+        return;
+      }
       setPlayhead(fromStep);
       setPlaying(true);
     } catch (error) {
+      if (gen !== playGenRef.current) return;
+      transportRef.current = "stopped";
       setEngineError(error instanceof Error ? error.message : "Playback failed");
       setPlaying(false);
     }
@@ -167,6 +191,8 @@ export function StudioWorkspace({ projectId }: Props) {
 
   async function handlePlayToggle() {
     if (playing) {
+      playGenRef.current += 1;
+      transportRef.current = "paused";
       const pausedAt = studioEngine.pause();
       setPlaying(false);
       setPlayhead(pausedAt);
@@ -176,6 +202,8 @@ export function StudioWorkspace({ projectId }: Props) {
   }
 
   function handleStop() {
+    playGenRef.current += 1;
+    transportRef.current = "stopped";
     studioEngine.stop();
     setPlaying(false);
     setPlayhead(0);
