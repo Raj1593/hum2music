@@ -18,14 +18,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const studioMode = pathname.startsWith("/studio");
 
   return (
-    <div className="min-h-screen bg-studio-bg text-zinc-100">
+    <div className={cn("bg-studio-bg text-zinc-100", studioMode ? "h-dvh overflow-hidden" : "min-h-screen")}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-amber-500 focus:px-3 focus:py-2 focus:text-zinc-950"
       >
         Skip to content
       </a>
-      <div className="flex min-h-screen">
+      <div className={cn("flex", studioMode ? "h-full min-h-0" : "min-h-screen")}>
         <aside className="hidden w-60 shrink-0 border-r border-zinc-800/80 bg-[#0c0d11] md:flex md:flex-col">
           <div className="border-b border-zinc-800 px-5 py-5">
             <p className="text-[11px] uppercase tracking-[0.28em] text-amber-400/80">HUM2MUSIC</p>
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <header className="flex items-center justify-between border-b border-zinc-800 bg-[#101218]/90 px-4 py-3 backdrop-blur md:px-6">
             <div>
               <p className="text-sm font-semibold md:hidden">HUM2MUSIC</p>
@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <main id="main" className={cn("flex-1", studioMode ? "p-2 md:p-3" : "px-4 py-6 md:px-8")}>
+          <main id="main" className={cn("flex-1", studioMode ? "min-h-0 overflow-hidden p-2 md:p-3" : "px-4 py-6 md:px-8")}>
             {children}
           </main>
         </div>

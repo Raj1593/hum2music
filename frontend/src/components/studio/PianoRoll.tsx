@@ -95,8 +95,8 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
   const selected = notes.find((note) => note.id === selectedId) ?? null;
 
   return (
-    <div className="flex h-full min-h-[280px] flex-col bg-[#0c0d11]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 px-3 py-2">
+    <div className="flex h-full min-h-0 flex-col bg-[#0c0d11]">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-800 px-3 py-2">
         <div>
           <h3 className="text-sm font-medium">Piano roll</h3>
           <p className="text-[11px] text-zinc-500">

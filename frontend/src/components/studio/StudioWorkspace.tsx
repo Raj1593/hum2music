@@ -42,6 +42,9 @@ export function StudioWorkspace({ projectId }: Props) {
   const restartingRef = useRef(false);
   const playGenRef = useRef(0);
   const transportRef = useRef<"stopped" | "playing" | "paused">("stopped");
+  const trackScrollRef = useRef<HTMLUListElement>(null);
+  const laneScrollRef = useRef<HTMLDivElement>(null);
+  const syncingScrollRef = useRef(false);
   sessionRef.current = session;
 
   const persist = useCallback((next: StudioSession) => {
@@ -209,6 +212,13 @@ export function StudioWorkspace({ projectId }: Props) {
     setPlayhead(0);
   }
 
+  function syncArrangementScroll(source: HTMLElement, target: HTMLElement | null) {
+    if (!target || syncingScrollRef.current) return;
+    syncingScrollRef.current = true;
+    target.scrollTop = source.scrollTop;
+    syncingScrollRef.current = false;
+  }
+
   function updateTracks(updater: (tracks: StudioTrack[]) => StudioTrack[]) {
     persist({ ...session, tracks: updater(session.tracks) });
   }
@@ -253,7 +263,7 @@ export function StudioWorkspace({ projectId }: Props) {
   const projectName = project?.name ?? "Untitled session";
 
   return (
-    <div className="flex h-[calc(100vh-7.5rem)] min-h-[640px] flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#090a0d] md:h-[calc(100vh-5.5rem)]">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#090a0d]">
       <TransportBar
         playing={playing}
         looping={session.looping}
@@ -269,14 +279,16 @@ export function StudioWorkspace({ projectId }: Props) {
           if (playing) void startPlayback(playhead);
         }}
       />
-      {loadError ? <p className="border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{loadError}</p> : null}
-      {engineError ? <p className="border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{engineError}</p> : null}
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
-        <div className="hidden min-h-0 md:block">
+      {loadError ? <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{loadError}</p> : null}
+      {engineError ? <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{engineError}</p> : null}
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden md:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="hidden h-full min-h-0 overflow-hidden md:block">
           <TrackList
             tracks={session.tracks}
             instruments={instruments}
             selectedId={session.selectedTrackId}
+            listRef={trackScrollRef}
+            onListScroll={(event) => syncArrangementScroll(event.currentTarget, laneScrollRef.current)}
             onSelect={(id) => persist({ ...session, selectedTrackId: id })}
             onToggle={(id, key) =>
               updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, [key]: !track[key] } : track)))
@@ -293,6 +305,8 @@ export function StudioWorkspace({ projectId }: Props) {
           tracks={timelineTracks}
           selectedId={session.selectedTrackId}
           playhead={playhead}
+          lanesRef={laneScrollRef}
+          onLanesScroll={(event) => syncArrangementScroll(event.currentTarget, trackScrollRef.current)}
           onSelect={(id) => persist({ ...session, selectedTrackId: id })}
           onSeek={(step) => {
             setPlayhead(step);
@@ -300,8 +314,8 @@ export function StudioWorkspace({ projectId }: Props) {
           }}
         />
       </div>
-      <div className="border-t border-zinc-800">
-        <div className="flex gap-1 bg-[#101218] px-2 py-1" role="tablist" aria-label="Studio docks">
+      <div className="relative z-10 flex h-[clamp(9.5rem,34vh,17.5rem)] min-h-0 shrink-0 flex-col overflow-hidden border-t border-zinc-800">
+        <div className="flex shrink-0 gap-1 bg-[#101218] px-2 py-1" role="tablist" aria-label="Studio docks">
           <DockTab active={dock === "piano"} onClick={() => setDock("piano")}>
             Piano roll
           </DockTab>
@@ -309,11 +323,13 @@ export function StudioWorkspace({ projectId }: Props) {
             Record
           </DockTab>
         </div>
-        <div className="h-[260px] overflow-auto">
+        <div className="min-h-0 flex-1 overflow-hidden">
           {dock === "piano" ? (
             <PianoRoll notes={selectedNotes} playhead={playhead} onChange={updateNotes} />
           ) : (
-            <RecordDeck compact takes={session.takes} onTake={(take) => void handleTake(take)} />
+            <div className="h-full overflow-auto">
+              <RecordDeck compact takes={session.takes} onTake={(take) => void handleTake(take)} />
+            </div>
           )}
         </div>
       </div>

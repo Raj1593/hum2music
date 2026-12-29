@@ -1,5 +1,6 @@
 "use client";
 
+import type { RefObject, UIEventHandler } from "react";
 import { StudioTrack, TRACK_LANE_HEIGHT } from "@/lib/studio";
 import { cn } from "@/lib/cn";
 import type { Instrument } from "@/lib/types";
@@ -8,19 +9,31 @@ type Props = {
   tracks: StudioTrack[];
   instruments: Instrument[];
   selectedId: string;
+  listRef?: RefObject<HTMLUListElement | null>;
+  onListScroll?: UIEventHandler<HTMLUListElement>;
   onSelect: (id: string) => void;
   onToggle: (id: string, key: "muted" | "solo" | "armed") => void;
   onVolume: (id: string, volume: number) => void;
   onInstrument: (id: string, instrumentId: string) => void;
 };
 
-export function TrackList({ tracks, instruments, selectedId, onSelect, onToggle, onVolume, onInstrument }: Props) {
+export function TrackList({
+  tracks,
+  instruments,
+  selectedId,
+  listRef,
+  onListScroll,
+  onSelect,
+  onToggle,
+  onVolume,
+  onInstrument,
+}: Props) {
   return (
-    <div className="flex h-full flex-col border-r border-zinc-800 bg-[#0e1014]">
-      <div className="flex h-8 items-center border-b border-zinc-800 px-3 text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden border-r border-zinc-800 bg-[#0e1014]">
+      <div className="flex h-8 shrink-0 items-center border-b border-zinc-800 px-3 text-[11px] uppercase tracking-[0.18em] text-zinc-500">
         Tracks
       </div>
-      <ul className="flex-1 overflow-y-auto">
+      <ul ref={listRef} onScroll={onListScroll} className="min-h-0 flex-1 overflow-y-auto">
         {tracks.map((track) => {
           const selected = track.id === selectedId;
           return (
