@@ -102,3 +102,4 @@ npm run build
 - [Architecture](docs/ARCHITECTURE.md)
 - [Phase 1 notes](docs/PHASE1.md)
 - [Phase 2 notes](docs/PHASE2.md)
+- [Phase 2 completion audit](docs/PHASE2_AUDIT.md)

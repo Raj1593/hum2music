@@ -30,3 +30,7 @@ Phase 2 is the studio interface plus local Web Audio playback. It does not add p
 - FluidSynth / SoundFont playback
 - Pedalboard mix/master
 - Phase 3 audio engine work
+
+## Audit
+
+See [Phase 2 completion audit](PHASE2_AUDIT.md) for the feature classification and test results.
