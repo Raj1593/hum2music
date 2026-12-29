@@ -14,6 +14,8 @@ export default {
         studio: {
           bg: "#070708",
           panel: "#111114",
+          line: "#27272a",
+          accent: "#f59e0b",
         },
       },
     },

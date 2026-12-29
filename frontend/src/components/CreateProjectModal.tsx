@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useId, useState } from "react";
+import { Button } from "@/components/ui/Button";
 
 type Props = {
   open: boolean;
@@ -14,6 +15,16 @@ export function CreateProjectModal({ open, busy, error, onClose, onCreate }: Pro
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [tempo, setTempo] = useState(120);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -32,11 +43,16 @@ export function CreateProjectModal({ open, busy, error, onClose, onCreate }: Pro
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center">
       <form
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         onSubmit={handleSubmit}
         className="w-full max-w-md rounded-2xl border border-zinc-700 bg-studio-panel p-5 shadow-2xl"
       >
-        <h2 className="text-lg font-semibold">Create New Project</h2>
-        <p className="mt-1 text-sm text-zinc-400">Stores a session in PostgreSQL. No audio processing yet.</p>
+        <h2 id={titleId} className="text-lg font-semibold">
+          Create New Project
+        </h2>
+        <p className="mt-1 text-sm text-zinc-400">Stores a session in PostgreSQL, then opens the studio.</p>
         <label className="mt-4 block text-sm text-zinc-300">
           Name
           <input
@@ -67,18 +83,18 @@ export function CreateProjectModal({ open, busy, error, onClose, onCreate }: Pro
             className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 outline-none focus:border-amber-500"
           />
         </label>
-        {error ? <p className="mt-3 text-sm text-red-400">{error}</p> : null}
+        {error ? (
+          <p className="mt-3 text-sm text-red-400" role="alert">
+            {error}
+          </p>
+        ) : null}
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-sm text-zinc-400 hover:text-white">
+          <Button variant="ghost" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={busy}>
             {busy ? "Creating…" : "Create project"}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "HUM2MUSIC",
-  description: "Professional AI-powered music production studio — Phase 1 foundation.",
+  description: "Professional AI-powered music production studio.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

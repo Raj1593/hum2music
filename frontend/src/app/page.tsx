@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CreateProjectModal } from "@/components/CreateProjectModal";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Panel";
 import { ApiError, api } from "@/lib/api";
 import type { Health, Project, Ready } from "@/lib/types";
 
@@ -40,9 +43,10 @@ export default function DashboardPage() {
     setBusy(true);
     setCreateError(null);
     try {
-      await api.createProject(payload);
+      const created = await api.createProject(payload);
       setModalOpen(false);
       await refresh();
+      window.location.href = `/studio?project=${created.id}`;
     } catch (error) {
       setCreateError(error instanceof ApiError ? error.message : "Create failed");
     } finally {
@@ -52,21 +56,21 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-3xl font-semibold tracking-tight">Control room</h2>
-          <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-            HUM2MUSIC Phase 1 is the studio shell: projects, catalog, settings, and service health. Hum-to-instrument
-            conversion is not implemented in this phase.
-          </p>
+      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[linear-gradient(135deg,#16181f_0%,#0d0e12_55%,#1a1408_100%)] p-6 md:p-8">
+        <p className="text-[11px] uppercase tracking-[0.28em] text-amber-400/80">Control room</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">HUM2MUSIC studio</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
+          Arrange sessions, sketch MIDI, and capture a hum. Instrument conversion is not part of this interface phase.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button onClick={() => setModalOpen(true)}>Create New Project</Button>
+          <Link href="/studio" className="inline-flex items-center rounded-md border border-zinc-700 px-3 py-2 text-sm hover:bg-zinc-800">
+            Open Music Studio
+          </Link>
+          <Link href="/record" className="inline-flex items-center rounded-md border border-zinc-700 px-3 py-2 text-sm hover:bg-zinc-800">
+            Record a take
+          </Link>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400"
-        >
-          Create New Project
-        </button>
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -76,11 +80,18 @@ export default function DashboardPage() {
       </div>
 
       {loadError ? (
-        <div className="mt-6 rounded-xl border border-red-900/60 bg-red-950/40 p-4 text-sm text-red-200">{loadError}</div>
+        <div className="mt-6 rounded-xl border border-red-900/60 bg-red-950/40 p-4 text-sm text-red-200" role="alert">
+          {loadError}
+        </div>
       ) : null}
 
       <section className="mt-8">
-        <h3 className="text-sm font-medium uppercase tracking-[0.2em] text-zinc-500">Recent Projects</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium uppercase tracking-[0.2em] text-zinc-500">Recent Projects</h3>
+          <button type="button" onClick={() => void refresh()} className="text-xs text-amber-400 hover:text-amber-300">
+            Refresh
+          </button>
+        </div>
         {projects.length === 0 ? (
           <p className="mt-4 rounded-xl border border-dashed border-zinc-800 p-8 text-sm text-zinc-500">
             No sessions yet. Create a project to persist it in PostgreSQL.
@@ -88,25 +99,22 @@ export default function DashboardPage() {
         ) : (
           <ul className="mt-4 grid gap-3 md:grid-cols-2">
             {projects.map((project) => (
-              <li
-                key={project.id}
-                className="rounded-xl border border-zinc-800 bg-studio-panel p-4 transition hover:border-amber-500/40"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h4 className="font-medium">{project.name}</h4>
-                    <p className="mt-1 text-sm text-zinc-500">{project.description || "No description"}</p>
+              <li key={project.id}>
+                <Panel className="p-4 transition hover:border-amber-500/40">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h4 className="font-medium">{project.name}</h4>
+                      <p className="mt-1 text-sm text-zinc-500">{project.description || "No description"}</p>
+                    </div>
+                    <Badge>{project.status}</Badge>
                   </div>
-                  <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] uppercase tracking-wide text-zinc-400">
-                    {project.status}
-                  </span>
-                </div>
-                <p className="mt-3 text-xs text-zinc-500">
-                  {project.tempo_bpm} BPM · {project.tracks.length} track{project.tracks.length === 1 ? "" : "s"}
-                </p>
-                <Link href="/studio" className="mt-3 inline-block text-sm text-amber-400 hover:text-amber-300">
-                  Open in studio →
-                </Link>
+                  <p className="mt-3 text-xs text-zinc-500">
+                    {project.tempo_bpm} BPM · {project.tracks.length} track{project.tracks.length === 1 ? "" : "s"}
+                  </p>
+                  <Link href={`/studio?project=${project.id}`} className="mt-3 inline-block text-sm text-amber-400 hover:text-amber-300">
+                    Open in studio →
+                  </Link>
+                </Panel>
               </li>
             ))}
           </ul>
@@ -114,9 +122,9 @@ export default function DashboardPage() {
       </section>
 
       <section className="mt-10 grid gap-4 md:grid-cols-3">
-        <ActionCard href="/studio" title="Open Music Studio" body="Multitrack canvas placeholder. Audio engine arrives in Phase 2." />
-        <ActionCard href="/library" title="Instrument Library" body="SoundFont-backed catalog metadata. No synthesis in Phase 1." />
-        <ActionCard href="/settings" title="Settings" body="Hybrid processing mode, default tempo, and sample rate." />
+        <ActionCard href="/studio" title="Multitrack workspace" body="Timeline, track headers, mute/solo, and a visual playhead." />
+        <ActionCard href="/library" title="Instrument Library" body="Browse the SoundFont catalog served by the API." />
+        <ActionCard href="/settings" title="Audio Settings" body="Sample rate, tempo, processing mode, and local device prefs." />
       </section>
 
       <CreateProjectModal
@@ -132,10 +140,10 @@ export default function DashboardPage() {
 
 function StatusChip({ label, value, ok }: { label: string; value: string; ok: boolean }) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-studio-panel px-4 py-3">
+    <Panel className="px-4 py-3">
       <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">{label}</p>
       <p className={`mt-1 text-sm font-medium ${ok ? "text-emerald-400" : "text-amber-300"}`}>{value}</p>
-    </div>
+    </Panel>
   );
 }
 
