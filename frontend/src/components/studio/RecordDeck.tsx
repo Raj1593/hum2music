@@ -21,7 +21,7 @@ type LocalTake = CapturedTake & { url: string };
 type Props = {
   compact?: boolean;
   takes?: TakeMeta[];
-  onTake?: (take: CapturedTake) => void;
+  onTake?: (take: CapturedTake) => void | Promise<void>;
 };
 
 export function RecordDeck({ compact = false, takes, onTake }: Props) {
@@ -197,7 +197,7 @@ export function RecordDeck({ compact = false, takes, onTake }: Props) {
     };
     if (!aliveRef.current) return;
     if (onTake) {
-      onTake(captured);
+      await onTake(captured);
     }
     const url = URL.createObjectURL(blob);
     setLocalTakes((current) => [{ ...captured, url }, ...current]);

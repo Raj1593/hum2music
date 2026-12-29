@@ -9,13 +9,14 @@ import { TransportBar } from "@/components/studio/TransportBar";
 import { ApiError, api } from "@/lib/api";
 import { studioEngine, type EngineTake } from "@/lib/engine";
 import {
+  attachTakeToSession,
   clearPendingInstrument,
   emptySession,
   loadSession,
   loadTakeBlob,
   readPendingInstrument,
   saveSession,
-  saveTakeBlob,
+  writeActiveProjectId,
   type StudioSession,
   type TakeMeta,
 } from "@/lib/session-store";
@@ -62,6 +63,7 @@ export function StudioWorkspace({ projectId }: Props) {
       );
       clearPendingInstrument();
     }
+    writeActiveProjectId(projectId ?? null);
     setSession(stored);
     saveSession(stored);
     setPlayhead(0);
@@ -231,25 +233,16 @@ export function StudioWorkspace({ projectId }: Props) {
   }
 
   async function handleTake(captured: CapturedTake) {
-    const armed = session.tracks.find((track) => track.armed) ?? session.tracks.find((track) => track.id === session.selectedTrackId);
-    if (!armed) return;
-    const id = `take-${Date.now()}`;
-    await saveTakeBlob(id, captured.blob);
-    const buffer = await studioEngine.decode(await captured.blob.arrayBuffer());
-    buffersRef.current.set(id, buffer);
-    const meta: TakeMeta = {
-      id,
-      sessionKey: projectId ?? "untitled",
-      trackId: armed.id,
-      name: captured.name,
-      source: captured.source,
-      mimeType: captured.blob.type || "audio/webm",
-      duration: captured.duration,
-      sampleRate: captured.sampleRate,
-      startStep: Math.floor(playhead),
-      createdAt: new Date().toISOString(),
-    };
-    persist({ ...session, takes: [meta, ...session.takes] });
+    const next = await attachTakeToSession(sessionRef.current, captured, playhead);
+    const created = next.takes[0];
+    persist(next);
+    if (!created) return;
+    try {
+      const buffer = await studioEngine.decode(await captured.blob.arrayBuffer());
+      buffersRef.current.set(created.id, buffer);
+    } catch {
+      setEngineError("The new take was saved, but it could not be decoded for playback.");
+    }
   }
 
   const timelineTracks = useMemo(() => {
@@ -291,7 +284,13 @@ export function StudioWorkspace({ projectId }: Props) {
             onListScroll={(event) => syncArrangementScroll(event.currentTarget, laneScrollRef.current)}
             onSelect={(id) => persist({ ...session, selectedTrackId: id })}
             onToggle={(id, key) =>
-              updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, [key]: !track[key] } : track)))
+              updateTracks((tracks) => {
+                if (key !== "armed") {
+                  return tracks.map((track) => (track.id === id ? { ...track, [key]: !track[key] } : track));
+                }
+                const turningOn = !tracks.find((track) => track.id === id)?.armed;
+                return tracks.map((track) => ({ ...track, armed: turningOn && track.id === id }));
+              })
             }
             onVolume={(id, volume) =>
               updateTracks((tracks) => tracks.map((track) => (track.id === id ? { ...track, volume } : track)))

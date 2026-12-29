@@ -3,6 +3,7 @@ import { defaultTracks, seedNotes } from "@/lib/studio";
 
 export const SESSION_VERSION = 1;
 export const PENDING_INSTRUMENT_KEY = "hum2music.pendingInstrument";
+export const ACTIVE_PROJECT_KEY = "hum2music.activeProjectId";
 
 export type TakeMeta = {
   id: string;
@@ -65,6 +66,61 @@ export function loadSession(projectId?: string | null): StudioSession | null {
 export function saveSession(session: StudioSession): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(sessionKey(session.projectId), JSON.stringify(session));
+}
+
+export function readActiveProjectId(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(ACTIVE_PROJECT_KEY);
+}
+
+export function writeActiveProjectId(projectId?: string | null): void {
+  if (typeof window === "undefined") return;
+  if (projectId) {
+    window.localStorage.setItem(ACTIVE_PROJECT_KEY, projectId);
+    return;
+  }
+  window.localStorage.removeItem(ACTIVE_PROJECT_KEY);
+}
+
+export function loadActiveSession(): StudioSession {
+  const projectId = readActiveProjectId();
+  return loadSession(projectId) ?? emptySession(projectId);
+}
+
+export function recordingDestination(session: StudioSession): StudioTrack | undefined {
+  return session.tracks.find((track) => track.armed) ?? session.tracks.find((track) => track.id === session.selectedTrackId);
+}
+
+export type CapturedTakeInput = {
+  name: string;
+  source: "microphone" | "upload";
+  blob: Blob;
+  duration: number;
+  sampleRate: number;
+};
+
+export async function attachTakeToSession(
+  session: StudioSession,
+  captured: CapturedTakeInput,
+  startStep: number,
+): Promise<StudioSession> {
+  const destination = recordingDestination(session);
+  if (!destination) return session;
+  const id = `take-${Date.now()}`;
+  await saveTakeBlob(id, captured.blob);
+  const take: TakeMeta = {
+    id,
+    sessionKey: session.projectId ?? "untitled",
+    trackId: destination.id,
+    name: captured.name,
+    source: captured.source,
+    mimeType: captured.blob.type || "audio/webm",
+    duration: captured.duration,
+    sampleRate: captured.sampleRate,
+    startStep: Math.max(0, Math.floor(startStep)),
+    createdAt: new Date().toISOString(),
+  };
+  return { ...session, takes: [take, ...session.takes] };
 }
 
 export function readPendingInstrument(): string | null {
