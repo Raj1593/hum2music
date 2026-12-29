@@ -1,0 +1,16 @@
+{
+  "name": "HUM2MUSIC",
+  "short_name": "HUM2MUSIC",
+  "description": "AI-powered music production studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070708",
+  "theme_color": "#0a0a0b",
+  "icons": [
+    {
+      "src": "/globe.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
