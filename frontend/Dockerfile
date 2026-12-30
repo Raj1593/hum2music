@@ -8,6 +8,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_PUBLIC_API_URL=http://localhost:8000
+ENV BACKEND_INTERNAL_URL=http://backend:8000
+# Optional: pass --build-arg BUILD_ID=<value> to force a new ID when the source is unchanged.
+ARG BUILD_ID=
 RUN npm run build
 
 FROM node:22-alpine AS runner

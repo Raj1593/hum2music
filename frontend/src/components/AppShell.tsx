@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
+import { BUILD_ID, canAutoReload, fetchLatestBuildId, reloadIntoBuild } from "@/lib/build-version";
 import { cn } from "@/lib/cn";
-import { hasUnsavedLeaveGuard, LEAVE_WARNING } from "@/lib/leave-guard";
+import { hasUnsavedLeaveGuard, isReloadBlocked, LEAVE_WARNING, preserveWorkForReload } from "@/lib/leave-guard";
 import { readActiveProjectId } from "@/lib/session-store";
 
 const NAV = [
@@ -15,11 +16,18 @@ const NAV = [
   { href: "/settings", label: "Audio Settings" },
 ];
 
+const BUILD_CHECK_MS = 30_000;
+
+function isUserBusy(): boolean {
+  return hasUnsavedLeaveGuard() || isReloadBlocked() || Boolean(document.querySelector("[role=dialog]"));
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const studioMode = pathname.startsWith("/studio");
   const [studioHref, setStudioHref] = useState("/studio");
-  const [staleBuild, setStaleBuild] = useState(false);
+  const [staleBuild, setStaleBuild] = useState<string | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   useEffect(() => {
     const active = readActiveProjectId();
@@ -29,38 +37,49 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    async function checkBuild() {
-      try {
-        const response = await fetch(`${window.location.pathname}${window.location.search}`, { cache: "no-store" });
-        const html = await response.text();
-        const latest = html.match(/\/_next\/static\/chunks\/app\/layout-[a-z0-9]+\.js/)?.[0];
-        const loaded = performance
-          .getEntriesByType("resource")
-          .map((entry) => entry.name)
-          .find((name) => name.includes("/_next/static/chunks/app/layout-"));
-        if (cancelled || !latest || !loaded || loaded.includes(latest)) return;
-        if (!hasUnsavedLeaveGuard()) {
-          window.location.reload();
-          return;
-        }
-        setStaleBuild(true);
-      } catch {
-        // Keep the current tab running if the freshness check cannot reach the app.
+    async function checkBuild(allowAutoReload: boolean) {
+      const latest = await fetchLatestBuildId();
+      if (cancelled || !latest) return;
+      if (latest === BUILD_ID) {
+        setStaleBuild(null);
+        return;
       }
+      if (allowAutoReload && !isUserBusy() && canAutoReload(latest)) {
+        reloadIntoBuild(latest, false);
+        return;
+      }
+      setStaleBuild(latest);
     }
 
-    void checkBuild();
+    void checkBuild(true);
     const onFocus = () => {
-      void checkBuild();
+      if (document.visibilityState === "visible") void checkBuild(true);
     };
+    const timer = window.setInterval(() => void checkBuild(false), BUILD_CHECK_MS);
     window.addEventListener("focus", onFocus);
+    window.addEventListener("online", onFocus);
     document.addEventListener("visibilitychange", onFocus);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
   }, [pathname]);
+
+  function applyUpdate(target: string) {
+    if (isReloadBlocked("recording") || isReloadBlocked("saving")) {
+      setUpdateError("Wait for recording or saving to finish, then reload.");
+      return;
+    }
+    const dirty = hasUnsavedLeaveGuard();
+    if (!preserveWorkForReload()) {
+      setUpdateError("Your changes could not be kept in this browser. Save them before reloading.");
+      return;
+    }
+    reloadIntoBuild(target, dirty);
+  }
 
   function confirmLeave(event: { preventDefault: () => void }) {
     if (!studioMode || !hasUnsavedLeaveGuard()) return;
@@ -141,15 +160,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
+          {staleBuild ? (
+            <p className="shrink-0 border-b border-amber-700/60 bg-amber-950/40 px-4 py-2 text-sm text-amber-100" role="status">
+              A newer version of HUM2MUSIC is available. {updateError ?? "Unsaved changes are kept and restored after reloading."}
+              <button type="button" className="ml-2 underline" onClick={() => applyUpdate(staleBuild)}>
+                Reload
+              </button>
+            </p>
+          ) : null}
           <main id="main" className={cn("flex-1", studioMode ? "min-h-0 overflow-hidden p-2 md:p-3" : "px-4 py-6 md:px-8")}>
-            {staleBuild ? (
-              <p className="mb-2 rounded-md border border-amber-700/60 bg-amber-950/40 px-3 py-2 text-sm text-amber-100" role="status">
-                A newer studio build is available. Reload this tab to use the current Save and Save As.
-                <button type="button" className="ml-2 underline" onClick={() => window.location.reload()}>
-                  Reload
-                </button>
-              </p>
-            ) : null}
             {children}
           </main>
         </div>

@@ -12,26 +12,36 @@ import { SaveProjectModal } from "@/components/SaveProjectModal";
 import { ApiError, api } from "@/lib/api";
 import { blobToWavBlob } from "@/lib/audio";
 import { studioEngine, type EngineTake } from "@/lib/engine";
-import { LEAVE_WARNING, setLeaveGuard } from "@/lib/leave-guard";
+import { consumeRecoveryNotice } from "@/lib/build-version";
+import { LEAVE_WARNING, setLeaveGuard, setReloadBlocker, setWorkPreserver } from "@/lib/leave-guard";
+import {
+  CONFLICT_MESSAGE,
+  loadTakeAudio,
+  offlineBase,
+  resolveSession,
+  saveProjectSession,
+  saveSessionAsNewProject,
+  UNKNOWN_BASE,
+  uploadMissingTakes,
+} from "@/lib/project-sync";
+import { beginSaveAs, dismissSaveAs, finishSaveAs, listPendingSaveAs, type PendingSaveAs } from "@/lib/save-as-requests";
+import { isTakeReferencedElsewhere, removeDraft, TabCopy, type TabDraft } from "@/lib/tab-sync";
 import {
   applyExtractedMelody,
   attachTakeToSession,
   clearPendingInstrument,
-  cloneSessionTakes,
   deleteTakeFromSession,
   DEFAULT_TUNING,
   emptySession,
   extractedNotesToMidi,
   leadMidiTrack,
   loadSession,
-  loadTakeBlob,
-  readActiveProjectId,
+  readSyncState,
+  writeSyncState,
   readPendingInstrument,
   normalizeSession,
-  saveSession,
   sessionFingerprint,
   sessionFromProject,
-  tracksForProjectSave,
   writeActiveProjectId,
   type StudioSession,
   type TakeMeta,
@@ -42,6 +52,9 @@ import type { Instrument, Project, TuningOptions } from "@/lib/types";
 type Dock = "piano" | "record" | "melody";
 
 const AUTOSAVE_MS = 2000;
+const REMOTE_CHECK_MS = 15_000;
+const TAB_CONFLICT_MESSAGE =
+  "Edit conflict: this project was also changed in another tab. Autosave is paused and your edits are kept separately.";
 const PROJECT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isProjectId(value: string | null | undefined): value is string {
@@ -68,13 +81,22 @@ export function StudioWorkspace({ projectId }: Props) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  const [conflict, setConflict] = useState(false);
+  const [conflict, setConflictState] = useState(false);
+  const [outdated, setOutdated] = useState(false);
+  const [otherDrafts, setOtherDrafts] = useState<TabDraft[]>([]);
+  const [pendingSaveAs, setPendingSaveAs] = useState<PendingSaveAs | null>(null);
+  const [finishedSaveAs, setFinishedSaveAs] = useState<{ requestId: string; project: Project } | null>(null);
+  const conflictRef = useRef(false);
+  const outdatedRef = useRef(false);
+  const tabRef = useRef<TabCopy | null>(null);
+  const statusRef = useRef<SaveStatus>("saved");
   const [hydrated, setHydrated] = useState(false);
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [saveAsBusy, setSaveAsBusy] = useState(false);
   const [saveAsError, setSaveAsError] = useState<string | null>(null);
   const [existingNames, setExistingNames] = useState<string[]>([]);
   const buffersRef = useRef<Map<string, AudioBuffer>>(new Map());
+  const takesLoadingRef = useRef<Promise<void>>(Promise.resolve());
   const sessionRef = useRef(session);
   const restartingRef = useRef(false);
   const playGenRef = useRef(0);
@@ -87,30 +109,72 @@ export function StudioWorkspace({ projectId }: Props) {
   const localPersistOkRef = useRef(true);
   const saveInFlightRef = useRef(false);
   const saveAsInFlightRef = useRef(false);
-  const pendingSaveAsIdRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
   const projectRef = useRef<Project | null>(null);
   sessionRef.current = session;
   projectRef.current = project;
+  statusRef.current = saveStatus;
+
+  const setConflict = useCallback((value: boolean) => {
+    conflictRef.current = value;
+    setConflictState(value);
+  }, []);
+  const markOutdated = useCallback((value: boolean) => {
+    outdatedRef.current = value;
+    setOutdated(value);
+  }, []);
+  const setBase = useCallback((value: string | null) => {
+    lastSavedAtRef.current = value;
+    tabRef.current?.setBase(value);
+  }, []);
+  const enterConflict = useCallback(
+    (message: string) => {
+      statusRef.current = "failed";
+      setSaveStatus("failed");
+      setSaveNotice(null);
+      setSaveError(message);
+      setConflict(true);
+      markOutdated(false);
+    },
+    [markOutdated, setConflict],
+  );
+
+  // True while showing a blank stand-in for a project that failed to load.
+  const placeholderRef = useRef(false);
+  const reloadSavedRef = useRef<() => Promise<void>>(async () => {});
+  const openSaveAsRef = useRef<() => Promise<void>>(async () => {});
 
   const persist = useCallback((next: StudioSession, options?: { dirty?: boolean }) => {
     const normalized = normalizeSession(next);
+    const editing = options?.dirty !== false && !hydratingRef.current;
+    if (editing && sessionFingerprint(normalized) === sessionFingerprint(sessionRef.current)) {
+      return localPersistOkRef.current;
+    }
     sessionRef.current = normalized;
     setSession(normalized);
-    localPersistOkRef.current = saveSession(normalized);
-    if (options?.dirty !== false && !hydratingRef.current) {
+    if (options?.dirty !== false) placeholderRef.current = false;
+    const tab = tabRef.current;
+    if (editing && tab && outdatedRef.current) tab.detach();
+    localPersistOkRef.current = placeholderRef.current || !tab || tab.write(normalized);
+    if (editing && tab?.detached) {
+      if (!conflictRef.current) enterConflict(TAB_CONFLICT_MESSAGE);
+      if (!localPersistOkRef.current) setSaveError(`${TAB_CONFLICT_MESSAGE} The local recovery copy could not be written.`);
+    } else if (editing && conflictRef.current) {
+      // Stay in conflict until the user chooses how to resolve it.
+    } else if (editing) {
+      statusRef.current = "unsaved";
       setSaveStatus("unsaved");
       setSaveNotice(null);
       setSaveError(localPersistOkRef.current ? null : "Local recovery copy could not be written.");
       setConflict(false);
     }
     return localPersistOkRef.current;
-  }, []);
+  }, [enterConflict, setConflict]);
 
   const loadTakeBuffers = useCallback(async (takes: TakeMeta[]) => {
     const results = await Promise.allSettled(
       takes.map(async (take) => {
-        const blob = await loadTakeBlob(take.id);
+        const blob = await loadTakeAudio(sessionRef.current.projectId, take);
         if (!blob) {
           throw new Error(`Missing audio for ${take.name}`);
         }
@@ -121,7 +185,7 @@ export function StudioWorkspace({ projectId }: Props) {
     const failed = results.filter((result) => result.status === "rejected").length;
     if (failed > 0) {
       setEngineError(
-        `${failed} saved take${failed === 1 ? "" : "s"} could not be decoded. Other recordings remain available.`,
+        `${failed} saved take${failed === 1 ? "" : "s"} could not be loaded. Other recordings remain available.`,
       );
     }
   }, []);
@@ -139,41 +203,73 @@ export function StudioWorkspace({ projectId }: Props) {
       writeActiveProjectId(projectId ?? null);
       let next = loadSession(projectId ?? null) ?? emptySession(projectId ?? null);
       let nextStatus: SaveStatus = projectId ? "saved" : loadSession(null) ? "unsaved" : "saved";
+      let nextConflict = false;
+      const tab = new TabCopy(projectId ?? null);
+      tabRef.current = tab;
+      setBase(null);
+      setConflict(false);
+      markOutdated(false);
+      setFinishedSaveAs(null);
+      setPendingSaveAs(null);
+      placeholderRef.current = false;
 
+      let remote: Project | null = null;
+      let failure: unknown = null;
       if (projectId) {
         try {
-          const remote = await api.getProject(projectId);
-          if (cancelled) return;
+          remote = await api.getProject(projectId);
+        } catch (error: unknown) {
+          failure = error ?? new Error("Could not load project");
+        }
+        if (cancelled) return;
+      }
+      tab.resync();
+      next = loadSession(projectId ?? null) ?? emptySession(projectId ?? null);
+      const draft = tab.reclaim();
+
+      if (draft) {
+        setProject(remote);
+        setLoadError(failure ? (failure instanceof ApiError ? failure.message : "Could not load project") : null);
+        next = draft.session;
+        setBase(draft.baseUpdatedAt ?? (projectId ? UNKNOWN_BASE : null));
+        nextStatus = "failed";
+        nextConflict = true;
+        setSaveError(TAB_CONFLICT_MESSAGE);
+      } else if (projectId) {
+        try {
+          if (!remote) throw failure;
           setProject(remote);
-          lastSavedAtRef.current = remote.updated_at;
-          const backendSession = sessionFromProject(projectId, remote.session ?? null, remote.tempo_bpm);
-          const local = loadSession(projectId);
-          if (backendSession && local && sessionFingerprint(local) !== sessionFingerprint(backendSession)) {
-            next = { ...local, projectId };
-            nextStatus = "unsaved";
-          } else if (backendSession) {
-            next = backendSession;
-            nextStatus = "saved";
-          } else if (local) {
-            next = { ...local, projectId, tempoBpm: local.tempoBpm || remote.tempo_bpm };
-            nextStatus = "unsaved";
+          const resolved = resolveSession(remote);
+          setBase(resolved.baseUpdatedAt);
+          next = resolved.session;
+          if (resolved.status === "conflict") {
+            nextStatus = "failed";
+            nextConflict = true;
+            setSaveError(CONFLICT_MESSAGE);
           } else {
-            next = emptySession(projectId, remote.tempo_bpm);
-            nextStatus = "unsaved";
+            nextStatus = resolved.status;
+          }
+          if (resolved.status === "saved") {
+            // Move recordings that so far existed only in this browser onto the server.
+            uploadMissingTakes(projectId, next.takes).catch(() => {
+              if (!cancelled) setEngineError("Some recordings could not be uploaded. Click Save to try again.");
+            });
           }
           setLoadError(null);
         } catch (error: unknown) {
           if (cancelled) return;
+          setProject(null);
+          placeholderRef.current = !loadSession(projectId);
+          setBase(offlineBase(projectId));
           setLoadError(error instanceof ApiError ? error.message : "Could not load project");
           nextStatus = "failed";
           setSaveError(error instanceof ApiError ? error.message : "Could not load project");
         }
       } else {
         setProject(null);
-        lastSavedAtRef.current = null;
       }
 
-      const pending = readPendingInstrument();
+      const pending = placeholderRef.current ? null : readPendingInstrument();
       if (pending) {
         next = {
           ...next,
@@ -182,14 +278,33 @@ export function StudioWorkspace({ projectId }: Props) {
           ),
         };
         clearPendingInstrument();
-        nextStatus = "unsaved";
+        if (nextStatus !== "failed") nextStatus = "unsaved";
       }
 
       if (cancelled) return;
       persist({ ...next, projectId: projectId ?? null }, { dirty: false });
       setSaveStatus(nextStatus);
-      setConflict(false);
+      setConflict(nextConflict);
       if (nextStatus !== "failed") setSaveError(null);
+      setOtherDrafts(tab.otherDrafts());
+      const pendingRequests = listPendingSaveAs(projectId).filter((item) => !item.dismissed);
+      void (async () => {
+        for (const request of pendingRequests) {
+          try {
+            const done = await api.findSaveAsResult(request.id);
+            if (cancelled) return;
+            if (done) {
+              setFinishedSaveAs({ requestId: request.id, project: done });
+              return;
+            }
+          } catch (error) {
+            if (error instanceof ApiError && error.status === 410) finishSaveAs(projectId, request.id);
+          }
+        }
+      })();
+      if (consumeRecoveryNotice() && nextStatus === "unsaved") {
+        setExtractStatus("Your unsaved work was restored after the update.");
+      }
       hydratingRef.current = false;
       setHydrated(true);
     }
@@ -202,12 +317,13 @@ export function StudioWorkspace({ projectId }: Props) {
       transportRef.current = "stopped";
       studioEngine.stop();
     };
-  }, [persist, projectId]);
+  }, [markOutdated, persist, projectId, setBase, setConflict]);
 
   useEffect(() => {
     if (!hydrated) return;
     buffersRef.current = new Map();
-    void loadTakeBuffers(sessionRef.current.takes);
+    setEngineError(null);
+    takesLoadingRef.current = loadTakeBuffers(sessionRef.current.takes);
   }, [hydrated, loadTakeBuffers, projectId]);
 
   useEffect(() => {
@@ -247,25 +363,39 @@ export function StudioWorkspace({ projectId }: Props) {
 
   const resolveCurrentProjectId = useCallback((): string | null => {
     if (isProjectId(projectId)) return projectId;
-    if (isProjectId(sessionRef.current.projectId)) return sessionRef.current.projectId;
-    const active = readActiveProjectId();
-    return isProjectId(active) ? active : null;
+    // Never fall back to the shared active project: another tab may have changed it.
+    return isProjectId(sessionRef.current.projectId) ? sessionRef.current.projectId : null;
   }, [projectId]);
 
   const clearSaveErrors = useCallback(() => {
     setSaveError(null);
     setSaveAsError(null);
     setConflict(false);
-  }, []);
+    markOutdated(false);
+  }, [markOutdated, setConflict]);
 
   const saveCurrentProject = useCallback(async () => {
+    if (hydratingRef.current || saveAsInFlightRef.current) return;
     const current = sessionRef.current;
     const currentProjectId = resolveCurrentProjectId();
+    const tab = tabRef.current;
+    if (conflictRef.current) {
+      // Retrying cannot succeed; the conflict banner offers the recovery choices.
+      return;
+    }
+    if (outdatedRef.current) {
+      await reloadSavedRef.current();
+      return;
+    }
     if (!currentProjectId) {
-      void openSaveAs();
+      void openSaveAsRef.current();
       return;
     }
     if (saveInFlightRef.current) return;
+    if (placeholderRef.current) {
+      await reloadSavedRef.current();
+      return;
+    }
     if (current.projectId && current.projectId !== currentProjectId) {
       setSaveStatus("failed");
       setSaveNotice(null);
@@ -273,67 +403,247 @@ export function StudioWorkspace({ projectId }: Props) {
       setConflict(true);
       return;
     }
+    if (tab?.sharedChanged()) {
+      tab.detach();
+      tab.write(current);
+      enterConflict(TAB_CONFLICT_MESSAGE);
+      return;
+    }
     saveInFlightRef.current = true;
     setSaveStatus("saving");
     setSaveNotice(null);
     setSaveError(null);
-    const payload = {
-      name: projectRef.current?.name,
-      tempo_bpm: current.tempoBpm,
-      tracks: tracksForProjectSave(current),
-      session: { ...current, projectId: currentProjectId } as unknown as Record<string, unknown>,
-      expected_updated_at: lastSavedAtRef.current ?? projectRef.current?.updated_at,
-    };
     try {
-      const saved = await api.saveProject(currentProjectId, payload);
-      lastSavedAtRef.current = saved.updated_at;
+      let expectedUpdatedAt = lastSavedAtRef.current ?? projectRef.current?.updated_at;
+      if (!expectedUpdatedAt) {
+        // The project never loaded, so this copy has no known base version.
+        const remote = await api.getProject(currentProjectId);
+        if (remote.session) throw new ApiError(CONFLICT_MESSAGE, 409);
+        expectedUpdatedAt = remote.updated_at;
+      }
+      const saved = await saveProjectSession(currentProjectId, current, {
+        name: projectRef.current?.name,
+        expectedUpdatedAt,
+        recordSync: false,
+      });
+      // The workspace may have switched to another project while this save ran.
+      if (sessionRef.current.projectId !== current.projectId || tabRef.current !== tab) {
+        if (tab) tab.recordSave(saved.updated_at, current, current);
+        return;
+      }
+      setBase(saved.updated_at);
       setProject(saved);
+      setLoadError(null);
+      const editedMeanwhile = sessionFingerprint(sessionRef.current) !== sessionFingerprint(current);
+      tab?.recordSave(saved.updated_at, current, sessionRef.current);
+      if (tab?.detached) {
+        enterConflict(TAB_CONFLICT_MESSAGE);
+        return;
+      }
+      if (tab?.sharedChanged()) {
+        // Another tab moved on after this save landed; leave its copy alone.
+        clearSaveErrors();
+        setSaveStatus("saved");
+        markOutdated(true);
+        return;
+      }
       persist({ ...sessionRef.current, projectId: currentProjectId }, { dirty: false });
       writeActiveProjectId(currentProjectId);
-      setSaveStatus("saved");
+      setSaveStatus(editedMeanwhile ? "unsaved" : "saved");
       clearSaveErrors();
-      setSaveNotice("Project saved successfully");
-      if (!projectId) {
-        router.replace(`/studio?project=${currentProjectId}`);
-      }
+      setSaveNotice(editedMeanwhile ? null : "Project saved successfully");
     } catch (error) {
+      if (sessionRef.current.projectId !== current.projectId || tabRef.current !== tab) return;
       const message = error instanceof ApiError ? error.message : "Save failed. Check the API and retry.";
+      if (tab?.detached) {
+        enterConflict(TAB_CONFLICT_MESSAGE);
+        return;
+      }
+      if (error instanceof ApiError && error.status === 409) {
+        enterConflict(message);
+        return;
+      }
       setSaveStatus("failed");
       setSaveNotice(null);
       setSaveError(message);
-      setConflict(error instanceof ApiError && error.status === 409);
+      setConflict(false);
     } finally {
       saveInFlightRef.current = false;
     }
-  }, [clearSaveErrors, persist, projectId, resolveCurrentProjectId, router]);
+  }, [clearSaveErrors, enterConflict, markOutdated, persist, resolveCurrentProjectId, setBase, setConflict]);
 
   const reloadSavedProject = useCallback(async () => {
     const currentProjectId = resolveCurrentProjectId();
-    if (!currentProjectId) return;
+    const tab = tabRef.current;
+    if (!tab || saveInFlightRef.current) return;
+    if (!currentProjectId) {
+      tab.release();
+      tab.resync();
+      const latest = loadSession(null) ?? emptySession(null);
+      persist(latest, { dirty: false });
+      setSaveStatus("unsaved");
+      clearSaveErrors();
+      setOtherDrafts(tab.otherDrafts());
+      buffersRef.current = new Map();
+      await loadTakeBuffers(latest.takes);
+      return;
+    }
     try {
       const remote = await api.getProject(currentProjectId);
+      if (tabRef.current !== tab) return;
       const backendSession = sessionFromProject(currentProjectId, remote.session ?? null, remote.tempo_bpm);
-      lastSavedAtRef.current = remote.updated_at;
+      // If another tab owns the shared copy, keep any unsaved edits it holds there.
+      const otherTabOwns = !tab.ownsShared();
+      tab.release();
+      tab.resync();
+      placeholderRef.current = false;
       setProject(remote);
-      persist(backendSession ?? emptySession(currentProjectId, remote.tempo_bpm), { dirty: false });
-      setSaveStatus(backendSession ? "saved" : "unsaved");
+      setEngineError(null);
       clearSaveErrors();
+      if (otherTabOwns && !tab.sharedIsSaved()) {
+        const resolved = resolveSession(remote);
+        setBase(resolved.baseUpdatedAt);
+        persist(resolved.session, { dirty: false });
+        if (resolved.status === "conflict") enterConflict(CONFLICT_MESSAGE);
+        else setSaveStatus(resolved.status);
+      } else {
+        setBase(remote.updated_at);
+        writeSyncState(currentProjectId, remote.updated_at, backendSession);
+        persist(backendSession ?? emptySession(currentProjectId, remote.tempo_bpm), { dirty: false });
+        setSaveStatus(backendSession ? "saved" : "unsaved");
+      }
+      setOtherDrafts(tab.otherDrafts());
       setSaveNotice(null);
       setLoadError(null);
       buffersRef.current = new Map();
-      await loadTakeBuffers((backendSession ?? sessionRef.current).takes);
+      await loadTakeBuffers(sessionRef.current.takes);
     } catch (error) {
       setSaveError(error instanceof ApiError ? error.message : "Could not reload the saved project.");
     }
-  }, [clearSaveErrors, loadTakeBuffers, persist, resolveCurrentProjectId]);
+  }, [clearSaveErrors, enterConflict, loadTakeBuffers, persist, resolveCurrentProjectId, setBase]);
+  reloadSavedRef.current = reloadSavedProject;
+
+  function discardAndReload() {
+    if (conflictRef.current && !window.confirm("Discard the edits in this tab and load the latest version?")) return;
+    void reloadSavedProject();
+  }
+
+  function restoreDraft(draft: TabDraft) {
+    const tab = tabRef.current;
+    if (!tab || saveInFlightRef.current) return;
+    if (statusRef.current !== "saved" && tab.projectId && !tab.detached) {
+      // Keep this tab's own unsaved edits recoverable before switching.
+      tab.detach(true);
+      if (!tab.write(sessionRef.current)) {
+        tab.release();
+        setEngineError("Your current edits could not be kept, so the other edits were not opened.");
+        return;
+      }
+    }
+    tab.adopt(draft);
+    if (tab.projectId) setBase(draft.baseUpdatedAt ?? UNKNOWN_BASE);
+    placeholderRef.current = false;
+    persist(draft.session, { dirty: false });
+    enterConflict(TAB_CONFLICT_MESSAGE);
+    setOtherDrafts(tab.otherDrafts());
+    buffersRef.current = new Map();
+    takesLoadingRef.current = loadTakeBuffers(draft.session.takes);
+  }
+
+  function discardDraft(draft: TabDraft) {
+    const tab = tabRef.current;
+    if (!tab || !window.confirm("Permanently discard these recovered edits?")) return;
+    removeDraft(tab.projectId, draft.id);
+    setOtherDrafts(tab.otherDrafts());
+  }
 
   useEffect(() => {
-    if (!hydrated || !resolveCurrentProjectId() || saveStatus !== "unsaved") return;
+    const tab = tabRef.current;
+    if (!hydrated || !tab) return;
+    let cancelled = false;
+
+    const noticeExternalChange = () => {
+      if (cancelled || tabRef.current !== tab || conflictRef.current || placeholderRef.current) return;
+      if (statusRef.current === "saved" || (!tab.projectId && !dirtyRef.current)) {
+        markOutdated(true);
+        return;
+      }
+      if (tab.sharedChanged()) tab.detach();
+      localPersistOkRef.current = tab.write(sessionRef.current);
+      enterConflict(tab.detached ? TAB_CONFLICT_MESSAGE : CONFLICT_MESSAGE);
+    };
+
+    const onStorage = (event: StorageEvent) => {
+      if (!event.key || !tab.storageKeys.includes(event.key) || saveInFlightRef.current) return;
+      if (tab.sharedChanged()) {
+        noticeExternalChange();
+        return;
+      }
+      // Another tab stored identical content under a newer version.
+      const sync = tab.projectId ? readSyncState(tab.projectId) : null;
+      if (sync && statusRef.current === "saved" && sync.fingerprint === sessionFingerprint(sessionRef.current)) {
+        setBase(sync.updatedAt);
+      }
+    };
+
+    const checkRemote = async () => {
+      const id = tab.projectId;
+      if (!id || document.visibilityState !== "visible" || saveInFlightRef.current || conflictRef.current) return;
+      const base = lastSavedAtRef.current;
+      if (!base || !projectRef.current) return;
+      const remote = await api.getProject(id).catch(() => null);
+      if (cancelled || !remote || saveInFlightRef.current || lastSavedAtRef.current !== base) return;
+      if (remote.updated_at === base) return;
+      const stored = sessionFromProject(id, remote.session ?? null, remote.tempo_bpm);
+      if (stored && sessionFingerprint(stored) === sessionFingerprint(sessionRef.current)) {
+        if (statusRef.current === "saved") setBase(remote.updated_at);
+        return;
+      }
+      noticeExternalChange();
+    };
+
+    const onFocus = () => void checkRemote();
+    const timer = window.setInterval(onFocus, REMOTE_CHECK_MS);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [enterConflict, hydrated, markOutdated, setBase]);
+
+  useEffect(() => {
+    if (!hydrated || !resolveCurrentProjectId() || saveStatus !== "unsaved" || saveAsOpen || conflict || outdated) return;
     const timer = window.setTimeout(() => {
       void saveCurrentProject();
     }, AUTOSAVE_MS);
     return () => window.clearTimeout(timer);
-  }, [hydrated, resolveCurrentProjectId, saveCurrentProject, saveStatus, session]);
+  }, [conflict, hydrated, outdated, resolveCurrentProjectId, saveAsOpen, saveCurrentProject, saveStatus, session]);
+
+  useEffect(() => {
+    setReloadBlocker("playback", playing);
+    setReloadBlocker("saving", saveStatus === "saving" || saveAsBusy);
+    return () => {
+      setReloadBlocker("playback", false);
+      setReloadBlocker("saving", false);
+    };
+  }, [playing, saveAsBusy, saveStatus]);
+
+  useEffect(() => {
+    setWorkPreserver(() => {
+      if (hydratingRef.current || placeholderRef.current) {
+        dirtyRef.current = false;
+        return true;
+      }
+      if (outdatedRef.current) return true;
+      if (!tabRef.current?.write(sessionRef.current)) return !dirtyRef.current;
+      dirtyRef.current = false;
+      return true;
+    });
+    return () => setWorkPreserver(null);
+  }, []);
 
   useEffect(() => {
     if (!saveNotice) return;
@@ -367,44 +677,51 @@ export function StudioWorkspace({ projectId }: Props) {
 
   async function openSaveAs() {
     setSaveAsError(null);
+    const pending = listPendingSaveAs(projectId);
+    setPendingSaveAs(pending.find((item) => !item.dismissed) ?? null);
     try {
       const projects = await api.listProjects();
-      setExistingNames(projects.map((item) => item.name));
+      // A project created by an interrupted attempt is reused, so it is not a name clash.
+      const own = new Set(pending.map((item) => item.id));
+      setExistingNames(projects.filter((item) => !own.has(item.id)).map((item) => item.name));
     } catch {
       setExistingNames([]);
     }
     setSaveAsOpen(true);
   }
 
+  openSaveAsRef.current = openSaveAs;
+
   async function handleSaveAs(payload: { name: string; tempo_bpm: number }) {
     if (saveAsInFlightRef.current) return;
+    if (saveInFlightRef.current) {
+      setSaveAsError("A save is still in progress. Try again in a moment.");
+      return;
+    }
     saveAsInFlightRef.current = true;
     setSaveAsBusy(true);
     setSaveAsError(null);
+    const current = { ...sessionRef.current, tempoBpm: payload.tempo_bpm };
+    // The key is stored before sending, so an identical retry after a reload reuses it.
+    const { request, retry } = beginSaveAs(projectId, payload.name, current);
     try {
-      const current = { ...sessionRef.current, tempoBpm: payload.tempo_bpm };
-      let targetId = pendingSaveAsIdRef.current;
-      if (!targetId) {
-        const created = await api.createProject({
-          name: payload.name,
-          tempo_bpm: payload.tempo_bpm,
-        });
-        targetId = created.id;
-        pendingSaveAsIdRef.current = created.id;
-      }
-      const cloned = await cloneSessionTakes(current, targetId);
-      const saved = await api.saveProject(targetId, {
+      const { project: saved, session: cloned } = await saveSessionAsNewProject(current, {
         name: payload.name,
-        tempo_bpm: payload.tempo_bpm,
-        tracks: tracksForProjectSave(cloned),
-        session: cloned as unknown as Record<string, unknown>,
+        sourceProjectId: isProjectId(current.projectId) ? current.projectId : null,
+        requestId: request.id,
+        retry,
       });
-      pendingSaveAsIdRef.current = null;
-      saveSession(cloned);
+      finishSaveAs(projectId, request.id);
+      tabRef.current?.release();
+      tabRef.current = new TabCopy(saved.id);
+      setFinishedSaveAs(null);
+      setOtherDrafts([]);
       writeActiveProjectId(saved.id);
-      persist(cloned, { dirty: false });
+      placeholderRef.current = false;
+      sessionRef.current = cloned;
+      setSession(cloned);
       setProject(saved);
-      lastSavedAtRef.current = saved.updated_at;
+      setBase(saved.updated_at);
       setSaveStatus("saved");
       clearSaveErrors();
       setSaveNotice("Project saved successfully");
@@ -413,7 +730,14 @@ export function StudioWorkspace({ projectId }: Props) {
       setLeaveGuard(false);
       router.replace(`/studio?project=${saved.id}`);
     } catch (error) {
-      setSaveAsError(error instanceof ApiError ? error.message : error instanceof Error ? error.message : "Save As failed.");
+      if (error instanceof ApiError && (error.status === 409 || error.status === 410)) finishSaveAs(projectId, request.id);
+      setSaveAsError(
+        error instanceof TypeError
+          ? "Could not reach the server. Your current session is unchanged; please retry."
+          : error instanceof Error
+            ? error.message
+            : "Save As failed.",
+      );
     } finally {
       saveAsInFlightRef.current = false;
       setSaveAsBusy(false);
@@ -466,6 +790,8 @@ export function StudioWorkspace({ projectId }: Props) {
     transportRef.current = "playing";
     try {
       setEngineError(null);
+      await takesLoadingRef.current;
+      if (gen !== playGenRef.current) return;
       await studioEngine.play({
         tempoBpm: sessionRef.current.tempoBpm,
         playhead: fromStep,
@@ -547,7 +873,9 @@ export function StudioWorkspace({ projectId }: Props) {
     if (!current.takes.some((take) => take.id === takeId)) {
       throw new Error("That recording is no longer in this session.");
     }
-    const next = await deleteTakeFromSession(current, takeId);
+    const tab = tabRef.current;
+    const diverged = Boolean(tab && (tab.detached || outdatedRef.current || conflictRef.current || tab.sharedChanged()));
+    const next = await deleteTakeFromSession(current, takeId, isTakeReferencedElsewhere(current.projectId, takeId, diverged));
     buffersRef.current.delete(takeId);
     persist(next);
     if (next.takes.length !== current.takes.length - 1) {
@@ -696,10 +1024,68 @@ export function StudioWorkspace({ projectId }: Props) {
         onSave={() => void saveCurrentProject()}
         onSaveAs={() => void openSaveAs()}
         onRetrySave={() => void saveCurrentProject()}
-        onReloadSaved={() => void reloadSavedProject()}
+        onReloadSaved={discardAndReload}
       />
       {loadError ? <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{loadError}</p> : null}
-      {saveStatus === "failed" && saveError ? (
+      {conflict ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200" role="alert" aria-label="Edit conflict">
+          <span className="mr-auto">{saveError ?? TAB_CONFLICT_MESSAGE}</span>
+          <button type="button" className="rounded bg-amber-500 px-2 py-1 font-medium text-zinc-950" onClick={() => void openSaveAs()}>
+            Save mine as a new project
+          </button>
+          <button type="button" className="rounded border border-red-300/50 px-2 py-1" onClick={discardAndReload}>
+            Discard mine and load latest
+          </button>
+        </div>
+      ) : null}
+      {outdated && !conflict ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-amber-700/60 bg-amber-950/40 px-3 py-2 text-sm text-amber-100" role="status">
+          <span className="mr-auto">This project was changed in another tab or window. Load the latest version before editing.</span>
+          <button type="button" className="rounded bg-amber-500 px-2 py-1 font-medium text-zinc-950" onClick={() => void reloadSavedProject()}>
+            Load latest version
+          </button>
+        </div>
+      ) : null}
+      {otherDrafts[0] && !conflict ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-amber-700/60 bg-amber-950/40 px-3 py-2 text-sm text-amber-100" role="status">
+          <span className="mr-auto">
+            Unsaved edits from another tab ({new Date(otherDrafts[0].savedAt).toLocaleString()}) can be recovered.
+          </span>
+          <button type="button" className="underline" onClick={() => restoreDraft(otherDrafts[0])}>
+            Open recovered edits
+          </button>
+          <button type="button" className="underline" onClick={() => discardDraft(otherDrafts[0])}>
+            Discard
+          </button>
+        </div>
+      ) : null}
+      {finishedSaveAs ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-emerald-900/50 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-200" role="status">
+          <span className="mr-auto">Your interrupted Save As was completed as &ldquo;{finishedSaveAs.project.name}&rdquo;.</span>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              finishSaveAs(projectId, finishedSaveAs.requestId);
+              setFinishedSaveAs(null);
+              router.push(`/studio?project=${finishedSaveAs.project.id}`);
+            }}
+          >
+            Open project
+          </button>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              dismissSaveAs(projectId, finishedSaveAs.requestId);
+              setFinishedSaveAs(null);
+            }}
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+      {saveStatus === "failed" && saveError && !conflict ? (
         <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200" role="alert">
           {saveError}{" "}
           <button type="button" className="underline" onClick={() => void saveCurrentProject()}>
@@ -788,6 +1174,7 @@ export function StudioWorkspace({ projectId }: Props) {
               <RecordDeck
                 compact
                 takes={session.takes}
+                projectId={session.projectId}
                 onTake={(take) => handleTake(take)}
                 onExtractMelody={handleExtractMelody}
                 onDeleteTake={handleDeleteTake}
@@ -800,8 +1187,8 @@ export function StudioWorkspace({ projectId }: Props) {
         open={saveAsOpen}
         busy={saveAsBusy}
         error={saveAsError}
-        defaultName={project?.name ? `${project.name} copy` : "Untitled session"}
-        defaultTempo={session.tempoBpm}
+        defaultName={pendingSaveAs?.name ?? (project?.name ? `${project.name} copy` : "Untitled session")}
+        defaultTempo={pendingSaveAs?.tempoBpm ?? session.tempoBpm}
         existingNames={existingNames}
         onClose={() => {
           setSaveAsOpen(false);

@@ -39,11 +39,44 @@ class ProjectSave(BaseModel):
     tracks: list[ProjectTrackSave] | None = None
     session: dict[str, Any] | None = None
     expected_updated_at: datetime | None = None
+    # Takes whose audio must already be stored, or the whole save is rejected.
+    required_take_ids: list[str] | None = None
+    # Drop stored audio that the saved session does not reference.
+    prune_takes: bool = False
 
     @field_validator("session")
     @classmethod
     def validate_session(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
         return _validate_session_payload(value)
+
+
+class ProjectSaveAs(ProjectCreate):
+    session: dict[str, Any]
+    source_project_id: uuid.UUID | None = None
+    # Client-chosen ID so a retry after a lost response returns the same project.
+    request_id: uuid.UUID | None = None
+
+
+class TakeRead(BaseModel):
+    project_id: uuid.UUID
+    take_id: str
+    track_id: str
+    name: str
+    mime_type: str
+    size_bytes: int
+    sha256: str
+    meta: dict[str, Any]
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class StorageUsage(BaseModel):
+    project_used_bytes: int
+    project_quota_bytes: int
+    user_used_bytes: int
+    user_quota_bytes: int
+    max_take_bytes: int
 
 
 class ProjectRead(BaseModel):

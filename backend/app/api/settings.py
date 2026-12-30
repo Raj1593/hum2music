@@ -5,7 +5,9 @@ from app.db import get_db
 from app.models import AppSetting
 from app.schemas import SettingsRead, SettingsUpdate
 
-router = APIRouter(prefix="/settings", tags=["settings"])
+from app.upload_limits import LimitedBodyRoute
+
+router = APIRouter(prefix="/settings", tags=["settings"], route_class=LimitedBodyRoute)
 
 DEFAULTS = {
     "processing_mode": "hybrid",

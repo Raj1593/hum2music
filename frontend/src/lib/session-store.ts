@@ -195,33 +195,35 @@ export function tracksForProjectSave(session: StudioSession): { name: string; in
   }));
 }
 
-function newTakeId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return `take-${crypto.randomUUID()}`;
-  }
-  return `take-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+// crypto.randomUUID is unavailable on plain-HTTP LAN addresses.
+export function newUuid(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export async function cloneSessionTakes(session: StudioSession, projectId: string): Promise<StudioSession> {
-  const idMap = new Map<string, string>();
-  const takes: TakeMeta[] = [];
-  for (const take of session.takes) {
-    const blob = await loadTakeBlob(take.id);
-    if (!blob) {
-      throw new Error(`Cannot copy recording "${take.name}" because its audio is missing.`);
-    }
-    const id = newTakeId();
-    await saveTakeBlob(id, blob);
-    idMap.set(take.id, id);
-    takes.push({ ...take, id, sessionKey: projectId });
+/** The server version that this browser's local copy is based on. */
+export type SyncState = { updatedAt: string; fingerprint: string };
+
+export function readSyncState(projectId: string): SyncState | null {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(`hum2music.sync.${projectId}`) ?? "null") as SyncState | null;
+    return parsed && typeof parsed.updatedAt === "string" && typeof parsed.fingerprint === "string" ? parsed : null;
+  } catch {
+    return null;
   }
-  const melody = session.melody
-    ? {
-        ...session.melody,
-        takeId: session.melody.takeId ? (idMap.get(session.melody.takeId) ?? session.melody.takeId) : null,
-      }
-    : null;
-  return normalizeSession({ ...session, projectId, takes, melody });
+}
+
+export function writeSyncState(projectId: string, updatedAt: string, session: StudioSession | null): void {
+  try {
+    const state: SyncState = { updatedAt, fingerprint: session ? sessionFingerprint(session) : "" };
+    window.localStorage.setItem(`hum2music.sync.${projectId}`, JSON.stringify(state));
+  } catch {
+    // Without a marker the local copy is treated as unsaved work.
+  }
 }
 
 export function readActiveProjectId(): string | null {
@@ -313,7 +315,7 @@ export async function attachTakeToSession(
 ): Promise<StudioSession> {
   const destination = recordingDestination(session);
   if (!destination) return session;
-  const id = `take-${Date.now()}`;
+  const id = `take-${newUuid()}`;
   await saveTakeBlob(id, captured.blob);
   const take: TakeMeta = {
     id,
@@ -330,9 +332,9 @@ export async function attachTakeToSession(
   return { ...session, takes: [take, ...session.takes] };
 }
 
-export async function deleteTakeFromSession(session: StudioSession, takeId: string): Promise<StudioSession> {
+export async function deleteTakeFromSession(session: StudioSession, takeId: string, keepAudio = false): Promise<StudioSession> {
   try {
-    await deleteTakeBlob(takeId);
+    if (!keepAudio) await deleteTakeBlob(takeId);
   } catch {
     // Metadata is still removed so a missing blob cannot resurrect the take after refresh.
   }

@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { Waveform } from "@/components/ui/Waveform";
 import { decodeWaveform, pickRecorderMimeType, type WaveformPeaks } from "@/lib/audio";
-import { loadTakeBlob, type TakeMeta } from "@/lib/session-store";
+import { setReloadBlocker } from "@/lib/leave-guard";
+import { loadTakeAudio } from "@/lib/project-sync";
+import type { TakeMeta } from "@/lib/session-store";
 
 export type CapturedTake = {
   name: string;
@@ -21,12 +23,13 @@ type LocalTake = CapturedTake & { url: string; id?: string; missing?: boolean };
 type Props = {
   compact?: boolean;
   takes?: TakeMeta[];
+  projectId?: string | null;
   onTake?: (take: CapturedTake) => void | Promise<void | string>;
   onExtractMelody?: (take: CapturedTake) => Promise<string>;
   onDeleteTake?: (takeId: string) => Promise<void>;
 };
 
-export function RecordDeck({ compact = false, takes, onTake, onExtractMelody, onDeleteTake }: Props) {
+export function RecordDeck({ compact = false, takes, projectId, onTake, onExtractMelody, onDeleteTake }: Props) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
   const [recording, setRecording] = useState(false);
@@ -64,7 +67,7 @@ export function RecordDeck({ compact = false, takes, onTake, onExtractMelody, on
     const urls: string[] = [];
     void Promise.all(
       takes.map(async (take) => {
-        const blob = await loadTakeBlob(take.id);
+        const blob = await loadTakeAudio(projectId, take).catch(() => null);
         if (!blob) {
           return {
             id: take.id,
@@ -104,7 +107,12 @@ export function RecordDeck({ compact = false, takes, onTake, onExtractMelody, on
       cancelled = true;
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [takes]);
+  }, [takes, projectId]);
+
+  useEffect(() => {
+    setReloadBlocker("recording", recording || extractingKey !== null);
+    return () => setReloadBlocker("recording", false);
+  }, [recording, extractingKey]);
 
   useEffect(() => {
     aliveRef.current = true;
@@ -216,8 +224,16 @@ export function RecordDeck({ compact = false, takes, onTake, onExtractMelody, on
     if (!aliveRef.current) return;
     let takeId: string | undefined;
     if (onTake) {
-      const createdId = await onTake(captured);
-      if (typeof createdId === "string") takeId = createdId;
+      setReloadBlocker("recording", true);
+      try {
+        const createdId = await onTake(captured);
+        if (typeof createdId === "string") takeId = createdId;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "The recording could not be stored.");
+        return;
+      } finally {
+        setReloadBlocker("recording", false);
+      }
     }
     const url = URL.createObjectURL(blob);
     setLocalTakes((current) => [{ ...captured, url, id: takeId }, ...current]);
@@ -358,6 +374,16 @@ export function RecordDeck({ compact = false, takes, onTake, onExtractMelody, on
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         {playable ? <audio controls src={take.url} className="h-8 max-w-full" /> : null}
+                        {playable ? (
+                          <a
+                            href={take.url}
+                            download={take.name}
+                            aria-label={`Download ${take.name}`}
+                            className="rounded-md border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+                          >
+                            Download
+                          </a>
+                        ) : null}
                         {playable && onExtractMelody ? (
                           <Button
                             variant="primary"

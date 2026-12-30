@@ -1,6 +1,7 @@
 from collections.abc import Generator
+from pathlib import Path
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -23,13 +24,16 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
-def init_db() -> None:
-    from app import models  # noqa: F401
+def init_db(target: Engine | None = None) -> None:
+    """Upgrade the schema to the latest Alembic revision."""
+    from alembic import command
+    from alembic.config import Config
 
-    Base.metadata.create_all(bind=engine)
-    # create_all does not ALTER existing tables, so add the session payload column in place.
-    with engine.begin() as connection:
-        connection.execute(text("ALTER TABLE projects ADD COLUMN IF NOT EXISTS session_json JSONB"))
+    config = Config()
+    config.set_main_option("script_location", str(Path(__file__).resolve().parent.parent / "migrations"))
+    with (target or engine).begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")
 
 
 def ping_db() -> None:

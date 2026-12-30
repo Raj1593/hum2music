@@ -1,19 +1,36 @@
+import hashlib
+import json
+import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+from pydantic import ValidationError
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app import quotas, take_storage
+from app.config import get_settings
 from app.db import get_db
-from app.models import Project, Track
-from app.schemas import ProjectCreate, ProjectRead, ProjectSave, ProjectTrackSave
+from app.identity import Owner, get_current_owner
+from app.models import IdempotencyKey, Project, ProjectTake, Track
+from app.schemas import ProjectCreate, ProjectRead, ProjectSave, ProjectSaveAs, ProjectTrackSave, StorageUsage, TakeRead
+from app.upload_limits import LimitedBodyRoute
 
-router = APIRouter(prefix="/projects", tags=["projects"])
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/projects", tags=["projects"], route_class=LimitedBodyRoute)
 
 
-def _load_project(db: Session, project_id: uuid.UUID) -> Project:
-    stmt = select(Project).options(selectinload(Project.tracks)).where(Project.id == project_id)
+def _load_project(db: Session, project_id: uuid.UUID, owner: Owner, lock: bool = False) -> Project:
+    stmt = (
+        select(Project)
+        .options(selectinload(Project.tracks))
+        .where(Project.id == project_id, Project.owner_id == owner.id)
+    )
+    if lock:
+        stmt = stmt.with_for_update(of=Project)
     project = db.scalars(stmt).first()
     if project is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
@@ -27,7 +44,12 @@ def _as_utc(value: datetime) -> datetime:
 
 
 def _same_updated_at(stored: datetime, expected: datetime) -> bool:
-    return abs((_as_utc(stored) - _as_utc(expected)).total_seconds()) < 0.001
+    return _as_utc(stored) == _as_utc(expected)
+
+
+def _next_updated_at(stored: datetime) -> datetime:
+    # Strictly increasing, so every save produces a new version.
+    return max(datetime.now(timezone.utc), _as_utc(stored) + timedelta(microseconds=1))
 
 
 def _replace_tracks(project: Project, tracks: list[ProjectTrackSave]) -> None:
@@ -53,14 +75,22 @@ def _assert_session_belongs_to_project(session: dict | None, project_id: uuid.UU
 
 
 @router.get("", response_model=list[ProjectRead])
-def list_projects(db: Session = Depends(get_db)) -> list[Project]:
-    stmt = select(Project).options(selectinload(Project.tracks)).order_by(Project.updated_at.desc())
+def list_projects(db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)) -> list[Project]:
+    stmt = (
+        select(Project)
+        .options(selectinload(Project.tracks))
+        .where(Project.owner_id == owner.id)
+        .order_by(Project.updated_at.desc())
+    )
     return list(db.scalars(stmt).all())
 
 
 @router.post("", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
-def create_project(payload: ProjectCreate, db: Session = Depends(get_db)) -> Project:
+def create_project(
+    payload: ProjectCreate, db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)
+) -> Project:
     project = Project(
+        owner_id=owner.id,
         name=payload.name.strip(),
         description=payload.description,
         tempo_bpm=payload.tempo_bpm,
@@ -76,18 +106,172 @@ def create_project(payload: ProjectCreate, db: Session = Depends(get_db)) -> Pro
     tracks = payload.tracks or [ProjectTrackSave(name="Track 1", instrument_id="grand-piano")]
     _replace_tracks(project, tracks)
     db.commit()
-    return _load_project(db, project.id)
+    return _load_project(db, project.id, owner)
+
+
+def _request_hash(payload: ProjectSaveAs) -> str:
+    body = payload.model_dump(mode="json", exclude={"request_id"})
+    body["name"] = payload.name.strip()
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _completed_save_as(db: Session, record: IdempotencyKey, owner: Owner) -> Project:
+    if record.project_id is None:
+        raise HTTPException(status.HTTP_410_GONE, "The project created by this Save As request was deleted.")
+    return _load_project(db, record.project_id, owner)
+
+
+def _replayed_save_as(db: Session, payload: ProjectSaveAs, owner: Owner) -> Project | None:
+    if payload.request_id is None:
+        return None
+    record = db.get(IdempotencyKey, (owner.id, payload.request_id))
+    if record is not None:
+        if record.request_hash != _request_hash(payload):
+            raise HTTPException(status.HTTP_409_CONFLICT, "This Save As request was already used for different content.")
+        return _completed_save_as(db, record, owner)
+    # Requests completed before idempotency keys were recorded used the key as the project ID.
+    existing = db.get(Project, payload.request_id)
+    if existing is None:
+        return None
+    if existing.owner_id != owner.id or existing.name != payload.name.strip():
+        raise HTTPException(status.HTTP_409_CONFLICT, "This Save As request was already used for another project.")
+    return _load_project(db, existing.id, owner)
+
+
+@router.get("/save-as/{request_id}", response_model=ProjectRead)
+def get_save_as_result(
+    request_id: uuid.UUID, db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)
+) -> Project:
+    """Return the project created by a Save As request, or 404 if that request has not completed."""
+    record = db.get(IdempotencyKey, (owner.id, request_id))
+    if record is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No completed Save As request has this ID.")
+    return _completed_save_as(db, record, owner)
+
+
+@router.post("/save-as", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
+def save_as_project(
+    payload: UploadFile = File(...),
+    files: list[UploadFile] = File(default=[]),
+    db: Session = Depends(get_db),
+    owner: Owner = Depends(get_current_owner),
+) -> Project:
+    """Create a project, its session, and all of its audio in one transaction.
+
+    Each file part is named with the take ID it belongs to in the submitted session.
+    Takes without a file part are copied from `source_project_id`.
+    """
+    try:
+        # Sent as a file part because plain form fields are capped at 1 MB.
+        request = ProjectSaveAs.model_validate_json(payload.file.read())
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        field = ".".join(str(part) for part in first["loc"])
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Invalid project data ({field}): {first['msg']}") from exc
+
+    if request.request_id is not None:
+        # A concurrent retry waits here for the first attempt and then replays its result.
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"save-as:{owner.id}:{request.request_id}"},
+        )
+    replayed = _replayed_save_as(db, request, owner)
+    if replayed is not None:
+        return replayed
+
+    uploads: dict[str, tuple[bytes, str | None]] = {}
+    project_id = request.request_id or uuid.uuid4()
+    source_id = request.source_project_id
+    if source_id is not None:
+        source = db.get(Project, source_id)
+        if source is not None and source.owner_id != owner.id:
+            source_id = None
+
+    total = sum(upload.size or 0 for upload in files)
+    if total > get_settings().max_save_as_bytes:
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Recordings exceed the total Save As limit.")
+    uploaded_ids = {upload.filename for upload in files}
+    if source_id is not None:
+        referenced = take_storage.session_takes(request.session)
+        total += sum(row.size_bytes for row in take_storage.list_takes(db, source_id) if row.take_id in referenced and row.take_id not in uploaded_ids)
+    if total <= get_settings().max_save_as_bytes:
+        quotas.enforce_quota(db, owner.id, project_id, total)
+
+    for upload in files:
+        take_id = take_storage.validate_take_id(upload.filename)
+        uploads[take_id] = (take_storage.read_upload(upload), upload.content_type)
+
+    try:
+        project = Project(
+            id=project_id,
+            owner_id=owner.id,
+            name=request.name.strip(),
+            description=request.description,
+            tempo_bpm=request.tempo_bpm,
+            status="draft",
+        )
+        db.add(project)
+        db.flush()
+        project.session_json = take_storage.copy_takes_for_new_project(
+            db, project_id, request.session, source_id, uploads
+        )
+        _replace_tracks(project, request.tracks or [ProjectTrackSave(name="Track 1", instrument_id="grand-piano")])
+        if request.request_id is not None:
+            db.add(IdempotencyKey(owner_id=owner.id, key=request.request_id, project_id=project_id, request_hash=_request_hash(request)))
+        db.commit()
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        if isinstance(exc, IntegrityError):
+            replayed = _replayed_save_as(db, request, owner)
+            if replayed is not None:
+                return replayed
+        logger.exception("save_as_failed", extra={"error": str(exc)})
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "Save As failed and nothing was created. Your current session is unchanged; please retry.",
+        ) from exc
+    return _load_project(db, project_id, owner)
 
 
 @router.get("/{project_id}", response_model=ProjectRead)
-def get_project(project_id: uuid.UUID, db: Session = Depends(get_db)) -> Project:
-    return _load_project(db, project_id)
+def get_project(
+    project_id: uuid.UUID, db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)
+) -> Project:
+    return _load_project(db, project_id, owner)
+
+
+@router.get("/{project_id}/storage", response_model=StorageUsage)
+def get_storage_usage(
+    project_id: uuid.UUID, db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)
+) -> StorageUsage:
+    _load_project(db, project_id, owner)
+    settings = get_settings()
+    return StorageUsage(
+        project_used_bytes=quotas.project_usage(db, project_id),
+        project_quota_bytes=settings.project_storage_quota_bytes,
+        user_used_bytes=quotas.owner_usage(db, owner.id),
+        user_quota_bytes=settings.user_storage_quota_bytes,
+        max_take_bytes=settings.max_take_bytes,
+    )
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)
-def save_project(project_id: uuid.UUID, payload: ProjectSave, db: Session = Depends(get_db)) -> Project:
-    project = _load_project(db, project_id)
-    if payload.expected_updated_at is not None and not _same_updated_at(project.updated_at, payload.expected_updated_at):
+def save_project(
+    project_id: uuid.UUID,
+    payload: ProjectSave,
+    db: Session = Depends(get_db),
+    owner: Owner = Depends(get_current_owner),
+) -> Project:
+    project = _load_project(db, project_id, owner, lock=True)
+    if payload.expected_updated_at is None:
+        raise HTTPException(
+            status_code=status.HTTP_428_PRECONDITION_REQUIRED,
+            detail="expected_updated_at is required so that a save cannot overwrite newer changes.",
+        )
+    if not _same_updated_at(project.updated_at, payload.expected_updated_at):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="This project was saved more recently elsewhere. Reload it or use Save As to avoid overwriting.",
@@ -105,9 +289,104 @@ def save_project(project_id: uuid.UUID, payload: ProjectSave, db: Session = Depe
     if payload.session is not None:
         session = dict(payload.session)
         session["projectId"] = str(project.id)
+        take_storage.sync_session_takes(
+            db, project.id, project.session_json, session, payload.required_take_ids, payload.prune_takes
+        )
         project.session_json = session
         if payload.tempo_bpm is None and isinstance(session.get("tempoBpm"), int):
             project.tempo_bpm = session["tempoBpm"]
-    project.updated_at = datetime.now(timezone.utc)
+    project.updated_at = _next_updated_at(project.updated_at)
     db.commit()
-    return _load_project(db, project.id)
+    return _load_project(db, project.id, owner)
+
+
+@router.get("/{project_id}/takes", response_model=list[TakeRead])
+def list_project_takes(
+    project_id: uuid.UUID, db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)
+) -> list[ProjectTake]:
+    _load_project(db, project_id, owner)
+    return take_storage.list_takes(db, project_id)
+
+
+@router.put("/{project_id}/takes/{take_id}", response_model=TakeRead)
+def upload_project_take(
+    project_id: uuid.UUID,
+    take_id: str,
+    file: UploadFile = File(...),
+    meta: str = Form("{}"),
+    db: Session = Depends(get_db),
+    owner: Owner = Depends(get_current_owner),
+) -> ProjectTake:
+    """Store audio for a take. Repeating the same upload is safe; stored audio is never replaced."""
+    take_storage.validate_take_id(take_id)
+    try:
+        metadata = json.loads(meta)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Invalid recording metadata.") from exc
+    if not isinstance(metadata, dict):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Invalid recording metadata.")
+    project = _load_project(db, project_id, owner, lock=True)
+    existing = db.get(ProjectTake, (project_id, take_id))
+    if existing is None:
+        quotas.enforce_quota(db, owner.id, project_id, file.size or 0)
+    data = take_storage.read_upload(file)
+    if existing is not None:
+        if existing.sha256 != hashlib.sha256(data).hexdigest():
+            raise HTTPException(status.HTTP_409_CONFLICT, "Different audio is already stored for this recording.")
+        return existing
+    saved_meta = take_storage.session_takes(project.session_json).get(take_id) or {**metadata, "id": take_id}
+    row = take_storage.store_take(
+        db, project_id, take_id, saved_meta, data, take_storage.safe_mime_type(file.content_type, saved_meta.get("mimeType"))
+    )
+    db.commit()
+    return row
+
+
+@router.get("/{project_id}/takes/{take_id}/audio")
+def download_project_take(
+    project_id: uuid.UUID, take_id: str, db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)
+) -> Response:
+    row = db.scalars(
+        select(ProjectTake)
+        .join(Project, Project.id == ProjectTake.project_id)
+        .where(ProjectTake.project_id == project_id, ProjectTake.take_id == take_id, Project.owner_id == owner.id)
+    ).first()
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Recording audio not found")
+    return Response(
+        content=row.data,
+        media_type=row.mime_type,
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(row.name)}",
+            "X-Content-Type-Options": "nosniff",
+            "ETag": f'"{row.sha256}"',
+            "Cache-Control": "private, no-cache",
+        },
+    )
+
+
+@router.delete("/{project_id}/takes/{take_id}", response_model=ProjectRead)
+def delete_project_take(
+    project_id: uuid.UUID,
+    take_id: str,
+    expected_updated_at: datetime | None = None,
+    db: Session = Depends(get_db),
+    owner: Owner = Depends(get_current_owner),
+) -> Project:
+    """Delete a take's audio and its session reference together."""
+    project = _load_project(db, project_id, owner, lock=True)
+    if expected_updated_at is not None and not _same_updated_at(project.updated_at, expected_updated_at):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This project was saved more recently elsewhere.")
+    row = db.get(ProjectTake, (project_id, take_id))
+    referenced = take_id in take_storage.session_takes(project.session_json)
+    if row is None and not referenced:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Recording not found")
+    if row is not None:
+        db.delete(row)
+    if referenced:
+        session = dict(project.session_json)
+        session["takes"] = [t for t in session["takes"] if not (isinstance(t, dict) and t.get("id") == take_id)]
+        project.session_json = session
+        project.updated_at = _next_updated_at(project.updated_at)
+    db.commit()
+    return _load_project(db, project_id, owner)

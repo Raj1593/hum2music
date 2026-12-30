@@ -19,7 +19,9 @@ from app.schemas import (
     UncertainSectionRead,
 )
 
-router = APIRouter(prefix="/audio", tags=["audio"])
+from app.upload_limits import LimitedBodyRoute
+
+router = APIRouter(prefix="/audio", tags=["audio"], route_class=LimitedBodyRoute)
 logger = logging.getLogger(__name__)
 
 ALLOWED_SUFFIXES = {".wav", ".wave", ".flac", ".ogg"}

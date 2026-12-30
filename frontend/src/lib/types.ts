@@ -30,6 +30,28 @@ export type ProjectSavePayload = {
   tracks?: ProjectTrackSave[];
   session?: Record<string, unknown> | null;
   expected_updated_at?: string;
+  required_take_ids?: string[];
+  prune_takes?: boolean;
+};
+
+export type ProjectSaveAsPayload = {
+  name: string;
+  tempo_bpm: number;
+  tracks: ProjectTrackSave[];
+  session: Record<string, unknown>;
+  source_project_id: string | null;
+  request_id: string;
+};
+
+export type StoredTake = {
+  project_id: string;
+  take_id: string;
+  track_id: string;
+  name: string;
+  mime_type: string;
+  size_bytes: number;
+  sha256: string;
+  meta: Record<string, unknown>;
 };
 
 export type Instrument = {

@@ -27,6 +27,14 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     skip_db_init: bool = False
     max_audio_upload_bytes: int = 15 * 1024 * 1024
+    max_take_bytes: int = 50 * 1024 * 1024
+    max_save_as_bytes: int = 200 * 1024 * 1024
+    max_json_body_bytes: int = 10 * 1024 * 1024
+    max_save_as_files: int = 100
+    project_storage_quota_bytes: int = Field(default=500 * 1024 * 1024, ge=0)
+    user_storage_quota_bytes: int = Field(default=5 * 1024 * 1024 * 1024, ge=0)
+    # Owner assigned to every request until authentication is introduced.
+    default_owner_id: str = Field(default="local", min_length=1, max_length=128)
     max_audio_duration_seconds: float = 60.0
     min_audio_duration_seconds: float = 0.12
     analysis_sample_rate: int = 22050
