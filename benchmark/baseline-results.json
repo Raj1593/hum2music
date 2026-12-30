@@ -1,0 +1,766 @@
+{
+  "conditions": {
+    "transcriber": "app.audio.extract.extract_midi_from_file (unmodified)",
+    "analysis_sample_rate": 22050,
+    "reference_hz": 440.0,
+    "min_duration_seconds": 0.12,
+    "max_duration_seconds": 60.0,
+    "estimated_pitch": "integer MIDI note returned by the transcriber, before tuning or quantization",
+    "onset_tolerance_seconds": 0.05,
+    "pitch_tolerance_cents": 50.0,
+    "frame_seconds": 0.01,
+    "aggregation": "unweighted mean over recordings",
+    "transcriber_source_sha256": "8f668ac29ac8eec68420e062a0ffe3195f46b6e6ceaf1a5db553d2afd1de3e90"
+  },
+  "environment": {
+    "python": "3.13.3",
+    "librosa": "1.0.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "numba": "0.68.1",
+    "soundfile": "0.13.1",
+    "mir_eval": "0.8.2"
+  },
+  "synthetic": {
+    "kind": "synthetic",
+    "dataset": "synthetic-v1",
+    "status": "evaluated",
+    "algorithm": "librosa.pyin",
+    "recordings": 24,
+    "reference_notes": 112,
+    "estimated_notes": 139,
+    "duration_seconds": {
+      "total": 97.2,
+      "min": 3.5,
+      "max": 6.8
+    },
+    "sample_rates": [
+      22050,
+      44100,
+      48000
+    ],
+    "warnings": [],
+    "overall": {
+      "note_precision": 0.6597,
+      "note_recall": 0.6458,
+      "note_f1": 0.6486,
+      "note_f1_with_offset": 0.6486,
+      "note_f1_100ms": 0.6861,
+      "onset_precision": 0.8024,
+      "onset_recall": 0.8889,
+      "onset_f1": 0.8171,
+      "onset_f1_100ms": 0.8559,
+      "raw_pitch_accuracy": 0.8269,
+      "raw_chroma_accuracy": 0.9091,
+      "voicing_recall": 0.9262,
+      "overall_accuracy": 0.7947
+    },
+    "by_category": {
+      "standard": {
+        "recordings": 4,
+        "note_precision": 1.0,
+        "note_recall": 1.0,
+        "note_f1": 1.0,
+        "note_f1_with_offset": 1.0,
+        "note_f1_100ms": 1.0,
+        "onset_precision": 1.0,
+        "onset_recall": 1.0,
+        "onset_f1": 1.0,
+        "onset_f1_100ms": 1.0,
+        "raw_pitch_accuracy": 0.9979,
+        "raw_chroma_accuracy": 0.9979,
+        "voicing_recall": 0.9979,
+        "overall_accuracy": 0.8564
+      },
+      "quiet": {
+        "recordings": 4,
+        "note_precision": 0.75,
+        "note_recall": 0.625,
+        "note_f1": 0.6667,
+        "note_f1_with_offset": 0.6667,
+        "note_f1_100ms": 0.6667,
+        "onset_precision": 0.75,
+        "onset_recall": 0.625,
+        "onset_f1": 0.6667,
+        "onset_f1_100ms": 0.6667,
+        "raw_pitch_accuracy": 0.6177,
+        "raw_chroma_accuracy": 0.6177,
+        "voicing_recall": 0.6177,
+        "overall_accuracy": 0.6721
+      },
+      "sustained": {
+        "recordings": 4,
+        "note_precision": 1.0,
+        "note_recall": 1.0,
+        "note_f1": 1.0,
+        "note_f1_with_offset": 1.0,
+        "note_f1_100ms": 1.0,
+        "onset_precision": 1.0,
+        "onset_recall": 1.0,
+        "onset_f1": 1.0,
+        "onset_f1_100ms": 1.0,
+        "raw_pitch_accuracy": 0.9981,
+        "raw_chroma_accuracy": 0.9981,
+        "voicing_recall": 0.9981,
+        "overall_accuracy": 0.9764
+      },
+      "octave_change": {
+        "recordings": 4,
+        "note_precision": 0.375,
+        "note_recall": 0.375,
+        "note_f1": 0.375,
+        "note_f1_with_offset": 0.375,
+        "note_f1_100ms": 0.5,
+        "onset_precision": 0.8333,
+        "onset_recall": 0.8333,
+        "onset_f1": 0.8333,
+        "onset_f1_100ms": 1.0,
+        "raw_pitch_accuracy": 0.4945,
+        "raw_chroma_accuracy": 0.988,
+        "voicing_recall": 0.988,
+        "overall_accuracy": 0.5381
+      },
+      "slide": {
+        "recordings": 4,
+        "note_precision": 0.0,
+        "note_recall": 0.0,
+        "note_f1": 0.0,
+        "note_f1_with_offset": 0.0,
+        "note_f1_100ms": 0.0,
+        "onset_precision": 0.3145,
+        "onset_recall": 0.875,
+        "onset_f1": 0.4523,
+        "onset_f1_100ms": 0.5186,
+        "raw_pitch_accuracy": 0.8656,
+        "raw_chroma_accuracy": 0.8656,
+        "voicing_recall": 0.9555,
+        "overall_accuracy": 0.8104
+      },
+      "vibrato": {
+        "recordings": 4,
+        "note_precision": 0.8333,
+        "note_recall": 0.875,
+        "note_f1": 0.85,
+        "note_f1_with_offset": 0.85,
+        "note_f1_100ms": 0.95,
+        "onset_precision": 0.9167,
+        "onset_recall": 1.0,
+        "onset_f1": 0.95,
+        "onset_f1_100ms": 0.95,
+        "raw_pitch_accuracy": 0.9875,
+        "raw_chroma_accuracy": 0.9875,
+        "voicing_recall": 1.0,
+        "overall_accuracy": 0.9146
+      }
+    },
+    "items": [
+      {
+        "id": "standard_1",
+        "categories": [
+          "standard"
+        ],
+        "sample_rate": 22050,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.8543
+        }
+      },
+      {
+        "id": "quiet_1",
+        "categories": [
+          "quiet"
+        ],
+        "sample_rate": 22050,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.86
+        }
+      },
+      {
+        "id": "sustained_1",
+        "categories": [
+          "sustained"
+        ],
+        "sample_rate": 22050,
+        "duration_seconds": 3.8,
+        "reference_notes": 2,
+        "estimated_notes": 2,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.9605
+        }
+      },
+      {
+        "id": "octave_change_1",
+        "categories": [
+          "octave_change"
+        ],
+        "sample_rate": 22050,
+        "duration_seconds": 3.8,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 0.3333,
+          "note_recall": 0.3333,
+          "note_f1": 0.3333,
+          "note_f1_with_offset": 0.3333,
+          "note_f1_100ms": 0.5,
+          "onset_precision": 0.8333,
+          "onset_recall": 0.8333,
+          "onset_f1": 0.8333,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 0.4963,
+          "raw_chroma_accuracy": 0.9889,
+          "voicing_recall": 0.9889,
+          "overall_accuracy": 0.5368
+        }
+      },
+      {
+        "id": "slide_1",
+        "categories": [
+          "slide"
+        ],
+        "sample_rate": 22050,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 9,
+        "metrics": {
+          "note_precision": 0.0,
+          "note_recall": 0.0,
+          "note_f1": 0.0,
+          "note_f1_with_offset": 0.0,
+          "note_f1_100ms": 0.0,
+          "onset_precision": 0.3333,
+          "onset_recall": 0.75,
+          "onset_f1": 0.4615,
+          "onset_f1_100ms": 0.6154,
+          "raw_pitch_accuracy": 0.9281,
+          "raw_chroma_accuracy": 0.9281,
+          "voicing_recall": 0.9844,
+          "overall_accuracy": 0.8634
+        }
+      },
+      {
+        "id": "vibrato_1",
+        "categories": [
+          "vibrato"
+        ],
+        "sample_rate": 22050,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 4,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.9146
+        }
+      },
+      {
+        "id": "standard_2",
+        "categories": [
+          "standard"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.8571
+        }
+      },
+      {
+        "id": "quiet_2",
+        "categories": [
+          "quiet"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 0,
+        "metrics": {
+          "note_precision": 0.0,
+          "note_recall": 0.0,
+          "note_f1": 0.0,
+          "note_f1_with_offset": 0.0,
+          "note_f1_100ms": 0.0,
+          "onset_precision": 0.0,
+          "onset_recall": 0.0,
+          "onset_f1": 0.0,
+          "onset_f1_100ms": 0.0,
+          "raw_pitch_accuracy": 0.0,
+          "raw_chroma_accuracy": 0.0,
+          "voicing_recall": 0.0,
+          "overall_accuracy": 0.3143
+        }
+      },
+      {
+        "id": "sustained_2",
+        "categories": [
+          "sustained"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 4.8,
+        "reference_notes": 2,
+        "estimated_notes": 2,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 0.9925,
+          "raw_chroma_accuracy": 0.9925,
+          "voicing_recall": 0.9925,
+          "overall_accuracy": 0.9833
+        }
+      },
+      {
+        "id": "octave_change_2",
+        "categories": [
+          "octave_change"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 3.8,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 0.3333,
+          "note_recall": 0.3333,
+          "note_f1": 0.3333,
+          "note_f1_with_offset": 0.3333,
+          "note_f1_100ms": 0.5,
+          "onset_precision": 0.8333,
+          "onset_recall": 0.8333,
+          "onset_f1": 0.8333,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 0.4963,
+          "raw_chroma_accuracy": 0.9889,
+          "voicing_recall": 0.9889,
+          "overall_accuracy": 0.5368
+        }
+      },
+      {
+        "id": "slide_2",
+        "categories": [
+          "slide"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 8,
+        "metrics": {
+          "note_precision": 0.0,
+          "note_recall": 0.0,
+          "note_f1": 0.0,
+          "note_f1_with_offset": 0.0,
+          "note_f1_100ms": 0.0,
+          "onset_precision": 0.5,
+          "onset_recall": 1.0,
+          "onset_f1": 0.6667,
+          "onset_f1_100ms": 0.6667,
+          "raw_pitch_accuracy": 0.85,
+          "raw_chroma_accuracy": 0.85,
+          "voicing_recall": 0.9313,
+          "overall_accuracy": 0.8049
+        }
+      },
+      {
+        "id": "vibrato_2",
+        "categories": [
+          "vibrato"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 4,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.9268
+        }
+      },
+      {
+        "id": "standard_3",
+        "categories": [
+          "standard"
+        ],
+        "sample_rate": 48000,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 0.9917,
+          "raw_chroma_accuracy": 0.9917,
+          "voicing_recall": 0.9917,
+          "overall_accuracy": 0.8543
+        }
+      },
+      {
+        "id": "quiet_3",
+        "categories": [
+          "quiet"
+        ],
+        "sample_rate": 48000,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 0.9708,
+          "raw_chroma_accuracy": 0.9708,
+          "voicing_recall": 0.9708,
+          "overall_accuracy": 0.9171
+        }
+      },
+      {
+        "id": "sustained_3",
+        "categories": [
+          "sustained"
+        ],
+        "sample_rate": 48000,
+        "duration_seconds": 5.8,
+        "reference_notes": 2,
+        "estimated_notes": 2,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.981
+        }
+      },
+      {
+        "id": "octave_change_3",
+        "categories": [
+          "octave_change"
+        ],
+        "sample_rate": 48000,
+        "duration_seconds": 3.8,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 0.5,
+          "note_recall": 0.5,
+          "note_f1": 0.5,
+          "note_f1_with_offset": 0.5,
+          "note_f1_100ms": 0.5,
+          "onset_precision": 0.8333,
+          "onset_recall": 0.8333,
+          "onset_f1": 0.8333,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 0.4926,
+          "raw_chroma_accuracy": 0.9889,
+          "voicing_recall": 0.9889,
+          "overall_accuracy": 0.5421
+        }
+      },
+      {
+        "id": "slide_3",
+        "categories": [
+          "slide"
+        ],
+        "sample_rate": 48000,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 14,
+        "metrics": {
+          "note_precision": 0.0,
+          "note_recall": 0.0,
+          "note_f1": 0.0,
+          "note_f1_with_offset": 0.0,
+          "note_f1_100ms": 0.0,
+          "onset_precision": 0.2143,
+          "onset_recall": 0.75,
+          "onset_f1": 0.3333,
+          "onset_f1_100ms": 0.4444,
+          "raw_pitch_accuracy": 0.8469,
+          "raw_chroma_accuracy": 0.8469,
+          "voicing_recall": 0.9281,
+          "overall_accuracy": 0.7902
+        }
+      },
+      {
+        "id": "vibrato_3",
+        "categories": [
+          "vibrato"
+        ],
+        "sample_rate": 48000,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 4,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.939
+        }
+      },
+      {
+        "id": "standard_4",
+        "categories": [
+          "standard"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.86
+        }
+      },
+      {
+        "id": "quiet_4",
+        "categories": [
+          "quiet"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 3.5,
+        "reference_notes": 6,
+        "estimated_notes": 3,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 0.5,
+          "note_f1": 0.6667,
+          "note_f1_with_offset": 0.6667,
+          "note_f1_100ms": 0.6667,
+          "onset_precision": 1.0,
+          "onset_recall": 0.5,
+          "onset_f1": 0.6667,
+          "onset_f1_100ms": 0.6667,
+          "raw_pitch_accuracy": 0.5,
+          "raw_chroma_accuracy": 0.5,
+          "voicing_recall": 0.5,
+          "overall_accuracy": 0.5971
+        }
+      },
+      {
+        "id": "sustained_4",
+        "categories": [
+          "sustained"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 6.8,
+        "reference_notes": 2,
+        "estimated_notes": 2,
+        "metrics": {
+          "note_precision": 1.0,
+          "note_recall": 1.0,
+          "note_f1": 1.0,
+          "note_f1_with_offset": 1.0,
+          "note_f1_100ms": 1.0,
+          "onset_precision": 1.0,
+          "onset_recall": 1.0,
+          "onset_f1": 1.0,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 1.0,
+          "raw_chroma_accuracy": 1.0,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.9809
+        }
+      },
+      {
+        "id": "octave_change_4",
+        "categories": [
+          "octave_change"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 3.8,
+        "reference_notes": 6,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 0.3333,
+          "note_recall": 0.3333,
+          "note_f1": 0.3333,
+          "note_f1_with_offset": 0.3333,
+          "note_f1_100ms": 0.5,
+          "onset_precision": 0.8333,
+          "onset_recall": 0.8333,
+          "onset_f1": 0.8333,
+          "onset_f1_100ms": 1.0,
+          "raw_pitch_accuracy": 0.4926,
+          "raw_chroma_accuracy": 0.9852,
+          "voicing_recall": 0.9852,
+          "overall_accuracy": 0.5368
+        }
+      },
+      {
+        "id": "slide_4",
+        "categories": [
+          "slide"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 19,
+        "metrics": {
+          "note_precision": 0.0,
+          "note_recall": 0.0,
+          "note_f1": 0.0,
+          "note_f1_with_offset": 0.0,
+          "note_f1_100ms": 0.0,
+          "onset_precision": 0.2105,
+          "onset_recall": 1.0,
+          "onset_f1": 0.3478,
+          "onset_f1_100ms": 0.3478,
+          "raw_pitch_accuracy": 0.8375,
+          "raw_chroma_accuracy": 0.8375,
+          "voicing_recall": 0.9781,
+          "overall_accuracy": 0.7829
+        }
+      },
+      {
+        "id": "vibrato_4",
+        "categories": [
+          "vibrato"
+        ],
+        "sample_rate": 44100,
+        "duration_seconds": 4.1,
+        "reference_notes": 4,
+        "estimated_notes": 6,
+        "metrics": {
+          "note_precision": 0.3333,
+          "note_recall": 0.5,
+          "note_f1": 0.4,
+          "note_f1_with_offset": 0.4,
+          "note_f1_100ms": 0.8,
+          "onset_precision": 0.6667,
+          "onset_recall": 1.0,
+          "onset_f1": 0.8,
+          "onset_f1_100ms": 0.8,
+          "raw_pitch_accuracy": 0.95,
+          "raw_chroma_accuracy": 0.95,
+          "voicing_recall": 1.0,
+          "overall_accuracy": 0.878
+        }
+      }
+    ]
+  },
+  "real": {
+    "kind": "real",
+    "dataset": "hum2music-real-v1",
+    "status": "pending",
+    "recordings": 0,
+    "reason": "No labelled recordings have been supplied."
+  }
+}

@@ -7,34 +7,22 @@ from sqlalchemy import delete, func, select
 
 from app import take_storage
 from app.api import projects as projects_api
-from app.db import SessionLocal, init_db, ping_db
+from app.db import SessionLocal
 from app.main import app
 from app.models import Project, ProjectTake
+from tests.support import wav_bytes
 
-
-def _db_available() -> bool:
-    try:
-        ping_db()
-        return True
-    except Exception:
-        return False
-
-
-pytestmark = pytest.mark.skipif(not _db_available(), reason="PostgreSQL is required for take storage tests")
+pytestmark = pytest.mark.db
 
 client = TestClient(app)
 BASE = "/api/v1/projects"
-AUDIO = b"RIFF" + bytes(range(256)) * 8
+AUDIO = wav_bytes(2052, fill=1)
+OTHER_AUDIO = wav_bytes(200, fill=2)
 
 
 @pytest.fixture
 def name():
-    init_db()
-    prefix = f"pytest-takes-{uuid.uuid4().hex[:8]}"
-    yield prefix
-    with SessionLocal() as db:
-        db.execute(delete(Project).where(Project.name.like(f"{prefix}%")))
-        db.commit()
+    return f"pytest-takes-{uuid.uuid4().hex[:8]}"
 
 
 def _take(take_id="take-1", track_id="t4"):
@@ -147,7 +135,7 @@ def test_save_as_copies_audio_independently(name):
     request_id = str(uuid.uuid4())
     args = dict(source_project_id=source, request_id=request_id)
     session = _session(_take(), _take("take-2"))
-    created = _save_as(f"{name}-copy", session, [("take-2", b"second")], **args)
+    created = _save_as(f"{name}-copy", session, [("take-2", OTHER_AUDIO)], **args)
     assert created.status_code == 201, created.text
     body = created.json()
     assert body["id"] == request_id
@@ -157,12 +145,12 @@ def test_save_as_copies_audio_independently(name):
     assert body["session"]["melody"]["takeId"] == first["id"]
     assert body["session"]["notesByTrack"] == session["notesByTrack"]
 
-    assert _save_as(f"{name}-copy", session, [("take-2", b"second")], **args).json()["id"] == request_id
+    assert _save_as(f"{name}-copy", session, [("take-2", OTHER_AUDIO)], **args).json()["id"] == request_id
     assert _counts(name)[0] == 2
 
     client.delete(f"{BASE}/{source}/takes/take-1")
     assert client.get(f"{BASE}/{request_id}/takes/{first['id']}/audio").content == AUDIO
-    assert client.get(f"{BASE}/{request_id}/takes/{second['id']}/audio").content == b"second"
+    assert client.get(f"{BASE}/{request_id}/takes/{second['id']}/audio").content == OTHER_AUDIO
 
 
 def _boom(*_args, **_kwargs):

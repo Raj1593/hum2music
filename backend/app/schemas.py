@@ -94,9 +94,22 @@ class ProjectRead(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# Keep in step with SESSION_VERSION in frontend/src/lib/session-store.ts.
+SUPPORTED_SESSION_VERSIONS = (1,)
+
+
+def is_supported_session(value: Any) -> bool:
+    if not isinstance(value, dict):
+        return False
+    version = value.get("version")
+    return type(version) is int and version in SUPPORTED_SESSION_VERSIONS
+
+
 def _validate_session_payload(value: dict[str, Any] | None) -> dict[str, Any] | None:
     if value is None:
         return None
+    if not is_supported_session(value):
+        raise ValueError("session.version is missing or unsupported")
     if not isinstance(value.get("tracks"), list):
         raise ValueError("session.tracks must be a list")
     if not isinstance(value.get("notesByTrack"), dict):

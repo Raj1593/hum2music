@@ -2,6 +2,8 @@ import { ApiError, api } from "@/lib/api";
 import {
   emptySession,
   loadSession,
+  localSessionProblem,
+  sessionProblem,
   loadTakeBlob,
   normalizeSession,
   readSyncState,
@@ -53,8 +55,34 @@ async function cacheBlob(takeId: string, blob: Blob): Promise<void> {
   }
 }
 
+export class UnreadableSessionError extends ApiError {
+  constructor(message: string) {
+    super(message, 409);
+  }
+}
+
+/** Why this project must not be opened. Only a project with no stored session may start blank. */
+export function unreadableSession(projectId: string | null, remote?: Project | null): string | null {
+  if (remote && remote.session !== null && remote.session !== undefined) {
+    const problem = sessionProblem(remote.session);
+    if (problem) return problem;
+    try {
+      if (!sessionFromProject(remote.id, remote.session, remote.tempo_bpm)) throw new Error("unreadable");
+    } catch {
+      return "This project's session data could not be read. The saved data was left unchanged.";
+    }
+  }
+  return localSessionProblem(projectId);
+}
+
+export function assertReadableSession(projectId: string | null, remote?: Project | null): void {
+  const problem = unreadableSession(projectId, remote);
+  if (problem) throw new UnreadableSessionError(problem);
+}
+
 /** Decide between this browser's copy and the server copy without discarding unsaved work. */
 export function resolveSession(remote: Project): ResolvedSession {
+  assertReadableSession(remote.id, remote);
   const backend = sessionFromProject(remote.id, remote.session ?? null, remote.tempo_bpm);
   const stored = loadSession(remote.id);
   const local = stored ? { ...stored, projectId: remote.id } : null;

@@ -4,7 +4,7 @@ import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { Waveform } from "@/components/ui/Waveform";
-import { decodeWaveform, pickRecorderMimeType, type WaveformPeaks } from "@/lib/audio";
+import { decodeWaveform, looksLikeAudio, pickRecorderMimeType, type WaveformPeaks } from "@/lib/audio";
 import { setReloadBlocker } from "@/lib/leave-guard";
 import { loadTakeAudio } from "@/lib/project-sync";
 import type { TakeMeta } from "@/lib/session-store";
@@ -212,6 +212,11 @@ export function RecordDeck({ compact = false, takes, projectId, onTake, onExtrac
       waveform = await decodeWaveform(await blob.arrayBuffer());
     } catch {
       waveform = null;
+      // The server would refuse this file and every later save of the project would fail.
+      if (source === "upload" && !looksLikeAudio(await blob.slice(0, 12).arrayBuffer())) {
+        if (aliveRef.current) setError(`"${name}" is not a supported audio file.`);
+        return;
+      }
     }
     const captured: CapturedTake = {
       name,

@@ -1,43 +1,39 @@
-<<<<<<< HEAD
+# Local configuration and secrets
 .env
-.env.local
+.env.*
+!.env.example
+
+# Python
 *.pyc
 __pycache__/
 .venv/
+.venv*/
 venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+
+# Node
 node_modules/
 .next/
 out/
 dist/
-*.log
-.DS_Store
+
+# Local data
 postgres-data/
 redis-data/
 uploads/
-.coverage
-htmlcov/
-=======
-.env
-.env.local
-*.pyc
-__pycache__/
-.venv/
-venv/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-node_modules/
-.next/
-out/
-dist/
+backups/
+*.dump
+*.backup
+
+# Benchmark recordings stay out of Git; generated output is reproducible.
+benchmark/real/audio/*
+!benchmark/real/audio/.gitkeep
+benchmark/real/consent-records/
+benchmark/output/
+
 *.log
 .DS_Store
-postgres-data/
-redis-data/
-uploads/
-.coverage
-htmlcov/
->>>>>>> 8578452a44fa17dd53840e59eecd459e4c1a3a6d

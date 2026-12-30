@@ -5,7 +5,7 @@ import { RecordDeck, type CapturedTake } from "@/components/studio/RecordDeck";
 import { ApiError, api } from "@/lib/api";
 import { blobToWavBlob } from "@/lib/audio";
 import { setReloadBlocker } from "@/lib/leave-guard";
-import { offlineBase, resolveSession, saveProjectSession } from "@/lib/project-sync";
+import { offlineBase, resolveSession, saveProjectSession, unreadableSession } from "@/lib/project-sync";
 import { isTakeReferencedElsewhere, TabCopy } from "@/lib/tab-sync";
 import {
   emptySession,
@@ -24,6 +24,7 @@ import {
 export default function RecordPage() {
   const [session, setSession] = useState<StudioSession | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const baseRef = useRef<string | null>(null);
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const tabRef = useRef<TabCopy | null>(null);
@@ -82,11 +83,20 @@ export default function RecordPage() {
     async function load() {
       const projectId = readActiveProjectId();
       const tab = new TabCopy(projectId);
+      const refuse = (problem: string | null) => {
+        if (!problem) return false;
+        tabRef.current = null;
+        setBlocked(true);
+        setSyncError(`This project cannot be opened. ${problem}`);
+        return true;
+      };
+      if (refuse(unreadableSession(projectId))) return;
       tabRef.current = tab;
       if (projectId) {
         try {
           const remote = await api.getProject(projectId);
           if (cancelled) return;
+          if (refuse(unreadableSession(projectId, remote))) return;
           const resolved = resolveSession(remote);
           tab.resync();
           baseRef.current = resolved.baseUpdatedAt;
@@ -202,7 +212,7 @@ export default function RecordPage() {
           {syncError}
         </p>
       ) : null}
-      <RecordDeck
+      {blocked ? null : <RecordDeck
         takes={session?.takes}
         projectId={session?.projectId}
         onTake={(take) => handleTake(take)}
@@ -213,7 +223,7 @@ export default function RecordPage() {
           const latest = currentSession();
           commit({ ...latest, takes: latest.takes.filter((take) => take.id !== takeId) });
         }}
-      />
+      />}
     </>
   );
 }

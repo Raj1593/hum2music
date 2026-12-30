@@ -85,6 +85,47 @@ export function emptySession(projectId: string | null, tempoBpm = 120): StudioSe
   };
 }
 
+/** Explain why a stored session cannot be opened, or return null when it can. */
+export function sessionProblem(raw: unknown): string | null {
+  const value = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const kept = "The saved data was left unchanged.";
+  if (value.version !== SESSION_VERSION) {
+    const found = typeof value.version === "number" || typeof value.version === "string" ? `version ${String(value.version).slice(0, 20)}` : "no version";
+    return `This project uses an unsupported session format (${found}; this app supports version ${SESSION_VERSION}). ${kept} Update HUM2MUSIC and try again.`;
+  }
+  const notes = value.notesByTrack;
+  if (
+    !Array.isArray(value.tracks) ||
+    value.tracks.some((track) => !track || typeof track !== "object") ||
+    (notes !== undefined && (!notes || typeof notes !== "object" || Array.isArray(notes))) ||
+    (value.takes !== undefined && !Array.isArray(value.takes))
+  ) {
+    return `This project's session data could not be read. ${kept}`;
+  }
+  return null;
+}
+
+/** Problem with this browser's stored copy, if one exists and cannot be opened. */
+export function localSessionProblem(projectId?: string | null): string | null {
+  if (typeof window === "undefined") return null;
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(sessionKey(projectId));
+  } catch {
+    return null;
+  }
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as StudioSession;
+    const problem = sessionProblem(parsed);
+    if (problem) return problem;
+    normalizeSession(parsed);
+    return null;
+  } catch {
+    return "The copy of this project in this browser could not be read. The saved data was left unchanged.";
+  }
+}
+
 export function loadSession(projectId?: string | null): StudioSession | null {
   if (typeof window === "undefined") return null;
   try {
@@ -129,6 +170,7 @@ export function saveSession(session: StudioSession): boolean {
   if (typeof window === "undefined") return false;
   try {
     const normalized = normalizeSession(session);
+    if (localSessionProblem(normalized.projectId)) return false;
     window.localStorage.setItem(sessionKey(normalized.projectId), JSON.stringify(normalized));
     return true;
   } catch {
@@ -164,28 +206,25 @@ function sortValue(value: unknown): unknown {
   return value;
 }
 
+// Every field is part of the fingerprint unless it is excluded here, so new
+// session and track fields are covered automatically.
+const SESSION_EXCLUDED = ["version", "projectId"] as const;
+// Stored clips are display placeholders; the timeline derives them from notes and takes.
+const TRACK_EXCLUDED = ["clips"] as const;
+
+function fingerprintFields<T extends object>(value: T, excluded: readonly (keyof T)[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !excluded.includes(key as keyof T)));
+}
+
 export function sessionFingerprint(session: StudioSession): string {
   const normalized = normalizeSession(session);
   return stableStringify({
-    tempoBpm: normalized.tempoBpm,
-    looping: normalized.looping,
-    masterVolume: normalized.masterVolume,
-    selectedTrackId: normalized.selectedTrackId,
+    ...fingerprintFields(normalized, SESSION_EXCLUDED),
     tracks: normalized.tracks.map((track) => ({
-      id: track.id,
-      name: track.name,
-      instrumentId: track.instrumentId,
-      kind: track.kind,
-      color: track.color,
-      muted: track.muted,
-      solo: track.solo,
-      armed: track.armed,
-      volume: track.volume,
-      // Omitted when absent so fingerprints of existing sessions stay the same.
-      ...(track.performance ? { performance: track.performance } : {}),
+      ...fingerprintFields(track, TRACK_EXCLUDED),
+      // Omitted when empty so fingerprints of existing sessions stay the same.
+      performance: track.performance || undefined,
     })),
-    notesByTrack: normalized.notesByTrack,
-    takes: normalized.takes,
     melody: normalized.melody ?? null,
   });
 }

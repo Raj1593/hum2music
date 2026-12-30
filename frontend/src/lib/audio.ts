@@ -25,6 +25,19 @@ export async function decodeWaveform(data: ArrayBuffer, buckets = 240): Promise<
   }
 }
 
+/** Mirrors the container check in backend/app/audio_validation.py. */
+export function looksLikeAudio(data: ArrayBuffer): boolean {
+  const bytes = new Uint8Array(data.slice(0, 12));
+  const text = (start: number, end: number) => String.fromCharCode(...bytes.slice(start, end));
+  const head = text(0, 4);
+  if (["RIFF", "RF64", "BW64"].includes(head)) return text(8, 12) === "WAVE";
+  if (head === "FORM") return ["AIFF", "AIFC"].includes(text(8, 12));
+  if (["riff", "fLaC", "OggS", "caff", ".snd", "ADIF"].includes(head)) return true;
+  if (text(4, 8) === "ftyp" || text(0, 3) === "ID3" || text(0, 5) === "#!AMR") return true;
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return true;
+  return bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
+}
+
 export function pickRecorderMimeType(): string | undefined {
   const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
   return candidates.find((type) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type));

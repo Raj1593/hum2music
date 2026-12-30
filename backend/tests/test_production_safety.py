@@ -8,27 +8,19 @@ import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, delete, func, inspect, select, text
+from sqlalchemy import delete, inspect, text
 
 from app.config import get_settings
-from app.db import Base, SessionLocal, engine, init_db, ping_db
+from app.db import Base, SessionLocal, init_db
 from app.identity import Owner, get_current_owner
 from app.main import app
-from app.models import IdempotencyKey, Project
+from app.models import Project
+from tests.support import wav_bytes
 
 BASE = "/api/v1/projects"
 client = TestClient(app)
 
-
-def _db_available() -> bool:
-    try:
-        ping_db()
-        return True
-    except Exception:
-        return False
-
-
-needs_db = pytest.mark.skipif(not _db_available(), reason="PostgreSQL is required")
+needs_db = pytest.mark.db
 
 
 # ---------- streaming limits (no database needed) ----------
@@ -113,15 +105,10 @@ def test_malformed_multipart_is_a_client_error():
 
 @pytest.fixture
 def owner():
-    init_db()
     current = Owner(id=f"pytest-{uuid.uuid4().hex[:12]}")
     app.dependency_overrides[get_current_owner] = lambda: current
     yield current
     app.dependency_overrides.pop(get_current_owner, None)
-    with SessionLocal() as db:
-        db.execute(delete(IdempotencyKey).where(IdempotencyKey.owner_id == current.id))
-        db.execute(delete(Project).where(Project.owner_id == current.id))
-        db.commit()
 
 
 def _project():
@@ -129,7 +116,7 @@ def _project():
 
 
 def _upload(project_id, take_id, size=1000):
-    return client.put(f"{BASE}/{project_id}/takes/{take_id}", files={"file": ("a.wav", b"a" * size, "audio/wav")})
+    return client.put(f"{BASE}/{project_id}/takes/{take_id}", files={"file": ("a.wav", wav_bytes(size), "audio/wav")})
 
 
 def _session(*take_ids):
@@ -141,7 +128,7 @@ def _session(*take_ids):
 def _save_as(session, files=(), **extra):
     payload = {"name": "copy", "session": session, **extra}
     parts = [("payload", ("payload.json", json.dumps(payload), "application/json"))]
-    parts += [("files", (take_id, b"a" * size, "audio/wav")) for take_id, size in files]
+    parts += [("files", (take_id, wav_bytes(size), "audio/wav")) for take_id, size in files]
     return client.post(f"{BASE}/save-as", files=parts)
 
 
@@ -195,7 +182,7 @@ def test_idempotency_key_is_persisted(owner):
 def test_failed_save_as_does_not_consume_key(owner):
     key = str(uuid.uuid4())
     assert _save_as(_session("a"), request_id=key).status_code == 422
-    assert _save_as(_session("a"), [("a", 10)], request_id=key).status_code == 201
+    assert _save_as(_session("a"), [("a", 100)], request_id=key).status_code == 201
 
 
 @needs_db
@@ -222,22 +209,6 @@ def test_projects_are_scoped_to_owner(owner):
 
 
 # ---------- migrations ----------
-
-@pytest.fixture
-def scratch_db():
-    name = f"hum2music_migtest_{uuid.uuid4().hex[:10]}"
-    admin = create_engine(engine.url, isolation_level="AUTOCOMMIT")
-    with admin.connect() as conn:
-        conn.execute(text(f'CREATE DATABASE "{name}"'))
-    scratch = create_engine(engine.url.set(database=name))
-    try:
-        yield scratch
-    finally:
-        scratch.dispose()
-        with admin.connect() as conn:
-            conn.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
-        admin.dispose()
-
 
 def _assert_current(target):
     with target.connect() as conn:

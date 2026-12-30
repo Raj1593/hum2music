@@ -8,6 +8,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from app.audio.extract import AudioDecodeError, AudioValidationError, extract_midi_from_file
 from app.audio.segment import SegmentedNote
 from app.audio.tuning import TuningOptions, segmented_from_payload, tune_notes
+from app.audio_validation import inspect_for_analysis
 from app.config import get_settings
 from app.schemas import (
     ExtractMidiResponse,
@@ -76,7 +77,7 @@ async def extract_midi(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=f"Audio file exceeds the {settings.max_audio_upload_bytes // (1024 * 1024)} MB upload limit.",
         )
-    if reference_hz < 400.0 or reference_hz > 480.0:
+    if not 400.0 <= reference_hz <= 480.0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Reference tuning must be between 400 and 480 Hz.",
@@ -84,7 +85,8 @@ async def extract_midi(
 
     tmp_path: str | None = None
     try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix or ".wav") as handle:
+        header = inspect_for_analysis(payload, max_duration_seconds=settings.max_audio_duration_seconds)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=header.suffix) as handle:
             handle.write(payload)
             tmp_path = handle.name
 

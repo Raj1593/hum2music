@@ -16,7 +16,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.identity import Owner, get_current_owner
 from app.models import IdempotencyKey, Project, ProjectTake, Track
-from app.schemas import ProjectCreate, ProjectRead, ProjectSave, ProjectSaveAs, ProjectTrackSave, StorageUsage, TakeRead
+from app.schemas import is_supported_session, ProjectCreate, ProjectRead, ProjectSave, ProjectSaveAs, ProjectTrackSave, StorageUsage, TakeRead
 from app.upload_limits import LimitedBodyRoute
 
 logger = logging.getLogger(__name__)
@@ -71,6 +71,14 @@ def _assert_session_belongs_to_project(session: dict | None, project_id: uuid.UU
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="This save belongs to a different project. Use Save As to create a new project.",
+        )
+
+
+def _assert_stored_session_supported(stored: dict | None) -> None:
+    if stored is not None and not is_supported_session(stored):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This project uses a session format this version of HUM2MUSIC cannot open. It was left unchanged.",
         )
 
 
@@ -277,6 +285,8 @@ def save_project(
             detail="This project was saved more recently elsewhere. Reload it or use Save As to avoid overwriting.",
         )
     _assert_session_belongs_to_project(payload.session, project.id)
+    if payload.session is not None or payload.tracks is not None:
+        _assert_stored_session_supported(project.session_json)
 
     if payload.name is not None:
         project.name = payload.name.strip()
@@ -335,6 +345,7 @@ def upload_project_take(
             raise HTTPException(status.HTTP_409_CONFLICT, "Different audio is already stored for this recording.")
         return existing
     saved_meta = take_storage.session_takes(project.session_json).get(take_id) or {**metadata, "id": take_id}
+    take_storage.validate_new_take(data, saved_meta)
     row = take_storage.store_take(
         db, project_id, take_id, saved_meta, data, take_storage.safe_mime_type(file.content_type, saved_meta.get("mimeType"))
     )
@@ -375,6 +386,7 @@ def delete_project_take(
 ) -> Project:
     """Delete a take's audio and its session reference together."""
     project = _load_project(db, project_id, owner, lock=True)
+    _assert_stored_session_supported(project.session_json)
     if expected_updated_at is not None and not _same_updated_at(project.updated_at, expected_updated_at):
         raise HTTPException(status.HTTP_409_CONFLICT, "This project was saved more recently elsewhere.")
     row = db.get(ProjectTake, (project_id, take_id))

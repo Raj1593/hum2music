@@ -3,26 +3,11 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from app.db import init_db, ping_db
 from app.main import app
 
-
-def _db_available() -> bool:
-    try:
-        ping_db()
-        return True
-    except Exception:
-        return False
-
-
-pytestmark = pytest.mark.skipif(not _db_available(), reason="PostgreSQL is required for project save tests")
+pytestmark = pytest.mark.db
 
 client = TestClient(app)
-
-
-@pytest.fixture(scope="module", autouse=True)
-def _ensure_schema() -> None:
-    init_db()
 
 
 def _session_payload(project_id: str | None = None) -> dict:

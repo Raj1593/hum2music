@@ -15,7 +15,9 @@ import { studioEngine, type EngineTake } from "@/lib/engine";
 import { consumeRecoveryNotice } from "@/lib/build-version";
 import { LEAVE_WARNING, setLeaveGuard, setReloadBlocker, setWorkPreserver } from "@/lib/leave-guard";
 import {
+  assertReadableSession,
   CONFLICT_MESSAGE,
+  unreadableSession,
   loadTakeAudio,
   offlineBase,
   resolveSession,
@@ -69,6 +71,7 @@ export function StudioWorkspace({ projectId }: Props) {
   const router = useRouter();
   const [project, setProject] = useState<Project | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState<string | null>(null);
   const [session, setSession] = useState<StudioSession>(() => emptySession(projectId ?? null));
   const [instruments, setInstruments] = useState<Instrument[]>([]);
   const [playing, setPlaying] = useState(false);
@@ -195,6 +198,7 @@ export function StudioWorkspace({ projectId }: Props) {
     let cancelled = false;
     hydratingRef.current = true;
     setHydrated(false);
+    setBlocked(null);
     setPlayhead(0);
     setPlaying(false);
     transportRef.current = "stopped";
@@ -223,6 +227,13 @@ export function StudioWorkspace({ projectId }: Props) {
           failure = error ?? new Error("Could not load project");
         }
         if (cancelled) return;
+      }
+      const problem = unreadableSession(projectId ?? null, remote);
+      if (problem) {
+        // Stay unhydrated so nothing is edited, stored locally or autosaved.
+        tabRef.current = null;
+        setBlocked(problem);
+        return;
       }
       tab.resync();
       next = loadSession(projectId ?? null) ?? emptySession(projectId ?? null);
@@ -494,6 +505,8 @@ export function StudioWorkspace({ projectId }: Props) {
     try {
       const remote = await api.getProject(currentProjectId);
       if (tabRef.current !== tab) return;
+      // Checked before the draft is released, so unsaved edits survive.
+      assertReadableSession(currentProjectId, remote);
       const backendSession = sessionFromProject(currentProjectId, remote.session ?? null, remote.tempo_bpm);
       // If another tab owns the shared copy, keep any unsaved edits it holds there.
       const otherTabOwns = !tab.ownsShared();
@@ -1001,6 +1014,15 @@ export function StudioWorkspace({ projectId }: Props) {
   const selectedIsAudio = selectedTrack ? isAudioTrack(selectedTrack) : false;
   const selectedNotes = selectedIsAudio ? [] : (session.notesByTrack[session.selectedTrackId] ?? []);
   const projectName = project?.name ?? "Untitled session";
+
+  if (blocked) {
+    return (
+      <div className="rounded-xl border border-red-900/60 bg-red-950/40 p-4 text-sm text-red-200" role="alert">
+        <p className="font-medium">This project cannot be opened</p>
+        <p className="mt-1">{blocked}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#090a0d]">

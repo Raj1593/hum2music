@@ -10,6 +10,7 @@ from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.audio_validation import check_take_content, check_take_metadata
 from app.config import get_settings
 from app.models import ProjectTake
 
@@ -34,6 +35,15 @@ def read_upload(upload: UploadFile) -> bytes:
             f"Recording exceeds the {limit // (1024 * 1024)} MB storage limit.",
         )
     return data
+
+
+def validate_new_take(data: bytes, meta: dict) -> None:
+    """Check newly uploaded audio. Audio that is already stored is never re-checked."""
+    try:
+        check_take_content(data)
+        check_take_metadata(meta)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
 
 
 def safe_mime_type(*candidates: Any) -> str:
@@ -139,6 +149,7 @@ def copy_takes_for_new_project(
 
         if old_id in uploads:
             data, content_type = uploads[old_id]
+            validate_new_take(data, take)
             mime_type = safe_mime_type(content_type, take.get("mimeType"))
             total += len(data)
         else:

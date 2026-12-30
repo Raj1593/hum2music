@@ -1,0 +1,30 @@
+{
+  "id": "rec001",
+  "file": "audio/rec001.wav",
+  "sha256": "<from: python -m benchmark.evaluate inspect audio/rec001.wav>",
+  "sample_rate": 48000,
+  "channels": 1,
+  "duration_seconds": 8.0,
+  "categories": ["slide", "vibrato"],
+  "metadata": {
+    "performer_id": "p01",
+    "device": "USB condenser microphone",
+    "environment": "quiet room",
+    "annotator": "a01",
+    "recorded_on": "YYYY-MM-DD",
+    "style": "closed-mouth hum",
+    "notes": ""
+  },
+  "consent": {
+    "granted": false,
+    "withdrawn": false,
+    "date": "YYYY-MM-DD",
+    "owner": "p01",
+    "license": "internal evaluation only",
+    "record_ref": "consent-p01"
+  },
+  "notes": [
+    { "pitch": 57, "octave": 3, "onset": 0.5, "offset": 1.4, "slide_from": 54, "slide_seconds": 0.2 },
+    { "pitch": 60.2, "onset": 1.6, "offset": 2.5 }
+  ]
+}

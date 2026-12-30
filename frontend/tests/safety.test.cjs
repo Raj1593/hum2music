@@ -127,6 +127,50 @@ test("stale local edits resolve to a conflict", () => {
   assert.equal(resolved.baseUpdatedAt, "t1");
 });
 
+test("an unknown or unreadable server session is refused and nothing is written", () => {
+  const base = page.store.emptySession(ID);
+  for (const session of [{ ...base, version: 2 }, { ...base, version: undefined }, { version: 1 }, { ...base, tracks: [null] }]) {
+    const remote = { id: ID, tempo_bpm: 100, updated_at: "t1", session };
+    assert.ok(page.sync.unreadableSession(ID, remote));
+    assert.throws(() => page.sync.resolveSession(remote), /left unchanged/);
+    assert.equal(local.length, 0);
+  }
+  const fresh = page.sync.resolveSession({ id: ID, tempo_bpm: 100, updated_at: "t1", session: null });
+  assert.equal(fresh.status, "unsaved");
+});
+
+test("an unknown local session is kept and never overwritten", () => {
+  const base = page.store.emptySession(ID);
+  const key = page.store.sessionKey(ID);
+  const future = JSON.stringify({ ...base, version: 2 });
+  local.setItem(key, future);
+  assert.throws(() => page.sync.resolveSession({ id: ID, tempo_bpm: 100, updated_at: "t1", session: base }), /version 2/);
+  assert.equal(page.store.saveSession(base), false);
+  assert.equal(local.getItem(key), future);
+});
+
+test("fingerprints of existing sessions are unchanged", () => {
+  const s = page.store.emptySession(ID);
+  const sort = (v) => Array.isArray(v) ? v.map(sort)
+    : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])])) : v;
+  const { version, projectId, ...rest } = page.store.normalizeSession(s);
+  rest.tracks = rest.tracks.map(({ clips, ...track }) => track);
+  assert.equal(page.store.sessionFingerprint(s), JSON.stringify(sort(rest)));
+  assert.equal(page.store.sessionFingerprint({ ...s, projectId: null }), page.store.sessionFingerprint(s));
+});
+
+test("future session and track fields change the fingerprint", () => {
+  const s = page.store.emptySession(ID);
+  const print = page.store.sessionFingerprint(s);
+  assert.notEqual(page.store.sessionFingerprint({ ...s, swing: 0.2 }), print);
+  const tracks = s.tracks.map((t, i) => (i ? t : { ...t, pan: -0.5 }));
+  assert.notEqual(page.store.sessionFingerprint({ ...s, tracks }), print);
+  // The new field must also survive loading and local storage.
+  const loaded = page.store.sessionFromProject(ID, { ...s, tracks, swing: 0.2 }, 120);
+  page.store.saveSession(loaded);
+  assert.equal(page.store.sessionFingerprint(page.store.loadSession(ID)), page.store.sessionFingerprint({ ...s, tracks, swing: 0.2 }));
+});
+
 test("unsaved work without a preserver blocks reloading", () => {
   page.guard.setLeaveGuard(true);
   assert.equal(page.guard.preserveWorkForReload(), false);

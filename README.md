@@ -31,7 +31,7 @@ docker compose up --build
 
 Recorded audio is stored in PostgreSQL (`project_takes`, up to 50 MB per take) and cached in the browser's IndexedDB. Recordings made before this are uploaded the next time the project is opened in the browser that holds them.
 
-To open the app from another computer on your network, browse to `http://<host-ip>:3000`. API calls are then proxied through the frontend. The app has no authentication, so only expose it on a trusted network. Browsers allow microphone recording only on HTTPS or localhost.
+PostgreSQL, Redis and the API are published on `127.0.0.1` only. To open the app from another computer on your network, browse to `http://<host-ip>:3000`. API calls are then proxied through the frontend. The app has no authentication, so only expose it on a trusted network. Browsers allow microphone recording only on HTTPS or localhost.
 
 Each frontend build gets a unique ID, served at `/build-id`. Open tabs check it and reload into a new build. Automatic reloads wait while there are unsaved studio or Settings changes, and a manual reload keeps and restores them.
 
@@ -42,6 +42,9 @@ Each frontend build gets a unique ID, served at `/build-id`. Open tabs check it 
 - **Ownership**: projects carry an `owner_id`. Until authentication exists, every request uses `DEFAULT_OWNER_ID` (`local`). To add authentication, resolve the user in `get_current_owner` in `backend/app/identity.py`.
 - **Migrations** use Alembic (`backend/migrations`) and run when the backend starts, or manually with `alembic upgrade head`. Existing databases are adopted in place. Downgrades are refused because they would drop data.
 - **Save As retries** reuse an idempotency key stored in the browser and recorded in PostgreSQL.
+- **Upload validation**: uploads are identified by their content. Melody extraction reads the header and rejects overlong audio before decoding it. New recordings must be a recognised audio container (WAV, MP3, WebM, Ogg, FLAC, MP4/M4A, AAC, AIFF, CAF, AU, AMR); recordings already stored are not re-checked.
+- **Session versions**: a project whose session version is unknown is refused by the studio and the API, and its data is left unchanged. New session and track fields are included in the change fingerprint automatically.
+- **Backups**: see [Backup and migrations](docs/BACKUP_AND_MIGRATIONS.md).
 - **Concurrent edits**: every PATCH needs `expected_updated_at` (428 if missing, 409 if stale). Tabs detect each other's edits, keep diverging edits in a separate local draft, and offer to save them as a new project or discard them.
 
 ## Local development
@@ -81,16 +84,20 @@ celery -A app.celery_app.celery_app worker --loglevel=INFO
 
 ```bash
 cd backend
-set SKIP_DB_INIT=true
+pip install -r requirements-dev.txt
 pytest
 ```
+
+Each run creates a disposable `hum2music_test_<id>` database on the configured PostgreSQL server, empties it after every test and drops it at the end. Tests never connect to the development database. The role needs `CREATEDB`; set `TEST_DATABASE_ADMIN_URL` to use another server. Database tests are skipped when no server is reachable, unless `REQUIRE_TEST_DB=1`.
+
+GitHub Actions runs these checks in `.github/workflows/ci.yml`. After changing `backend/requirements*.txt`, regenerate `backend/requirements-ci.lock` with `pip freeze` from a clean Python 3.12 Linux install of `requirements-dev.txt`.
 
 ```bash
 cd frontend
 npm test
 npm run test:audio
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 npm run build
 ```
 
@@ -134,3 +141,6 @@ npm run build
 - [Phase 3 notes](docs/PHASE3.md)
 - [Phase 3.3 melody accuracy](docs/PHASE3_3.md)
 - [Phase 4.1 sampled piano engine](docs/PHASE4_1.md)
+- [Backup and migrations](docs/BACKUP_AND_MIGRATIONS.md)
+- [Benchmark framework](benchmark/README.md)
+- [Transcription baseline](benchmark/BASELINE.md)
