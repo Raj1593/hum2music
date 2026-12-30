@@ -88,6 +88,7 @@ pytest
 ```bash
 cd frontend
 npm test
+npm run test:audio
 npm run lint
 npx tsc --noEmit
 npm run build
@@ -132,3 +133,4 @@ npm run build
 - [Phase 2 completion audit](docs/PHASE2_AUDIT.md)
 - [Phase 3 notes](docs/PHASE3.md)
 - [Phase 3.3 melody accuracy](docs/PHASE3_3.md)
+- [Phase 4.1 sampled piano engine](docs/PHASE4_1.md)

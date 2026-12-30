@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { ApiError, api } from "@/lib/api";
 import { studioEngine } from "@/lib/engine";
+import { isSampledPiano } from "@/lib/instruments/catalog";
 import { writePendingInstrument } from "@/lib/session-store";
 import type { Instrument } from "@/lib/types";
 
@@ -17,7 +18,17 @@ export default function LibraryPage() {
   const [family, setFamily] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [piano, setPiano] = useState<{ label: string; failed: boolean } | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    const update = () => {
+      const { status } = studioEngine.pianoProgress();
+      setPiano(status === "idle" ? null : { label: studioEngine.pianoProgressLabel(), failed: status === "partial" || status === "fallback" });
+    };
+    update();
+    return studioEngine.subscribePiano(update);
+  }, []);
 
   useEffect(() => {
     api
@@ -45,7 +56,7 @@ export default function LibraryPage() {
     <div className="mx-auto max-w-6xl">
       <h2 className="text-3xl font-semibold tracking-tight">Instrument Library</h2>
       <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-        Catalog metadata from the API. Grand Piano preview uses bundled FluidR3 samples. Other listed instruments still use oscillator or noise preview. Indian and additional Western instruments are planned, not implemented.
+        Catalog metadata from the API. Grand Piano uses bundled multi-velocity samples. Other listed instruments still use oscillator or noise preview. Indian and additional Western instruments are planned, not implemented.
       </p>
 
       <div className="mt-6 flex flex-col gap-3 md:flex-row">
@@ -138,6 +149,30 @@ export default function LibraryPage() {
                 </Button>
               </div>
               {previewError ? <p className="mt-2 text-xs text-red-400">{previewError}</p> : null}
+              {isSampledPiano(selected.id) ? (
+                <div className="mt-4 space-y-2 text-xs text-zinc-500">
+                  {piano ? (
+                    <p className={piano.failed ? "text-amber-300" : "text-zinc-400"} aria-live="polite">
+                      {piano.label}{" "}
+                      {piano.failed ? (
+                        <button type="button" className="underline" onClick={() => void studioEngine.retryPiano()}>
+                          Retry loading
+                        </button>
+                      ) : null}
+                    </p>
+                  ) : null}
+                  <p>
+                    Samples: Salamander Grand Piano V3 by Alexander Holm,{" "}
+                    <a className="underline" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+                      CC BY 3.0
+                    </a>
+                    . Trimmed, level-matched and converted to MP3.{" "}
+                    <a className="underline" href="/samples/salamander-v1/LICENSE.txt" target="_blank" rel="noreferrer">
+                      Details
+                    </a>
+                  </p>
+                </div>
+              ) : null}
             </>
           ) : (
             <p className="text-sm text-zinc-500">No instruments match this filter.</p>

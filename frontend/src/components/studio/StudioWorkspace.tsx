@@ -78,6 +78,7 @@ export function StudioWorkspace({ projectId }: Props) {
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
   const [tuningBusy, setTuningBusy] = useState(false);
   const [pianoStatus, setPianoStatus] = useState("Loading piano samples…");
+  const [pianoFailed, setPianoFailed] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
@@ -331,27 +332,29 @@ export function StudioWorkspace({ projectId }: Props) {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    setPianoStatus("Loading piano samples…");
-    const progressTimer = window.setInterval(() => {
-      if (!cancelled) setPianoStatus(studioEngine.pianoProgressLabel());
-    }, 120);
-    void studioEngine
-      .preloadPiano()
-      .then(() => {
-        if (!cancelled) setPianoStatus(studioEngine.pianoProgressLabel());
-      })
-      .catch(() => {
-        if (!cancelled) setPianoStatus("Piano samples unavailable. Using fallback synth.");
-      })
-      .finally(() => {
-        window.clearInterval(progressTimer);
-      });
+    const update = () => {
+      const { status } = studioEngine.pianoProgress();
+      setPianoStatus(studioEngine.pianoProgressLabel());
+      setPianoFailed(status === "partial" || status === "fallback");
+    };
+    const unsubscribe = studioEngine.subscribePiano(update);
+    const onOnline = () => {
+      const { status } = studioEngine.pianoProgress();
+      if (status === "partial" || status === "fallback") void studioEngine.retryPiano();
+    };
+    window.addEventListener("online", onOnline);
     return () => {
-      cancelled = true;
-      window.clearInterval(progressTimer);
+      unsubscribe();
+      window.removeEventListener("online", onOnline);
     };
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    // Preload samples for the notes in this session, including newly edited ones.
+    const timer = window.setTimeout(() => void studioEngine.preloadPiano(session.tracks, session.notesByTrack), 150);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, session.notesByTrack, session.tracks]);
 
   useEffect(() => {
     studioEngine.setMasterVolume(session.masterVolume);
@@ -753,7 +756,7 @@ export function StudioWorkspace({ projectId }: Props) {
         if (sessionRef.current.looping) {
           if (!restartingRef.current) {
             restartingRef.current = true;
-            void startPlayback(0).finally(() => {
+            void startPlayback(0, true).finally(() => {
               restartingRef.current = false;
             });
           }
@@ -762,7 +765,7 @@ export function StudioWorkspace({ projectId }: Props) {
         }
         playGenRef.current += 1;
         transportRef.current = "stopped";
-        studioEngine.stop();
+        studioEngine.finish();
         setPlaying(false);
         setPlayhead(TOTAL_STEPS);
         return;
@@ -785,7 +788,7 @@ export function StudioWorkspace({ projectId }: Props) {
     });
   }, []);
 
-  async function startPlayback(fromStep: number) {
+  async function startPlayback(fromStep: number, keepTails = false) {
     const gen = ++playGenRef.current;
     transportRef.current = "playing";
     try {
@@ -799,6 +802,7 @@ export function StudioWorkspace({ projectId }: Props) {
         tracks: sessionRef.current.tracks,
         notesByTrack: sessionRef.current.notesByTrack,
         takes: engineTakes(),
+        keepTails,
       });
       if (gen !== playGenRef.current) {
         if (transportRef.current !== "playing") studioEngine.stop();
@@ -1007,6 +1011,7 @@ export function StudioWorkspace({ projectId }: Props) {
         playhead={playhead}
         masterVolume={session.masterVolume}
         pianoStatus={pianoStatus}
+        onRetryPiano={pianoFailed ? () => void studioEngine.retryPiano() : undefined}
         projectName={projectName}
         saveStatus={saveStatus}
         saveError={saveError}

@@ -6,8 +6,8 @@ INSTRUMENT_LIBRARY: list[InstrumentRead] = [
         id="grand-piano",
         name="Grand Piano",
         family="Keys",
-        description="Acoustic grand piano rendered in the browser from bundled FluidR3 samples.",
-        synthesis="Sampled FluidR3 piano (browser)",
+        description="Sampled Yamaha C5 grand piano with four velocity layers and sustain pedal support in the engine.",
+        synthesis="Multi-sampled piano (browser)",
     ),
     InstrumentRead(
         id="electric-piano",

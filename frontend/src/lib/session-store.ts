@@ -181,6 +181,8 @@ export function sessionFingerprint(session: StudioSession): string {
       solo: track.solo,
       armed: track.armed,
       volume: track.volume,
+      // Omitted when absent so fingerprints of existing sessions stay the same.
+      ...(track.performance ? { performance: track.performance } : {}),
     })),
     notesByTrack: normalized.notesByTrack,
     takes: normalized.takes,

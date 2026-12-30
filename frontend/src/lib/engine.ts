@@ -1,6 +1,8 @@
-import { pianoSampler, isPianoInstrument, velocityGain, type PianoSampleStatus } from "@/lib/piano-sampler";
-import type { PerformanceControls } from "@/lib/instruments/types";
-import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, isMidiTrack, type MidiNote, type StudioTrack } from "@/lib/studio";
+import { performNotes } from "@/lib/instruments/performance";
+import type { SamplerInstrument } from "@/lib/instruments/sampler";
+import type { PerformanceControls, SampleLoadProgress, SampleRequest, TrackPerformance } from "@/lib/instruments/types";
+import { describePianoProgress, isPianoInstrument, PIANO_PROFILE, pianoSampler, type PianoSampleStatus } from "@/lib/piano-sampler";
+import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, isMidiTrack, trackAudible, type MidiNote, type StudioTrack } from "@/lib/studio";
 
 export type EngineTake = {
   id: string;
@@ -16,6 +18,8 @@ type PlayOptions = {
   tracks: StudioTrack[];
   notesByTrack: Record<string, MidiNote[]>;
   takes: EngineTake[];
+  /** Let release tails from the previous pass ring into this one. */
+  keepTails?: boolean;
 };
 
 export type TrackPlaybackInspect = {
@@ -32,8 +36,10 @@ type ScheduledSource = {
   kind: "midi" | "audio";
   node: AudioScheduledSourceNode;
   voice: GainNode;
-  extra?: GainNode;
 };
+
+/** Lead time so the first events of a pass start together. */
+const START_DELAY = 0.03;
 
 function midiToFreq(pitch: number): number {
   return 440 * 2 ** ((pitch - 69) / 12);
@@ -51,6 +57,15 @@ function oscillatorType(instrumentId: string): OscillatorType {
   return "triangle";
 }
 
+function rmsOf(analyser: AnalyserNode | null | undefined): number {
+  if (!analyser) return 0;
+  const data = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(data);
+  let sum = 0;
+  for (const value of data) sum += value * value;
+  return Math.sqrt(sum / data.length);
+}
+
 export class StudioEngine {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -58,6 +73,9 @@ export class StudioEngine {
   private masterAnalyser: AnalyserNode | null = null;
   private trackGains = new Map<string, GainNode>();
   private trackAnalysers = new Map<string, AnalyserNode>();
+  private instruments = new Map<string, SamplerInstrument>();
+  private preview: SamplerInstrument | null = null;
+  private pianoRequests: SampleRequest[] = [];
   private sources: ScheduledSource[] = [];
   private startedAt = 0;
   private startStep = 0;
@@ -65,14 +83,11 @@ export class StudioEngine {
   private looping = true;
   private playGeneration = 0;
   private masterVolume = 0.86;
-  pianoStatus: PianoSampleStatus = "idle";
-  pianoError: string | null = null;
-  pianoLoaded = 0;
-  pianoTotal = 49;
   playing = false;
   performanceControls: PerformanceControls = { articulation: "normal", expression: 1 };
 
-  async ensure(): Promise<AudioContext> {
+  /** Build the output graph without waiting for permission to play audio. */
+  private graph(): AudioContext {
     if (!this.context) {
       this.context = new AudioContext();
       this.master = this.context.createGain();
@@ -89,34 +104,41 @@ export class StudioEngine {
       this.compressor.connect(this.masterAnalyser);
       this.masterAnalyser.connect(this.context.destination);
     }
-    if (this.context.state === "suspended") {
-      await this.context.resume();
-    }
     return this.context;
   }
 
-  async preloadPiano(): Promise<PianoSampleStatus> {
-    const context = await this.ensure();
-    this.pianoStatus = "loading";
-    const status = await pianoSampler.load(context);
-    this.pianoStatus = status;
-    this.pianoError = pianoSampler.error;
-    this.pianoLoaded = pianoSampler.loaded;
-    this.pianoTotal = pianoSampler.total;
-    return status;
+  async ensure(): Promise<AudioContext> {
+    const context = this.graph();
+    if (context.state === "suspended") {
+      await context.resume();
+    }
+    return context;
+  }
+
+  get pianoStatus(): PianoSampleStatus {
+    return pianoSampler.progress.status;
+  }
+
+  pianoProgress(): SampleLoadProgress {
+    return pianoSampler.progress;
+  }
+
+  subscribePiano(listener: () => void): () => void {
+    return pianoSampler.subscribe(listener);
+  }
+
+  /** Load the piano samples a session needs. Works before any user interaction. */
+  async preloadPiano(tracks: StudioTrack[] = [], notesByTrack: Record<string, MidiNote[]> = {}): Promise<PianoSampleStatus> {
+    this.pianoRequests = this.requestsFor(tracks, notesByTrack);
+    return pianoSampler.load(this.pianoRequests);
+  }
+
+  retryPiano(): Promise<PianoSampleStatus> {
+    return pianoSampler.retry(this.pianoRequests);
   }
 
   pianoProgressLabel(): string {
-    this.pianoLoaded = pianoSampler.loaded;
-    this.pianoTotal = pianoSampler.total;
-    if (this.pianoStatus === "loading" || pianoSampler.status === "loading") {
-      return `Loading piano samples ${this.pianoLoaded}/${this.pianoTotal}…`;
-    }
-    if (this.pianoStatus === "ready") return "Piano samples ready.";
-    if (this.pianoStatus === "fallback") {
-      return this.pianoError ?? "Piano samples unavailable. Using fallback synth.";
-    }
-    return "Piano samples idle.";
+    return describePianoProgress(pianoSampler.progress);
   }
 
   setMasterVolume(volume: number): void {
@@ -127,25 +149,35 @@ export class StudioEngine {
 
   applyMix(tracks: StudioTrack[]): void {
     if (!this.context || !this.master) return;
-    const anySolo = tracks.some((track) => track.solo);
     for (const track of tracks) {
-      const gain = this.trackGain(track.id);
-      const audible = !track.muted && (!anySolo || track.solo);
-      gain.gain.setTargetAtTime(audible ? track.volume : 0, this.context.currentTime, 0.02);
+      const level = trackAudible(track, tracks) ? track.volume : 0;
+      const existing = this.trackGains.get(track.id);
+      // A new track starts at its level so a muted track cannot leak sound.
+      if (existing) existing.gain.setTargetAtTime(level, this.context.currentTime, 0.02);
+      else this.trackGain(track.id).gain.value = level;
     }
   }
 
   async play(options: PlayOptions): Promise<void> {
-    const context = await this.ensure();
-    if (this.pianoStatus === "idle" || this.pianoStatus === "loading") {
-      await this.preloadPiano();
-    }
+    // Claim the transport before waiting, so stopping during loading cancels this start.
     const generation = ++this.playGeneration;
+    const context = await this.ensure();
+    const requests = this.requestsFor(options.tracks, options.notesByTrack);
+    if (requests.length > 0) {
+      this.pianoRequests = requests;
+      await pianoSampler.load(requests);
+    }
+    if (generation !== this.playGeneration) return;
+
     this.stopSources();
+    for (const [trackId, instrument] of this.instruments) {
+      const track = options.tracks.find((item) => item.id === trackId);
+      if (!options.keepTails || !track || !usesPiano(track)) instrument.stop();
+    }
     this.tempoBpm = options.tempoBpm;
     this.looping = options.looping;
     this.startStep = options.playhead;
-    this.startedAt = context.currentTime;
+    this.startedAt = context.currentTime + START_DELAY;
     this.playing = true;
     this.applyMix(options.tracks);
 
@@ -155,9 +187,12 @@ export class StudioEngine {
     const tracksById = new Map(options.tracks.map((track) => [track.id, track]));
 
     for (const track of options.tracks) {
-      this.trackGain(track.id);
       if (!isMidiTrack(track)) continue;
       const notes = options.notesByTrack[track.id] ?? [];
+      if (usesPiano(track)) {
+        this.schedulePiano(context, track, notes, options.playhead, stepSeconds, windowSeconds);
+        continue;
+      }
       for (const note of notes) {
         this.scheduleNote(track, note, options.playhead, stepSeconds, windowSeconds);
       }
@@ -168,22 +203,22 @@ export class StudioEngine {
       if (!track || !isAudioTrack(track)) continue;
       this.scheduleTake(take, options.playhead, stepSeconds, windowSeconds);
     }
-
-    if (generation !== this.playGeneration) {
-      this.stopSources();
-    }
   }
 
   pause(): number {
     const playhead = this.currentPlayhead();
-    this.playGeneration += 1;
-    this.stopSources();
-    this.playing = false;
+    this.halt();
     this.startStep = playhead;
     return playhead;
   }
 
   stop(): void {
+    this.halt();
+    this.startStep = 0;
+  }
+
+  /** End a pass that reached the end of the arrangement, letting release tails finish. */
+  finish(): void {
     this.playGeneration += 1;
     this.stopSources();
     this.playing = false;
@@ -192,7 +227,7 @@ export class StudioEngine {
 
   currentPlayhead(): number {
     if (!this.context || !this.playing) return this.startStep;
-    const elapsed = this.context.currentTime - this.startedAt;
+    const elapsed = Math.max(0, this.context.currentTime - this.startedAt);
     return this.startStep + elapsed / secondsPerStep(this.tempoBpm);
   }
 
@@ -201,80 +236,45 @@ export class StudioEngine {
   }
 
   masterRms(): number {
-    if (!this.masterAnalyser) return 0;
-    const data = new Uint8Array(this.masterAnalyser.fftSize);
-    this.masterAnalyser.getByteTimeDomainData(data);
-    let sum = 0;
-    for (const value of data) {
-      const centered = (value - 128) / 128;
-      sum += centered * centered;
-    }
-    return Math.sqrt(sum / data.length);
+    return rmsOf(this.masterAnalyser);
   }
 
   inspect(tracks: StudioTrack[] = []): TrackPlaybackInspect[] {
-    return tracks.map((track) => {
-      const analyser = this.trackAnalysers.get(track.id);
-      const gain = this.trackGains.get(track.id);
-      let rms = 0;
-      if (analyser) {
-        const data = new Uint8Array(analyser.fftSize);
-        analyser.getByteTimeDomainData(data);
-        let sum = 0;
-        for (const value of data) {
-          const centered = (value - 128) / 128;
-          sum += centered * centered;
-        }
-        rms = Math.sqrt(sum / data.length);
-      }
-      return {
-        trackId: track.id,
-        kind: isAudioTrack(track) ? "audio" : "midi",
-        gain: gain?.gain.value ?? 0,
-        midiSources: this.sources.filter((source) => source.trackId === track.id && source.kind === "midi").length,
-        audioSources: this.sources.filter((source) => source.trackId === track.id && source.kind === "audio").length,
-        rms,
-      };
-    });
+    return tracks.map((track) => ({
+      trackId: track.id,
+      kind: isAudioTrack(track) ? "audio" : "midi",
+      gain: this.trackGains.get(track.id)?.gain.value ?? 0,
+      midiSources:
+        this.sources.filter((source) => source.trackId === track.id && source.kind === "midi").length +
+        (this.instruments.get(track.id)?.activeVoices() ?? 0),
+      audioSources: this.sources.filter((source) => source.trackId === track.id && source.kind === "audio").length,
+      rms: rmsOf(this.trackAnalysers.get(track.id)),
+    }));
   }
 
   async decode(data: ArrayBuffer): Promise<AudioBuffer> {
-    const context = await this.ensure();
-    return context.decodeAudioData(data.slice(0));
+    return this.graph().decodeAudioData(data.slice(0));
   }
 
   async previewInstrument(instrumentId: string): Promise<void> {
     const context = await this.ensure();
     if (isPianoInstrument(instrumentId)) {
-      await this.preloadPiano();
-      const sample = pianoSampler.resolve(60);
-      if (sample) {
-        const now = context.currentTime;
-        const gain = context.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(velocityGain(96), now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-        const makeup = context.createGain();
-        makeup.gain.value = sample.makeupGain;
-        makeup.connect(gain);
-        gain.connect(this.master ?? context.destination);
-        const source = context.createBufferSource();
-        source.buffer = sample.buffer;
-        source.playbackRate.value = sample.playbackRate;
-        source.connect(makeup);
-        source.onended = () => {
-          source.disconnect();
-          makeup.disconnect();
-          gain.disconnect();
-        };
-        source.start(now);
-        source.stop(now + 1.15);
-        source.onended = () => {
-          source.disconnect();
-          gain.disconnect();
-        };
-        return;
-      }
+      const chord = [60, 64, 67].map((pitch) => ({ pitch, velocity: 90 }));
+      await pianoSampler.load([...this.pianoRequests, ...chord]);
+      this.preview ??= pianoSampler.createInstrument(context, this.master ?? context.destination);
+      this.preview.stop();
+      const start = context.currentTime + START_DELAY;
+      const missing = this.preview.schedule(
+        chord.map((note, index) => ({
+          ...note,
+          start: start + index * 0.12,
+          keyUp: start + 1.4,
+          release: start + 1.4,
+          offset: 0,
+          articulation: "normal" as const,
+        })),
+      );
+      if (missing.length === 0) return;
     }
 
     const now = context.currentTime;
@@ -306,6 +306,10 @@ export class StudioEngine {
 
   dispose(): void {
     this.stop();
+    this.instruments.forEach((instrument) => instrument.dispose());
+    this.instruments.clear();
+    this.preview?.dispose();
+    this.preview = null;
     void this.context?.close();
     this.context = null;
     this.master = null;
@@ -313,6 +317,28 @@ export class StudioEngine {
     this.masterAnalyser = null;
     this.trackGains.clear();
     this.trackAnalysers.clear();
+  }
+
+  private halt(): void {
+    this.playGeneration += 1;
+    this.stopSources();
+    this.instruments.forEach((instrument) => instrument.stop());
+    this.playing = false;
+  }
+
+  private performanceFor(track: StudioTrack): TrackPerformance {
+    return { ...this.performanceControls, ...(track.performance ?? {}) };
+  }
+
+  private requestsFor(tracks: StudioTrack[], notesByTrack: Record<string, MidiNote[]>): SampleRequest[] {
+    return tracks.filter(usesPiano).flatMap((track) =>
+      performNotes(notesByTrack[track.id] ?? [], this.performanceFor(track), PIANO_PROFILE.capabilities, {
+        origin: 0,
+        fromStep: 0,
+        endStep: TOTAL_STEPS,
+        secondsPerStep: 0.125,
+      }).map(({ pitch, velocity }) => ({ pitch, velocity })),
+    );
   }
 
   private trackGain(trackId: string): GainNode {
@@ -331,6 +357,38 @@ export class StudioEngine {
     return gain;
   }
 
+  private schedulePiano(
+    context: AudioContext,
+    track: StudioTrack,
+    notes: MidiNote[],
+    playhead: number,
+    stepSeconds: number,
+    windowSeconds: number,
+  ): void {
+    if (notes.length === 0) return;
+    let instrument = this.instruments.get(track.id);
+    if (!instrument) {
+      instrument = pianoSampler.createInstrument(context, this.trackGain(track.id));
+      this.instruments.set(track.id, instrument);
+    }
+    const controls = this.performanceFor(track);
+    instrument.setControls(controls);
+    const missing = instrument.schedule(
+      performNotes(notes, controls, instrument.capabilities, {
+        origin: this.startedAt,
+        fromStep: playhead,
+        endStep: TOTAL_STEPS,
+        secondsPerStep: stepSeconds,
+      }),
+    );
+    // Only notes with no usable sample fall back to the synth.
+    for (const note of missing) {
+      const startStep = playhead + (note.start - this.startedAt) / stepSeconds;
+      const durationSteps = (note.release - note.start) / stepSeconds;
+      this.scheduleNote(track, { id: "", pitch: note.pitch, velocity: note.velocity, startStep, durationSteps }, playhead, stepSeconds, windowSeconds);
+    }
+  }
+
   private scheduleNote(
     track: StudioTrack,
     note: MidiNote,
@@ -343,18 +401,10 @@ export class StudioEngine {
     const duration = Math.max(0.05, note.durationSteps * stepSeconds);
     if (startOffset + duration <= 0 || startOffset >= windowSeconds) return;
 
-    const when = this.context.currentTime + Math.max(0, startOffset);
-    const stopAt = this.context.currentTime + Math.min(windowSeconds, startOffset + duration);
-    const sample = isPianoInstrument(track.instrumentId) ? pianoSampler.resolve(note.pitch) : null;
-    const release = isPianoInstrument(track.instrumentId) ? 0.28 : 0.08;
-    const peak = Math.min(
-      0.95,
-      sample
-        ? velocityGain(note.velocity)
-        : isPianoInstrument(track.instrumentId)
-          ? velocityGain(note.velocity)
-          : Math.max(0.05, note.velocity / 127) * 0.28,
-    );
+    const when = this.startedAt + Math.max(0, startOffset);
+    const stopAt = this.startedAt + Math.min(windowSeconds, startOffset + duration);
+    const release = 0.08;
+    const peak = Math.max(0.05, note.velocity / 127) * 0.28;
     const gain = this.context.createGain();
     gain.gain.setValueAtTime(0.0001, when);
     gain.gain.exponentialRampToValueAtTime(peak, when + 0.012);
@@ -372,20 +422,6 @@ export class StudioEngine {
       this.attachSource(track.id, "midi", source, gain);
       source.start(when);
       source.stop(stopAt);
-      return;
-    }
-
-    if (sample) {
-      const makeup = this.context.createGain();
-      makeup.gain.value = sample.makeupGain;
-      const source = this.context.createBufferSource();
-      source.buffer = sample.buffer;
-      source.playbackRate.value = sample.playbackRate;
-      source.connect(makeup);
-      makeup.connect(gain);
-      this.attachSource(track.id, "midi", source, gain, makeup);
-      source.start(when);
-      source.stop(Math.min(stopAt + release, when + sample.buffer.duration / sample.playbackRate));
       return;
     }
 
@@ -412,18 +448,12 @@ export class StudioEngine {
     source.connect(voice);
     voice.connect(this.trackGain(take.trackId));
     this.attachSource(take.trackId, "audio", source, voice);
-    const when = this.context.currentTime + Math.max(0, startOffset);
+    const when = this.startedAt + Math.max(0, startOffset);
     source.start(when, bufferOffset);
   }
 
-  private attachSource(
-    trackId: string,
-    kind: "midi" | "audio",
-    node: AudioScheduledSourceNode,
-    voice: GainNode,
-    extra?: GainNode,
-  ): void {
-    const entry: ScheduledSource = { trackId, kind, node, voice, extra };
+  private attachSource(trackId: string, kind: "midi" | "audio", node: AudioScheduledSourceNode, voice: GainNode): void {
+    const entry: ScheduledSource = { trackId, kind, node, voice };
     this.sources.push(entry);
     node.onended = () => {
       this.releaseSource(entry);
@@ -440,13 +470,6 @@ export class StudioEngine {
       entry.voice.disconnect();
     } catch {
       /* already disconnected */
-    }
-    if (entry.extra) {
-      try {
-        entry.extra.disconnect();
-      } catch {
-        /* already disconnected */
-      }
     }
     this.sources = this.sources.filter((source) => source !== entry);
   }
@@ -471,15 +494,12 @@ export class StudioEngine {
       } catch {
         /* already disconnected */
       }
-      if (source.extra) {
-        try {
-          source.extra.disconnect();
-        } catch {
-          /* already disconnected */
-        }
-      }
     }
   }
+}
+
+function usesPiano(track: StudioTrack): boolean {
+  return isMidiTrack(track) && isPianoInstrument(track.instrumentId);
 }
 
 export const studioEngine = new StudioEngine();

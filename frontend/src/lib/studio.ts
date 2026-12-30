@@ -1,3 +1,5 @@
+import type { Articulation, TrackPerformance } from "@/lib/instruments/types";
+
 export const BEATS_PER_BAR = 4;
 export const STEPS_PER_BEAT = 4;
 export const ARRANGEMENT_BARS = 4;
@@ -27,6 +29,7 @@ export type StudioTrack = {
   armed: boolean;
   volume: number;
   clips: StudioClip[];
+  performance?: TrackPerformance;
 };
 
 export type MidiNote = {
@@ -37,6 +40,7 @@ export type MidiNote = {
   velocity: number;
   confidence?: number;
   uncertain?: boolean;
+  articulation?: Articulation;
 };
 
 export const TRACK_COLORS = ["#f59e0b", "#38bdf8", "#a78bfa", "#34d399", "#fb7185", "#f97316"];

@@ -1,0 +1,1125 @@
+{
+ "id": "salamander-v1",
+ "name": "Salamander Grand Piano",
+ "range": [
+  21,
+  108
+ ],
+ "undampedFrom": 89,
+ "credit": {
+  "author": "Alexander Holm",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "source": "https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404"
+ },
+ "layers": [
+  {
+   "id": "soft",
+   "minVelocity": 1,
+   "maxVelocity": 52,
+   "samples": [
+    {
+     "file": "soft/21.mp3",
+     "root": 21,
+     "low": 21,
+     "high": 22,
+     "tuneCents": 10,
+     "gainDb": 0.0,
+     "seconds": 10.0
+    },
+    {
+     "file": "soft/24.mp3",
+     "root": 24,
+     "low": 23,
+     "high": 25,
+     "tuneCents": 13,
+     "gainDb": 0.0,
+     "seconds": 9.8
+    },
+    {
+     "file": "soft/27.mp3",
+     "root": 27,
+     "low": 26,
+     "high": 28,
+     "tuneCents": 11,
+     "gainDb": 0.0,
+     "seconds": 9.6
+    },
+    {
+     "file": "soft/30.mp3",
+     "root": 30,
+     "low": 29,
+     "high": 31,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 9.4
+    },
+    {
+     "file": "soft/33.mp3",
+     "root": 33,
+     "low": 32,
+     "high": 34,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.2
+    },
+    {
+     "file": "soft/36.mp3",
+     "root": 36,
+     "low": 35,
+     "high": 37,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.0
+    },
+    {
+     "file": "soft/39.mp3",
+     "root": 39,
+     "low": 38,
+     "high": 40,
+     "tuneCents": -11,
+     "gainDb": 0.0,
+     "seconds": 8.75
+    },
+    {
+     "file": "soft/42.mp3",
+     "root": 42,
+     "low": 41,
+     "high": 43,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 8.5
+    },
+    {
+     "file": "soft/45.mp3",
+     "root": 45,
+     "low": 44,
+     "high": 46,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 8.25
+    },
+    {
+     "file": "soft/48.mp3",
+     "root": 48,
+     "low": 47,
+     "high": 49,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 8.0
+    },
+    {
+     "file": "soft/51.mp3",
+     "root": 51,
+     "low": 50,
+     "high": 52,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.75
+    },
+    {
+     "file": "soft/54.mp3",
+     "root": 54,
+     "low": 53,
+     "high": 55,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.5
+    },
+    {
+     "file": "soft/57.mp3",
+     "root": 57,
+     "low": 56,
+     "high": 58,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.25
+    },
+    {
+     "file": "soft/60.mp3",
+     "root": 60,
+     "low": 59,
+     "high": 61,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.0
+    },
+    {
+     "file": "soft/63.mp3",
+     "root": 63,
+     "low": 62,
+     "high": 64,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 6.625
+    },
+    {
+     "file": "soft/66.mp3",
+     "root": 66,
+     "low": 65,
+     "high": 67,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 6.25
+    },
+    {
+     "file": "soft/69.mp3",
+     "root": 69,
+     "low": 68,
+     "high": 70,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 5.875
+    },
+    {
+     "file": "soft/72.mp3",
+     "root": 72,
+     "low": 71,
+     "high": 73,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.5
+    },
+    {
+     "file": "soft/75.mp3",
+     "root": 75,
+     "low": 74,
+     "high": 76,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.125
+    },
+    {
+     "file": "soft/78.mp3",
+     "root": 78,
+     "low": 77,
+     "high": 79,
+     "tuneCents": -5,
+     "gainDb": 0.0,
+     "seconds": 4.75
+    },
+    {
+     "file": "soft/81.mp3",
+     "root": 81,
+     "low": 80,
+     "high": 82,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 4.375
+    },
+    {
+     "file": "soft/84.mp3",
+     "root": 84,
+     "low": 83,
+     "high": 85,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 4.0
+    },
+    {
+     "file": "soft/87.mp3",
+     "root": 87,
+     "low": 86,
+     "high": 88,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.812
+    },
+    {
+     "file": "soft/90.mp3",
+     "root": 90,
+     "low": 89,
+     "high": 91,
+     "tuneCents": -13,
+     "gainDb": 0.0,
+     "seconds": 3.625
+    },
+    {
+     "file": "soft/93.mp3",
+     "root": 93,
+     "low": 92,
+     "high": 94,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.438
+    },
+    {
+     "file": "soft/96.mp3",
+     "root": 96,
+     "low": 95,
+     "high": 97,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 3.25
+    },
+    {
+     "file": "soft/99.mp3",
+     "root": 99,
+     "low": 98,
+     "high": 100,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 3.062
+    },
+    {
+     "file": "soft/102.mp3",
+     "root": 102,
+     "low": 101,
+     "high": 103,
+     "tuneCents": -27,
+     "gainDb": 0.0,
+     "seconds": 2.875
+    },
+    {
+     "file": "soft/105.mp3",
+     "root": 105,
+     "low": 104,
+     "high": 106,
+     "tuneCents": -38,
+     "gainDb": 0.0,
+     "seconds": 2.688
+    },
+    {
+     "file": "soft/108.mp3",
+     "root": 108,
+     "low": 107,
+     "high": 108,
+     "tuneCents": -38,
+     "gainDb": 0.0,
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "id": "medium",
+   "minVelocity": 53,
+   "maxVelocity": 78,
+   "samples": [
+    {
+     "file": "medium/21.mp3",
+     "root": 21,
+     "low": 21,
+     "high": 22,
+     "tuneCents": 10,
+     "gainDb": 0.0,
+     "seconds": 10.0
+    },
+    {
+     "file": "medium/24.mp3",
+     "root": 24,
+     "low": 23,
+     "high": 25,
+     "tuneCents": 13,
+     "gainDb": 0.0,
+     "seconds": 9.8
+    },
+    {
+     "file": "medium/27.mp3",
+     "root": 27,
+     "low": 26,
+     "high": 28,
+     "tuneCents": 11,
+     "gainDb": 0.0,
+     "seconds": 9.6
+    },
+    {
+     "file": "medium/30.mp3",
+     "root": 30,
+     "low": 29,
+     "high": 31,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 9.4
+    },
+    {
+     "file": "medium/33.mp3",
+     "root": 33,
+     "low": 32,
+     "high": 34,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.2
+    },
+    {
+     "file": "medium/36.mp3",
+     "root": 36,
+     "low": 35,
+     "high": 37,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.0
+    },
+    {
+     "file": "medium/39.mp3",
+     "root": 39,
+     "low": 38,
+     "high": 40,
+     "tuneCents": -11,
+     "gainDb": 0.0,
+     "seconds": 8.75
+    },
+    {
+     "file": "medium/42.mp3",
+     "root": 42,
+     "low": 41,
+     "high": 43,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 8.5
+    },
+    {
+     "file": "medium/45.mp3",
+     "root": 45,
+     "low": 44,
+     "high": 46,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 8.25
+    },
+    {
+     "file": "medium/48.mp3",
+     "root": 48,
+     "low": 47,
+     "high": 49,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 8.0
+    },
+    {
+     "file": "medium/51.mp3",
+     "root": 51,
+     "low": 50,
+     "high": 52,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.75
+    },
+    {
+     "file": "medium/54.mp3",
+     "root": 54,
+     "low": 53,
+     "high": 55,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.5
+    },
+    {
+     "file": "medium/57.mp3",
+     "root": 57,
+     "low": 56,
+     "high": 58,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.25
+    },
+    {
+     "file": "medium/60.mp3",
+     "root": 60,
+     "low": 59,
+     "high": 61,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.0
+    },
+    {
+     "file": "medium/63.mp3",
+     "root": 63,
+     "low": 62,
+     "high": 64,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 6.625
+    },
+    {
+     "file": "medium/66.mp3",
+     "root": 66,
+     "low": 65,
+     "high": 67,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 6.25
+    },
+    {
+     "file": "medium/69.mp3",
+     "root": 69,
+     "low": 68,
+     "high": 70,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 5.875
+    },
+    {
+     "file": "medium/72.mp3",
+     "root": 72,
+     "low": 71,
+     "high": 73,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.5
+    },
+    {
+     "file": "medium/75.mp3",
+     "root": 75,
+     "low": 74,
+     "high": 76,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.125
+    },
+    {
+     "file": "medium/78.mp3",
+     "root": 78,
+     "low": 77,
+     "high": 79,
+     "tuneCents": -5,
+     "gainDb": 0.0,
+     "seconds": 4.75
+    },
+    {
+     "file": "medium/81.mp3",
+     "root": 81,
+     "low": 80,
+     "high": 82,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 4.375
+    },
+    {
+     "file": "medium/84.mp3",
+     "root": 84,
+     "low": 83,
+     "high": 85,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 4.0
+    },
+    {
+     "file": "medium/87.mp3",
+     "root": 87,
+     "low": 86,
+     "high": 88,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.812
+    },
+    {
+     "file": "medium/90.mp3",
+     "root": 90,
+     "low": 89,
+     "high": 91,
+     "tuneCents": -13,
+     "gainDb": 0.0,
+     "seconds": 3.625
+    },
+    {
+     "file": "medium/93.mp3",
+     "root": 93,
+     "low": 92,
+     "high": 94,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.438
+    },
+    {
+     "file": "medium/96.mp3",
+     "root": 96,
+     "low": 95,
+     "high": 97,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 3.25
+    },
+    {
+     "file": "medium/99.mp3",
+     "root": 99,
+     "low": 98,
+     "high": 100,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 3.062
+    },
+    {
+     "file": "medium/102.mp3",
+     "root": 102,
+     "low": 101,
+     "high": 103,
+     "tuneCents": -27,
+     "gainDb": 0.0,
+     "seconds": 2.875
+    },
+    {
+     "file": "medium/105.mp3",
+     "root": 105,
+     "low": 104,
+     "high": 106,
+     "tuneCents": -38,
+     "gainDb": 0.0,
+     "seconds": 2.688
+    },
+    {
+     "file": "medium/108.mp3",
+     "root": 108,
+     "low": 107,
+     "high": 108,
+     "tuneCents": -38,
+     "gainDb": 0.0,
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "id": "firm",
+   "minVelocity": 79,
+   "maxVelocity": 104,
+   "samples": [
+    {
+     "file": "firm/21.mp3",
+     "root": 21,
+     "low": 21,
+     "high": 22,
+     "tuneCents": 10,
+     "gainDb": 0.0,
+     "seconds": 10.0
+    },
+    {
+     "file": "firm/24.mp3",
+     "root": 24,
+     "low": 23,
+     "high": 25,
+     "tuneCents": 13,
+     "gainDb": 0.0,
+     "seconds": 9.8
+    },
+    {
+     "file": "firm/27.mp3",
+     "root": 27,
+     "low": 26,
+     "high": 28,
+     "tuneCents": 11,
+     "gainDb": 0.0,
+     "seconds": 9.6
+    },
+    {
+     "file": "firm/30.mp3",
+     "root": 30,
+     "low": 29,
+     "high": 31,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 9.4
+    },
+    {
+     "file": "firm/33.mp3",
+     "root": 33,
+     "low": 32,
+     "high": 34,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.2
+    },
+    {
+     "file": "firm/36.mp3",
+     "root": 36,
+     "low": 35,
+     "high": 37,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.0
+    },
+    {
+     "file": "firm/39.mp3",
+     "root": 39,
+     "low": 38,
+     "high": 40,
+     "tuneCents": -11,
+     "gainDb": 0.0,
+     "seconds": 8.75
+    },
+    {
+     "file": "firm/42.mp3",
+     "root": 42,
+     "low": 41,
+     "high": 43,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 8.5
+    },
+    {
+     "file": "firm/45.mp3",
+     "root": 45,
+     "low": 44,
+     "high": 46,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 8.25
+    },
+    {
+     "file": "firm/48.mp3",
+     "root": 48,
+     "low": 47,
+     "high": 49,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 8.0
+    },
+    {
+     "file": "firm/51.mp3",
+     "root": 51,
+     "low": 50,
+     "high": 52,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.75
+    },
+    {
+     "file": "firm/54.mp3",
+     "root": 54,
+     "low": 53,
+     "high": 55,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.5
+    },
+    {
+     "file": "firm/57.mp3",
+     "root": 57,
+     "low": 56,
+     "high": 58,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.25
+    },
+    {
+     "file": "firm/60.mp3",
+     "root": 60,
+     "low": 59,
+     "high": 61,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.0
+    },
+    {
+     "file": "firm/63.mp3",
+     "root": 63,
+     "low": 62,
+     "high": 64,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 6.625
+    },
+    {
+     "file": "firm/66.mp3",
+     "root": 66,
+     "low": 65,
+     "high": 67,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 6.25
+    },
+    {
+     "file": "firm/69.mp3",
+     "root": 69,
+     "low": 68,
+     "high": 70,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 5.875
+    },
+    {
+     "file": "firm/72.mp3",
+     "root": 72,
+     "low": 71,
+     "high": 73,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.5
+    },
+    {
+     "file": "firm/75.mp3",
+     "root": 75,
+     "low": 74,
+     "high": 76,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.125
+    },
+    {
+     "file": "firm/78.mp3",
+     "root": 78,
+     "low": 77,
+     "high": 79,
+     "tuneCents": -5,
+     "gainDb": 0.0,
+     "seconds": 4.75
+    },
+    {
+     "file": "firm/81.mp3",
+     "root": 81,
+     "low": 80,
+     "high": 82,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 4.375
+    },
+    {
+     "file": "firm/84.mp3",
+     "root": 84,
+     "low": 83,
+     "high": 85,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 4.0
+    },
+    {
+     "file": "firm/87.mp3",
+     "root": 87,
+     "low": 86,
+     "high": 88,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.812
+    },
+    {
+     "file": "firm/90.mp3",
+     "root": 90,
+     "low": 89,
+     "high": 91,
+     "tuneCents": -13,
+     "gainDb": 0.0,
+     "seconds": 3.625
+    },
+    {
+     "file": "firm/93.mp3",
+     "root": 93,
+     "low": 92,
+     "high": 94,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.438
+    },
+    {
+     "file": "firm/96.mp3",
+     "root": 96,
+     "low": 95,
+     "high": 97,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 3.25
+    },
+    {
+     "file": "firm/99.mp3",
+     "root": 99,
+     "low": 98,
+     "high": 100,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 3.062
+    },
+    {
+     "file": "firm/102.mp3",
+     "root": 102,
+     "low": 101,
+     "high": 103,
+     "tuneCents": -27,
+     "gainDb": 0.0,
+     "seconds": 2.875
+    },
+    {
+     "file": "firm/105.mp3",
+     "root": 105,
+     "low": 104,
+     "high": 106,
+     "tuneCents": -38,
+     "gainDb": 0.0,
+     "seconds": 2.688
+    },
+    {
+     "file": "firm/108.mp3",
+     "root": 108,
+     "low": 107,
+     "high": 108,
+     "tuneCents": -38,
+     "gainDb": 0.0,
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "id": "loud",
+   "minVelocity": 105,
+   "maxVelocity": 127,
+   "samples": [
+    {
+     "file": "loud/21.mp3",
+     "root": 21,
+     "low": 21,
+     "high": 22,
+     "tuneCents": 10,
+     "gainDb": 0.0,
+     "seconds": 10.0
+    },
+    {
+     "file": "loud/24.mp3",
+     "root": 24,
+     "low": 23,
+     "high": 25,
+     "tuneCents": 13,
+     "gainDb": 0.0,
+     "seconds": 9.8
+    },
+    {
+     "file": "loud/27.mp3",
+     "root": 27,
+     "low": 26,
+     "high": 28,
+     "tuneCents": 11,
+     "gainDb": 0.0,
+     "seconds": 9.6
+    },
+    {
+     "file": "loud/30.mp3",
+     "root": 30,
+     "low": 29,
+     "high": 31,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 9.4
+    },
+    {
+     "file": "loud/33.mp3",
+     "root": 33,
+     "low": 32,
+     "high": 34,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.2
+    },
+    {
+     "file": "loud/36.mp3",
+     "root": 36,
+     "low": 35,
+     "high": 37,
+     "tuneCents": -9,
+     "gainDb": 0.0,
+     "seconds": 9.0
+    },
+    {
+     "file": "loud/39.mp3",
+     "root": 39,
+     "low": 38,
+     "high": 40,
+     "tuneCents": -11,
+     "gainDb": 0.0,
+     "seconds": 8.75
+    },
+    {
+     "file": "loud/42.mp3",
+     "root": 42,
+     "low": 41,
+     "high": 43,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 8.5
+    },
+    {
+     "file": "loud/45.mp3",
+     "root": 45,
+     "low": 44,
+     "high": 46,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 8.25
+    },
+    {
+     "file": "loud/48.mp3",
+     "root": 48,
+     "low": 47,
+     "high": 49,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 8.0
+    },
+    {
+     "file": "loud/51.mp3",
+     "root": 51,
+     "low": 50,
+     "high": 52,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.75
+    },
+    {
+     "file": "loud/54.mp3",
+     "root": 54,
+     "low": 53,
+     "high": 55,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.5
+    },
+    {
+     "file": "loud/57.mp3",
+     "root": 57,
+     "low": 56,
+     "high": 58,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 7.25
+    },
+    {
+     "file": "loud/60.mp3",
+     "root": 60,
+     "low": 59,
+     "high": 61,
+     "tuneCents": -6,
+     "gainDb": 0.0,
+     "seconds": 7.0
+    },
+    {
+     "file": "loud/63.mp3",
+     "root": 63,
+     "low": 62,
+     "high": 64,
+     "tuneCents": -3,
+     "gainDb": 0.0,
+     "seconds": 6.625
+    },
+    {
+     "file": "loud/66.mp3",
+     "root": 66,
+     "low": 65,
+     "high": 67,
+     "tuneCents": 0,
+     "gainDb": 0.0,
+     "seconds": 6.25
+    },
+    {
+     "file": "loud/69.mp3",
+     "root": 69,
+     "low": 68,
+     "high": 70,
+     "tuneCents": -4,
+     "gainDb": 0.0,
+     "seconds": 5.875
+    },
+    {
+     "file": "loud/72.mp3",
+     "root": 72,
+     "low": 71,
+     "high": 73,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.5
+    },
+    {
+     "file": "loud/75.mp3",
+     "root": 75,
+     "low": 74,
+     "high": 76,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 5.125
+    },
+    {
+     "file": "loud/78.mp3",
+     "root": 78,
+     "low": 77,
+     "high": 79,
+     "tuneCents": -5,
+     "gainDb": 0.0,
+     "seconds": 4.75
+    },
+    {
+     "file": "loud/81.mp3",
+     "root": 81,
+     "low": 80,
+     "high": 82,
+     "tuneCents": -7,
+     "gainDb": 0.0,
+     "seconds": 4.375
+    },
+    {
+     "file": "loud/84.mp3",
+     "root": 84,
+     "low": 83,
+     "high": 85,
+     "tuneCents": -8,
+     "gainDb": 0.0,
+     "seconds": 4.0
+    },
+    {
+     "file": "loud/87.mp3",
+     "root": 87,
+     "low": 86,
+     "high": 88,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.812
+    },
+    {
+     "file": "loud/90.mp3",
+     "root": 90,
+     "low": 89,
+     "high": 91,
+     "tuneCents": -13,
+     "gainDb": 0.0,
+     "seconds": 3.625
+    },
+    {
+     "file": "loud/93.mp3",
+     "root": 93,
+     "low": 92,
+     "high": 94,
+     "tuneCents": -12,
+     "gainDb": 0.0,
+     "seconds": 3.438
+    },
+    {
+     "file": "loud/96.mp3",
+     "root": 96,
+     "low": 95,
+     "high": 97,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 2.05
+    },
+    {
+     "file": "loud/99.mp3",
+     "root": 99,
+     "low": 98,
+     "high": 100,
+     "tuneCents": -17,
+     "gainDb": 0.0,
+     "seconds": 3.062
+    },
+    {
+     "file": "loud/102.mp3",
+     "root": 102,
+     "low": 101,
+     "high": 103,
+     "tuneCents": -27,
+     "gainDb": 0.0,
+     "seconds": 2.875
+    },
+    {
+     "file": "loud/105.mp3",
+     "root": 105,
+     "low": 104,
+     "high": 106,
+     "tuneCents": -38,
+     "gainDb": 0.0,
+     "seconds": 2.688
+    },
+    {
+     "file": "loud/108.mp3",
+     "root": 108,
+     "low": 107,
+     "high": 108,
+     "tuneCents": -38,
+     "gainDb": 0.47,
+     "seconds": 2.5
+    }
+   ]
+  }
+ ]
+}

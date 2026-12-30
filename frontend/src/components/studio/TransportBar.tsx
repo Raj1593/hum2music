@@ -12,6 +12,7 @@ type Props = {
   playhead: number;
   masterVolume: number;
   pianoStatus: string;
+  onRetryPiano?: () => void;
   projectName: string;
   saveStatus: SaveStatus;
   saveError: string | null;
@@ -42,6 +43,7 @@ export function TransportBar({
   playhead,
   masterVolume,
   pianoStatus,
+  onRetryPiano,
   projectName,
   saveStatus,
   saveError,
@@ -131,9 +133,19 @@ export function TransportBar({
           className="w-20 accent-amber-500"
         />
       </label>
-      <p className={`ml-auto text-xs ${saveNotice ? "text-emerald-400" : "text-zinc-500"}`}>
-        {saveStatus === "failed" ? saveError : saveNotice ?? `${pianoStatus} Extract Melody writes Lead MIDI from a hum.`}
-      </p>
+      {onRetryPiano ? (
+        <p className="ml-auto text-xs text-amber-300" data-testid="piano-status" aria-live="polite">
+          {saveStatus === "failed" && saveError ? <span className="text-red-400">{saveError} </span> : null}
+          {pianoStatus}{" "}
+          <button type="button" className="underline" onClick={onRetryPiano}>
+            Retry loading
+          </button>
+        </p>
+      ) : (
+        <p className={`ml-auto text-xs ${saveNotice ? "text-emerald-400" : "text-zinc-500"}`} data-testid="piano-status" aria-live="polite">
+          {saveStatus === "failed" ? saveError : saveNotice ?? `${pianoStatus} Extract Melody writes Lead MIDI from a hum.`}
+        </p>
+      )}
     </div>
   );
 }

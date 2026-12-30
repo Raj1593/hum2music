@@ -1,4 +1,14 @@
-import type { InstrumentDefinition } from "@/lib/instruments/types";
+import type { InstrumentCapabilities, InstrumentDefinition } from "@/lib/instruments/types";
+
+export const PIANO_CAPABILITIES: InstrumentCapabilities = {
+  velocityLayers: 4,
+  articulations: ["normal", "legato", "staccato", "accent"],
+  sustainPedal: true,
+  expression: true,
+  // An acoustic piano cannot bend pitch or produce vibrato.
+  vibrato: false,
+  pitchBend: false,
+};
 
 export const INSTRUMENT_CATALOG: InstrumentDefinition[] = [
   {
@@ -8,10 +18,11 @@ export const INSTRUMENT_CATALOG: InstrumentDefinition[] = [
     category: "western",
     synthesis: "sampled",
     implemented: true,
-    sampleBasePath: "/samples/piano",
-    sampleLow: 36,
-    sampleHigh: 84,
-    description: "Acoustic grand piano rendered from bundled FluidR3 samples.",
+    sampleBasePath: "/samples/salamander-v1",
+    sampleLow: 21,
+    sampleHigh: 108,
+    capabilities: PIANO_CAPABILITIES,
+    description: "Sampled Yamaha C5 grand piano with four velocity layers.",
   },
   {
     id: "electric-piano",

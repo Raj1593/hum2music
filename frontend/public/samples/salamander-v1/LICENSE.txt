@@ -1,0 +1,22 @@
+HUM2MUSIC grand piano samples
+
+Title: Salamander Grand Piano V3 (Yamaha C5)
+Author: Alexander Holm
+Retuning data: Markus Fiedler
+SFZ remapping: kinwie
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+The full license text is in CC-BY-3.0.txt.
+
+Original source: https://archive.org/details/SalamanderGrandPianoV3
+Obtained from: https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404
+
+Changes made for HUM2MUSIC:
+- Selected 4 of the 16 velocity layers (v4, v8, v12, v15).
+- Applied a 22 Hz high-pass filter.
+- Trimmed leading silence and shortened tails, with fades.
+- Matched loudness across samples.
+- Converted from FLAC to MP3.
+
+The build steps are in scripts/build_piano_samples.py in the HUM2MUSIC repository.
+The authors do not endorse HUM2MUSIC.

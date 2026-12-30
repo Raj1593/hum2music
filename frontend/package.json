@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/safety.test.cjs"
+    "test": "node --test tests/safety.test.cjs tests/piano.test.cjs",
+    "test:audio": "node tests/browser/piano.e2e.cjs"
   },
   "dependencies": {
     "react": "^19.0.0",
