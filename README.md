@@ -84,7 +84,8 @@ npm run build
 | GET | `/health` | Process liveness |
 | GET | `/ready` | Database and Redis probes |
 | GET/POST | `/api/v1/projects` | Project list/create |
-| GET | `/api/v1/projects/{id}` | Project detail |
+| GET | `/api/v1/projects/{id}` | Project detail, including saved studio session |
+| PATCH | `/api/v1/projects/{id}` | Save project name, tempo, tracks, and studio session |
 | GET | `/api/v1/instruments` | Static SoundFont catalog metadata |
 | GET/PATCH | `/api/v1/settings` | Hybrid processing preferences |
 | POST | `/api/v1/audio/extract-midi` | Upload WAV audio and extract MIDI notes with pYIN |

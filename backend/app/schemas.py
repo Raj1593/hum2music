@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class TrackRead(BaseModel):
@@ -13,10 +14,36 @@ class TrackRead(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ProjectTrackSave(BaseModel):
+    name: str = Field(min_length=1, max_length=160)
+    instrument_id: str = Field(default="grand-piano", min_length=1, max_length=64)
+
+
 class ProjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     description: str | None = Field(default=None, max_length=2000)
     tempo_bpm: int = Field(default=120, ge=40, le=240)
+    tracks: list[ProjectTrackSave] | None = None
+    session: dict[str, Any] | None = None
+
+    @field_validator("session")
+    @classmethod
+    def validate_session(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
+        return _validate_session_payload(value)
+
+
+class ProjectSave(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=160)
+    description: str | None = Field(default=None, max_length=2000)
+    tempo_bpm: int | None = Field(default=None, ge=40, le=240)
+    tracks: list[ProjectTrackSave] | None = None
+    session: dict[str, Any] | None = None
+    expected_updated_at: datetime | None = None
+
+    @field_validator("session")
+    @classmethod
+    def validate_session(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
+        return _validate_session_payload(value)
 
 
 class ProjectRead(BaseModel):
@@ -28,8 +55,22 @@ class ProjectRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     tracks: list[TrackRead] = []
+    session: dict[str, Any] | None = None
+    has_session: bool = False
 
     model_config = {"from_attributes": True}
+
+
+def _validate_session_payload(value: dict[str, Any] | None) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if not isinstance(value.get("tracks"), list):
+        raise ValueError("session.tracks must be a list")
+    if not isinstance(value.get("notesByTrack"), dict):
+        raise ValueError("session.notesByTrack must be an object")
+    if "takes" in value and not isinstance(value.get("takes"), list):
+        raise ValueError("session.takes must be a list")
+    return value
 
 
 class InstrumentRead(BaseModel):

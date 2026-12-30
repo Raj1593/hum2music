@@ -14,6 +14,22 @@ export type Project = {
   created_at: string;
   updated_at: string;
   tracks: Track[];
+  session?: Record<string, unknown> | null;
+  has_session?: boolean;
+};
+
+export type ProjectTrackSave = {
+  name: string;
+  instrument_id: string;
+};
+
+export type ProjectSavePayload = {
+  name?: string;
+  description?: string | null;
+  tempo_bpm?: number;
+  tracks?: ProjectTrackSave[];
+  session?: Record<string, unknown> | null;
+  expected_updated_at?: string;
 };
 
 export type Instrument = {

@@ -125,10 +125,103 @@ export function normalizeSession(session: StudioSession): StudioSession {
   return { ...session, tracks, notesByTrack, takes, masterVolume, melody };
 }
 
-export function saveSession(session: StudioSession): void {
-  if (typeof window === "undefined") return;
+export function saveSession(session: StudioSession): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const normalized = normalizeSession(session);
+    window.localStorage.setItem(sessionKey(normalized.projectId), JSON.stringify(normalized));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function sessionFromProject(projectId: string, raw: Record<string, unknown> | null | undefined, tempoBpm: number): StudioSession | null {
+  if (!raw || !Array.isArray(raw.tracks)) return null;
+  const parsed = raw as unknown as StudioSession;
+  if (parsed.version !== SESSION_VERSION) return null;
+  return normalizeSession({
+    ...emptySession(projectId, tempoBpm),
+    ...parsed,
+    projectId,
+    tempoBpm: typeof parsed.tempoBpm === "number" ? parsed.tempoBpm : tempoBpm,
+  });
+}
+
+function stableStringify(value: unknown): string {
+  return JSON.stringify(sortValue(value));
+}
+
+function sortValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.keys(value as Record<string, unknown>)
+        .sort()
+        .map((key) => [key, sortValue((value as Record<string, unknown>)[key])]),
+    );
+  }
+  return value;
+}
+
+export function sessionFingerprint(session: StudioSession): string {
   const normalized = normalizeSession(session);
-  window.localStorage.setItem(sessionKey(normalized.projectId), JSON.stringify(normalized));
+  return stableStringify({
+    tempoBpm: normalized.tempoBpm,
+    looping: normalized.looping,
+    masterVolume: normalized.masterVolume,
+    selectedTrackId: normalized.selectedTrackId,
+    tracks: normalized.tracks.map((track) => ({
+      id: track.id,
+      name: track.name,
+      instrumentId: track.instrumentId,
+      kind: track.kind,
+      color: track.color,
+      muted: track.muted,
+      solo: track.solo,
+      armed: track.armed,
+      volume: track.volume,
+    })),
+    notesByTrack: normalized.notesByTrack,
+    takes: normalized.takes,
+    melody: normalized.melody ?? null,
+  });
+}
+
+export function tracksForProjectSave(session: StudioSession): { name: string; instrument_id: string }[] {
+  return session.tracks.map((track) => ({
+    name: track.name,
+    instrument_id: track.instrumentId,
+  }));
+}
+
+function newTakeId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return `take-${crypto.randomUUID()}`;
+  }
+  return `take-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export async function cloneSessionTakes(session: StudioSession, projectId: string): Promise<StudioSession> {
+  const idMap = new Map<string, string>();
+  const takes: TakeMeta[] = [];
+  for (const take of session.takes) {
+    const blob = await loadTakeBlob(take.id);
+    if (!blob) {
+      throw new Error(`Cannot copy recording "${take.name}" because its audio is missing.`);
+    }
+    const id = newTakeId();
+    await saveTakeBlob(id, blob);
+    idMap.set(take.id, id);
+    takes.push({ ...take, id, sessionKey: projectId });
+  }
+  const melody = session.melody
+    ? {
+        ...session.melody,
+        takeId: session.melody.takeId ? (idMap.get(session.melody.takeId) ?? session.melody.takeId) : null,
+      }
+    : null;
+  return normalizeSession({ ...session, projectId, takes, melody });
 }
 
 export function readActiveProjectId(): string | null {

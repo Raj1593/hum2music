@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/Button";
 import { formatTimecode } from "@/lib/studio";
 
+export type SaveStatus = "saved" | "unsaved" | "saving" | "failed";
+
 type Props = {
   playing: boolean;
   looping: boolean;
@@ -11,11 +13,26 @@ type Props = {
   masterVolume: number;
   pianoStatus: string;
   projectName: string;
+  saveStatus: SaveStatus;
+  saveError: string | null;
+  saveNotice: string | null;
+  conflict: boolean;
   onPlayToggle: () => void;
   onStop: () => void;
   onLoopToggle: () => void;
   onTempoChange: (bpm: number) => void;
   onMasterVolume: (volume: number) => void;
+  onSave: () => void;
+  onSaveAs: () => void;
+  onRetrySave: () => void;
+  onReloadSaved: () => void;
+};
+
+const STATUS_LABEL: Record<SaveStatus, string> = {
+  saved: "Saved",
+  unsaved: "Unsaved changes",
+  saving: "Saving",
+  failed: "Save failed",
 };
 
 export function TransportBar({
@@ -26,12 +43,29 @@ export function TransportBar({
   masterVolume,
   pianoStatus,
   projectName,
+  saveStatus,
+  saveError,
+  saveNotice,
+  conflict,
   onPlayToggle,
   onStop,
   onLoopToggle,
   onTempoChange,
   onMasterVolume,
+  onSave,
+  onSaveAs,
+  onRetrySave,
+  onReloadSaved,
 }: Props) {
+  const statusClass =
+    saveStatus === "saved"
+      ? "text-emerald-400"
+      : saveStatus === "saving"
+        ? "text-amber-300"
+        : saveStatus === "failed"
+          ? "text-red-300"
+          : "text-amber-200";
+
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-zinc-800 bg-[#101218] px-3 py-2">
       <div className="min-w-0">
@@ -48,6 +82,27 @@ export function TransportBar({
         <Button variant={looping ? "primary" : "ghost"} aria-pressed={looping} onClick={onLoopToggle}>
           Loop
         </Button>
+      </div>
+      <div className="flex items-center gap-1" role="group" aria-label="Project save">
+        <Button onClick={onSave} disabled={saveStatus === "saving"} aria-label="Save project">
+          Save
+        </Button>
+        <Button variant="ghost" onClick={onSaveAs} disabled={saveStatus === "saving"}>
+          Save As
+        </Button>
+        <p className={`min-w-[8.5rem] text-xs font-medium ${statusClass}`} aria-live="polite">
+          {STATUS_LABEL[saveStatus]}
+        </p>
+        {saveStatus === "failed" ? (
+          <Button variant="subtle" onClick={onRetrySave}>
+            Retry
+          </Button>
+        ) : null}
+        {conflict ? (
+          <Button variant="ghost" onClick={onReloadSaved}>
+            Reload saved
+          </Button>
+        ) : null}
       </div>
       <div className="rounded-md border border-zinc-800 bg-black px-3 py-1 font-mono text-lg tabular-nums text-amber-300" aria-live="polite">
         {formatTimecode(playhead, tempoBpm)}
@@ -76,8 +131,8 @@ export function TransportBar({
           className="w-20 accent-amber-500"
         />
       </label>
-      <p className="ml-auto text-xs text-zinc-500">
-        {pianoStatus} Extract Melody writes Lead MIDI from a hum.
+      <p className={`ml-auto text-xs ${saveNotice ? "text-emerald-400" : "text-zinc-500"}`}>
+        {saveStatus === "failed" ? saveError : saveNotice ?? `${pianoStatus} Extract Melody writes Lead MIDI from a hum.`}
       </p>
     </div>
   );

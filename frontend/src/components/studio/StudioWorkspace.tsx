@@ -1,19 +1,23 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MelodyAssistant } from "@/components/studio/MelodyAssistant";
 import { PianoRoll } from "@/components/studio/PianoRoll";
 import { RecordDeck, type CapturedTake } from "@/components/studio/RecordDeck";
 import { Timeline } from "@/components/studio/Timeline";
 import { TrackList } from "@/components/studio/TrackList";
-import { TransportBar } from "@/components/studio/TransportBar";
+import { TransportBar, type SaveStatus } from "@/components/studio/TransportBar";
+import { SaveProjectModal } from "@/components/SaveProjectModal";
 import { ApiError, api } from "@/lib/api";
 import { blobToWavBlob } from "@/lib/audio";
 import { studioEngine, type EngineTake } from "@/lib/engine";
+import { LEAVE_WARNING, setLeaveGuard } from "@/lib/leave-guard";
 import {
   applyExtractedMelody,
   attachTakeToSession,
   clearPendingInstrument,
+  cloneSessionTakes,
   deleteTakeFromSession,
   DEFAULT_TUNING,
   emptySession,
@@ -21,9 +25,13 @@ import {
   leadMidiTrack,
   loadSession,
   loadTakeBlob,
+  readActiveProjectId,
   readPendingInstrument,
   normalizeSession,
   saveSession,
+  sessionFingerprint,
+  sessionFromProject,
+  tracksForProjectSave,
   writeActiveProjectId,
   type StudioSession,
   type TakeMeta,
@@ -33,11 +41,19 @@ import type { Instrument, Project, TuningOptions } from "@/lib/types";
 
 type Dock = "piano" | "record" | "melody";
 
+const AUTOSAVE_MS = 2000;
+const PROJECT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isProjectId(value: string | null | undefined): value is string {
+  return Boolean(value && PROJECT_ID_PATTERN.test(value));
+}
+
 type Props = {
   projectId?: string;
 };
 
 export function StudioWorkspace({ projectId }: Props) {
+  const router = useRouter();
   const [project, setProject] = useState<Project | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [session, setSession] = useState<StudioSession>(() => emptySession(projectId ?? null));
@@ -49,6 +65,15 @@ export function StudioWorkspace({ projectId }: Props) {
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
   const [tuningBusy, setTuningBusy] = useState(false);
   const [pianoStatus, setPianoStatus] = useState("Loading piano samples…");
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [conflict, setConflict] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const [saveAsOpen, setSaveAsOpen] = useState(false);
+  const [saveAsBusy, setSaveAsBusy] = useState(false);
+  const [saveAsError, setSaveAsError] = useState<string | null>(null);
+  const [existingNames, setExistingNames] = useState<string[]>([]);
   const buffersRef = useRef<Map<string, AudioBuffer>>(new Map());
   const sessionRef = useRef(session);
   const restartingRef = useRef(false);
@@ -57,44 +82,34 @@ export function StudioWorkspace({ projectId }: Props) {
   const trackScrollRef = useRef<HTMLUListElement>(null);
   const laneScrollRef = useRef<HTMLDivElement>(null);
   const syncingScrollRef = useRef(false);
+  const hydratingRef = useRef(true);
+  const lastSavedAtRef = useRef<string | null>(null);
+  const localPersistOkRef = useRef(true);
+  const saveInFlightRef = useRef(false);
+  const saveAsInFlightRef = useRef(false);
+  const pendingSaveAsIdRef = useRef<string | null>(null);
+  const dirtyRef = useRef(false);
+  const projectRef = useRef<Project | null>(null);
   sessionRef.current = session;
+  projectRef.current = project;
 
-  const persist = useCallback((next: StudioSession) => {
+  const persist = useCallback((next: StudioSession, options?: { dirty?: boolean }) => {
     const normalized = normalizeSession(next);
     sessionRef.current = normalized;
     setSession(normalized);
-    saveSession(normalized);
+    localPersistOkRef.current = saveSession(normalized);
+    if (options?.dirty !== false && !hydratingRef.current) {
+      setSaveStatus("unsaved");
+      setSaveNotice(null);
+      setSaveError(localPersistOkRef.current ? null : "Local recovery copy could not be written.");
+      setConflict(false);
+    }
+    return localPersistOkRef.current;
   }, []);
 
-  useEffect(() => {
-    const stored = loadSession(projectId ?? null) ?? emptySession(projectId ?? null);
-    const pending = readPendingInstrument();
-    if (pending) {
-      stored.tracks = stored.tracks.map((track) =>
-        track.id === stored.selectedTrackId && !isAudioTrack(track) ? { ...track, instrumentId: pending } : track,
-      );
-      clearPendingInstrument();
-    }
-    writeActiveProjectId(projectId ?? null);
-    setSession(stored);
-    saveSession(stored);
-    setPlayhead(0);
-    setPlaying(false);
-    transportRef.current = "stopped";
-    studioEngine.stop();
-
-    return () => {
-      playGenRef.current += 1;
-      transportRef.current = "stopped";
-      studioEngine.stop();
-    };
-  }, [projectId]);
-
-  useEffect(() => {
-    const stored = loadSession(projectId ?? null);
-    if (!stored) return;
-    void Promise.allSettled(
-      stored.takes.map(async (take) => {
+  const loadTakeBuffers = useCallback(async (takes: TakeMeta[]) => {
+    const results = await Promise.allSettled(
+      takes.map(async (take) => {
         const blob = await loadTakeBlob(take.id);
         if (!blob) {
           throw new Error(`Missing audio for ${take.name}`);
@@ -102,15 +117,98 @@ export function StudioWorkspace({ projectId }: Props) {
         const buffer = await studioEngine.decode(await blob.arrayBuffer());
         buffersRef.current.set(take.id, buffer);
       }),
-    ).then((results) => {
-      const failed = results.filter((result) => result.status === "rejected").length;
-      if (failed > 0) {
-        setEngineError(
-          `${failed} saved take${failed === 1 ? "" : "s"} could not be decoded. Other recordings remain available.`,
-        );
+    );
+    const failed = results.filter((result) => result.status === "rejected").length;
+    if (failed > 0) {
+      setEngineError(
+        `${failed} saved take${failed === 1 ? "" : "s"} could not be decoded. Other recordings remain available.`,
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    hydratingRef.current = true;
+    setHydrated(false);
+    setPlayhead(0);
+    setPlaying(false);
+    transportRef.current = "stopped";
+    studioEngine.stop();
+
+    async function hydrate() {
+      writeActiveProjectId(projectId ?? null);
+      let next = loadSession(projectId ?? null) ?? emptySession(projectId ?? null);
+      let nextStatus: SaveStatus = projectId ? "saved" : loadSession(null) ? "unsaved" : "saved";
+
+      if (projectId) {
+        try {
+          const remote = await api.getProject(projectId);
+          if (cancelled) return;
+          setProject(remote);
+          lastSavedAtRef.current = remote.updated_at;
+          const backendSession = sessionFromProject(projectId, remote.session ?? null, remote.tempo_bpm);
+          const local = loadSession(projectId);
+          if (backendSession && local && sessionFingerprint(local) !== sessionFingerprint(backendSession)) {
+            next = { ...local, projectId };
+            nextStatus = "unsaved";
+          } else if (backendSession) {
+            next = backendSession;
+            nextStatus = "saved";
+          } else if (local) {
+            next = { ...local, projectId, tempoBpm: local.tempoBpm || remote.tempo_bpm };
+            nextStatus = "unsaved";
+          } else {
+            next = emptySession(projectId, remote.tempo_bpm);
+            nextStatus = "unsaved";
+          }
+          setLoadError(null);
+        } catch (error: unknown) {
+          if (cancelled) return;
+          setLoadError(error instanceof ApiError ? error.message : "Could not load project");
+          nextStatus = "failed";
+          setSaveError(error instanceof ApiError ? error.message : "Could not load project");
+        }
+      } else {
+        setProject(null);
+        lastSavedAtRef.current = null;
       }
-    });
-  }, [projectId]);
+
+      const pending = readPendingInstrument();
+      if (pending) {
+        next = {
+          ...next,
+          tracks: next.tracks.map((track) =>
+            track.id === next.selectedTrackId && !isAudioTrack(track) ? { ...track, instrumentId: pending } : track,
+          ),
+        };
+        clearPendingInstrument();
+        nextStatus = "unsaved";
+      }
+
+      if (cancelled) return;
+      persist({ ...next, projectId: projectId ?? null }, { dirty: false });
+      setSaveStatus(nextStatus);
+      setConflict(false);
+      if (nextStatus !== "failed") setSaveError(null);
+      hydratingRef.current = false;
+      setHydrated(true);
+    }
+
+    void hydrate();
+
+    return () => {
+      cancelled = true;
+      playGenRef.current += 1;
+      transportRef.current = "stopped";
+      studioEngine.stop();
+    };
+  }, [persist, projectId]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    buffersRef.current = new Map();
+    void loadTakeBuffers(sessionRef.current.takes);
+  }, [hydrated, loadTakeBuffers, projectId]);
 
   useEffect(() => {
     api.listInstruments().then(setInstruments).catch(() => setInstruments([]));
@@ -144,39 +242,183 @@ export function StudioWorkspace({ projectId }: Props) {
   }, [session.masterVolume]);
 
   useEffect(() => {
-    if (!projectId) return;
-    api
-      .getProject(projectId)
-      .then((next) => {
-        setProject(next);
-        setSession((current) => {
-          const merged = normalizeSession({
-            ...current,
-            projectId,
-            tempoBpm: current.tempoBpm || next.tempo_bpm,
-            tracks: current.tracks.map((track, index) => {
-              const remote = next.tracks[index];
-              if (!remote) return track;
-              return {
-                ...track,
-                name: remote.name,
-                instrumentId: isAudioTrack(track) ? track.instrumentId : track.instrumentId || remote.instrument_id,
-              };
-            }),
-          });
-          saveSession(merged);
-          return merged;
-        });
-        setLoadError(null);
-      })
-      .catch((error: unknown) => {
-        setLoadError(error instanceof ApiError ? error.message : "Could not load project");
-      });
-  }, [projectId]);
-
-  useEffect(() => {
     studioEngine.applyMix(session.tracks);
   }, [session.tracks]);
+
+  const resolveCurrentProjectId = useCallback((): string | null => {
+    if (isProjectId(projectId)) return projectId;
+    if (isProjectId(sessionRef.current.projectId)) return sessionRef.current.projectId;
+    const active = readActiveProjectId();
+    return isProjectId(active) ? active : null;
+  }, [projectId]);
+
+  const clearSaveErrors = useCallback(() => {
+    setSaveError(null);
+    setSaveAsError(null);
+    setConflict(false);
+  }, []);
+
+  const saveCurrentProject = useCallback(async () => {
+    const current = sessionRef.current;
+    const currentProjectId = resolveCurrentProjectId();
+    if (!currentProjectId) {
+      void openSaveAs();
+      return;
+    }
+    if (saveInFlightRef.current) return;
+    if (current.projectId && current.projectId !== currentProjectId) {
+      setSaveStatus("failed");
+      setSaveNotice(null);
+      setSaveError("This session belongs to a different project. Use Save As to avoid overwriting another project.");
+      setConflict(true);
+      return;
+    }
+    saveInFlightRef.current = true;
+    setSaveStatus("saving");
+    setSaveNotice(null);
+    setSaveError(null);
+    const payload = {
+      name: projectRef.current?.name,
+      tempo_bpm: current.tempoBpm,
+      tracks: tracksForProjectSave(current),
+      session: { ...current, projectId: currentProjectId } as unknown as Record<string, unknown>,
+      expected_updated_at: lastSavedAtRef.current ?? projectRef.current?.updated_at,
+    };
+    try {
+      const saved = await api.saveProject(currentProjectId, payload);
+      lastSavedAtRef.current = saved.updated_at;
+      setProject(saved);
+      persist({ ...sessionRef.current, projectId: currentProjectId }, { dirty: false });
+      writeActiveProjectId(currentProjectId);
+      setSaveStatus("saved");
+      clearSaveErrors();
+      setSaveNotice("Project saved successfully");
+      if (!projectId) {
+        router.replace(`/studio?project=${currentProjectId}`);
+      }
+    } catch (error) {
+      const message = error instanceof ApiError ? error.message : "Save failed. Check the API and retry.";
+      setSaveStatus("failed");
+      setSaveNotice(null);
+      setSaveError(message);
+      setConflict(error instanceof ApiError && error.status === 409);
+    } finally {
+      saveInFlightRef.current = false;
+    }
+  }, [clearSaveErrors, persist, projectId, resolveCurrentProjectId, router]);
+
+  const reloadSavedProject = useCallback(async () => {
+    const currentProjectId = resolveCurrentProjectId();
+    if (!currentProjectId) return;
+    try {
+      const remote = await api.getProject(currentProjectId);
+      const backendSession = sessionFromProject(currentProjectId, remote.session ?? null, remote.tempo_bpm);
+      lastSavedAtRef.current = remote.updated_at;
+      setProject(remote);
+      persist(backendSession ?? emptySession(currentProjectId, remote.tempo_bpm), { dirty: false });
+      setSaveStatus(backendSession ? "saved" : "unsaved");
+      clearSaveErrors();
+      setSaveNotice(null);
+      setLoadError(null);
+      buffersRef.current = new Map();
+      await loadTakeBuffers((backendSession ?? sessionRef.current).takes);
+    } catch (error) {
+      setSaveError(error instanceof ApiError ? error.message : "Could not reload the saved project.");
+    }
+  }, [clearSaveErrors, loadTakeBuffers, persist, resolveCurrentProjectId]);
+
+  useEffect(() => {
+    if (!hydrated || !resolveCurrentProjectId() || saveStatus !== "unsaved") return;
+    const timer = window.setTimeout(() => {
+      void saveCurrentProject();
+    }, AUTOSAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, resolveCurrentProjectId, saveCurrentProject, saveStatus, session]);
+
+  useEffect(() => {
+    if (!saveNotice) return;
+    const timer = window.setTimeout(() => setSaveNotice(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [saveNotice]);
+
+  useEffect(() => {
+    const dirty = saveStatus === "unsaved" || saveStatus === "saving" || saveStatus === "failed" || !localPersistOkRef.current;
+    dirtyRef.current = dirty;
+    setLeaveGuard(dirty);
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      if (!dirtyRef.current) return;
+      event.preventDefault();
+      event.returnValue = LEAVE_WARNING;
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void saveCurrentProject();
+      }
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      setLeaveGuard(false);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [saveCurrentProject, saveStatus]);
+
+  async function openSaveAs() {
+    setSaveAsError(null);
+    try {
+      const projects = await api.listProjects();
+      setExistingNames(projects.map((item) => item.name));
+    } catch {
+      setExistingNames([]);
+    }
+    setSaveAsOpen(true);
+  }
+
+  async function handleSaveAs(payload: { name: string; tempo_bpm: number }) {
+    if (saveAsInFlightRef.current) return;
+    saveAsInFlightRef.current = true;
+    setSaveAsBusy(true);
+    setSaveAsError(null);
+    try {
+      const current = { ...sessionRef.current, tempoBpm: payload.tempo_bpm };
+      let targetId = pendingSaveAsIdRef.current;
+      if (!targetId) {
+        const created = await api.createProject({
+          name: payload.name,
+          tempo_bpm: payload.tempo_bpm,
+        });
+        targetId = created.id;
+        pendingSaveAsIdRef.current = created.id;
+      }
+      const cloned = await cloneSessionTakes(current, targetId);
+      const saved = await api.saveProject(targetId, {
+        name: payload.name,
+        tempo_bpm: payload.tempo_bpm,
+        tracks: tracksForProjectSave(cloned),
+        session: cloned as unknown as Record<string, unknown>,
+      });
+      pendingSaveAsIdRef.current = null;
+      saveSession(cloned);
+      writeActiveProjectId(saved.id);
+      persist(cloned, { dirty: false });
+      setProject(saved);
+      lastSavedAtRef.current = saved.updated_at;
+      setSaveStatus("saved");
+      clearSaveErrors();
+      setSaveNotice("Project saved successfully");
+      setSaveAsOpen(false);
+      dirtyRef.current = false;
+      setLeaveGuard(false);
+      router.replace(`/studio?project=${saved.id}`);
+    } catch (error) {
+      setSaveAsError(error instanceof ApiError ? error.message : error instanceof Error ? error.message : "Save As failed.");
+    } finally {
+      saveAsInFlightRef.current = false;
+      setSaveAsBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (!playing) return;
@@ -438,6 +680,10 @@ export function StudioWorkspace({ projectId }: Props) {
         masterVolume={session.masterVolume}
         pianoStatus={pianoStatus}
         projectName={projectName}
+        saveStatus={saveStatus}
+        saveError={saveError}
+        saveNotice={saveNotice}
+        conflict={conflict}
         onPlayToggle={() => void handlePlayToggle()}
         onStop={handleStop}
         onLoopToggle={() => persist({ ...session, looping: !session.looping })}
@@ -447,8 +693,23 @@ export function StudioWorkspace({ projectId }: Props) {
           if (playing) void startPlayback(playhead);
         }}
         onMasterVolume={(masterVolume) => persist({ ...session, masterVolume })}
+        onSave={() => void saveCurrentProject()}
+        onSaveAs={() => void openSaveAs()}
+        onRetrySave={() => void saveCurrentProject()}
+        onReloadSaved={() => void reloadSavedProject()}
       />
       {loadError ? <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{loadError}</p> : null}
+      {saveStatus === "failed" && saveError ? (
+        <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200" role="alert">
+          {saveError}{" "}
+          <button type="button" className="underline" onClick={() => void saveCurrentProject()}>
+            Retry save
+          </button>
+        </p>
+      ) : null}
+      {saveNotice && saveStatus === "saved" ? (
+        <p className="shrink-0 border-b border-emerald-900/50 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-200">{saveNotice}</p>
+      ) : null}
       {engineError ? <p className="shrink-0 border-b border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">{engineError}</p> : null}
       {extractStatus ? <p className="shrink-0 border-b border-emerald-900/50 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-200">{extractStatus}</p> : null}
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden md:grid-cols-[240px_minmax(0,1fr)]">
@@ -535,6 +796,19 @@ export function StudioWorkspace({ projectId }: Props) {
           )}
         </div>
       </div>
+      <SaveProjectModal
+        open={saveAsOpen}
+        busy={saveAsBusy}
+        error={saveAsError}
+        defaultName={project?.name ? `${project.name} copy` : "Untitled session"}
+        defaultTempo={session.tempoBpm}
+        existingNames={existingNames}
+        onClose={() => {
+          setSaveAsOpen(false);
+          setSaveAsError(null);
+        }}
+        onSave={handleSaveAs}
+      />
     </div>
   );
 }

@@ -5,6 +5,8 @@ import type {
   Health,
   Instrument,
   Project,
+  ProjectSavePayload,
+  ProjectTrackSave,
   Ready,
   TuneMelodyResponse,
   TuningOptions,
@@ -70,12 +72,23 @@ export const api = {
   health: () => request<Health>("/health"),
   ready: () => request<Ready>("/ready"),
   listProjects: () => request<Project[]>("/api/v1/projects"),
-  createProject: (payload: { name: string; description?: string; tempo_bpm: number }) =>
+  createProject: (payload: {
+    name: string;
+    description?: string;
+    tempo_bpm: number;
+    tracks?: ProjectTrackSave[];
+    session?: Record<string, unknown> | null;
+  }) =>
     request<Project>("/api/v1/projects", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
   getProject: (id: string) => request<Project>(`/api/v1/projects/${id}`),
+  saveProject: (id: string, payload: ProjectSavePayload) =>
+    request<Project>(`/api/v1/projects/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
   listInstruments: () => request<Instrument[]>("/api/v1/instruments"),
   getSettings: () => request<AppSettings>("/api/v1/settings"),
   updateSettings: (payload: Partial<AppSettings>) =>

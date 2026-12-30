@@ -27,6 +27,9 @@ def init_db() -> None:
     from app import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    # create_all does not ALTER existing tables, so add the session payload column in place.
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE projects ADD COLUMN IF NOT EXISTS session_json JSONB"))
 
 
 def ping_db() -> None:

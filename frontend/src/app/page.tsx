@@ -110,9 +110,10 @@ export default function DashboardPage() {
                   </div>
                   <p className="mt-3 text-xs text-zinc-500">
                     {project.tempo_bpm} BPM · {project.tracks.length} track{project.tracks.length === 1 ? "" : "s"}
+                    {project.has_session ? " · Saved session" : " · No saved session yet"}
                   </p>
                   <Link href={`/studio?project=${project.id}`} className="mt-3 inline-block text-sm text-amber-400 hover:text-amber-300">
-                    Open in studio →
+                    Load project →
                   </Link>
                 </Panel>
               </li>
