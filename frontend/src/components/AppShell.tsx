@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="border-b border-zinc-800 px-5 py-5">
             <p className="text-[11px] uppercase tracking-[0.28em] text-amber-400/80">HUM2MUSIC</p>
             <h1 className="mt-1 text-lg font-semibold tracking-tight">Studio desk</h1>
-            <p className="mt-1 text-xs text-zinc-500">Phase 3 · piano playback and editing</p>
+            <p className="mt-1 text-xs text-zinc-500">Phase 3 · melody accuracy and tuning</p>
           </div>
           <nav className="flex flex-1 flex-col gap-1 p-3" aria-label="Primary">
             {NAV.map((item) => {
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             })}
           </nav>
           <div className="border-t border-zinc-800 p-4 text-xs leading-5 text-zinc-500">
-            Local pYIN analysis can extract a hummed melody to Lead MIDI. Mixdown stays offline.
+            Local pYIN analysis extracts a hummed melody to Lead MIDI. Optional tuning never overwrites the original take.
           </div>
         </aside>
 

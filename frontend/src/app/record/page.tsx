@@ -5,6 +5,7 @@ import { RecordDeck, type CapturedTake } from "@/components/studio/RecordDeck";
 import { ApiError, api } from "@/lib/api";
 import { blobToWavBlob } from "@/lib/audio";
 import {
+  DEFAULT_TUNING,
   applyExtractedMelody,
   attachTakeToSession,
   deleteTakeFromSession,
@@ -48,7 +49,7 @@ export default function RecordPage() {
 
     let result;
     try {
-      result = await api.extractMidi(wav, "hum.wav");
+      result = await api.extractMidi(wav, "hum.wav", current.melody?.tuning.reference_hz ?? 440);
     } catch (error) {
       throw new Error(error instanceof ApiError ? error.message : "Melody extraction failed.");
     }
@@ -57,13 +58,31 @@ export default function RecordPage() {
       throw new Error("No pitched notes were detected in this take. Try a clearer hum with less silence.");
     }
 
+    const melodyState = {
+      takeId: current.takes.find((take) => take.name === captured.name)?.id ?? current.takes[0]?.id ?? null,
+      originalNotes: result.notes,
+      correctedNotes: null,
+      analysis: result.analysis ?? null,
+      key: null,
+      tuning: {
+        ...DEFAULT_TUNING,
+        ...(current.melody?.tuning ?? {}),
+        tempo_bpm: current.tempoBpm,
+        reference_hz: current.melody?.tuning.reference_hz ?? 440,
+      },
+      applied: "original" as const,
+    };
+
     const existing = current.notesByTrack[lead.id] ?? [];
     if (existing.length > 0) {
       const confirmed = window.confirm(
         `Lead already has ${existing.length} MIDI note${existing.length === 1 ? "" : "s"}. Replace them with the extracted melody?`,
       );
       if (!confirmed) {
-        return "Extraction finished. Existing Lead notes were kept.";
+        const kept = { ...current, melody: { ...melodyState, applied: null } };
+        saveSession(kept);
+        setSession(kept);
+        return "Extraction finished. Existing Lead notes were kept. Open Music Studio → Melody to compare or apply notes.";
       }
     }
 
@@ -72,10 +91,14 @@ export default function RecordPage() {
       throw new Error("Detected notes fell outside the current 4-bar arrangement.");
     }
 
-    const next = applyExtractedMelody(current, midiNotes);
+    const next = { ...applyExtractedMelody(current, midiNotes), melody: melodyState };
     saveSession(next);
     setSession(next);
-    return `Wrote ${midiNotes.length} note${midiNotes.length === 1 ? "" : "s"} to Lead. Open Music Studio to preview the piano roll. Original audio remains on Vocal / Hum.`;
+    const confidence =
+      result.analysis?.average_pitch_confidence == null
+        ? ""
+        : ` Mean pitch confidence ${result.analysis.average_pitch_confidence.toFixed(2)}.`;
+    return `Wrote ${midiNotes.length} original note${midiNotes.length === 1 ? "" : "s"} to Lead.${confidence} Open Music Studio to preview, compare, or correct the melody. Original audio remains on Vocal / Hum.`;
   }
 
   return (

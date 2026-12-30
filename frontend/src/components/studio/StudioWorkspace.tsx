@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MelodyAssistant } from "@/components/studio/MelodyAssistant";
 import { PianoRoll } from "@/components/studio/PianoRoll";
 import { RecordDeck, type CapturedTake } from "@/components/studio/RecordDeck";
 import { Timeline } from "@/components/studio/Timeline";
@@ -14,6 +15,7 @@ import {
   attachTakeToSession,
   clearPendingInstrument,
   deleteTakeFromSession,
+  DEFAULT_TUNING,
   emptySession,
   extractedNotesToMidi,
   leadMidiTrack,
@@ -27,9 +29,9 @@ import {
   type TakeMeta,
 } from "@/lib/session-store";
 import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, type MidiNote, type StudioClip, type StudioTrack } from "@/lib/studio";
-import type { Instrument, Project } from "@/lib/types";
+import type { Instrument, Project, TuningOptions } from "@/lib/types";
 
-type Dock = "piano" | "record";
+type Dock = "piano" | "record" | "melody";
 
 type Props = {
   projectId?: string;
@@ -45,6 +47,7 @@ export function StudioWorkspace({ projectId }: Props) {
   const [dock, setDock] = useState<Dock>("piano");
   const [engineError, setEngineError] = useState<string | null>(null);
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
+  const [tuningBusy, setTuningBusy] = useState(false);
   const [pianoStatus, setPianoStatus] = useState("Loading piano samples…");
   const buffersRef = useRef<Map<string, AudioBuffer>>(new Map());
   const sessionRef = useRef(session);
@@ -324,7 +327,8 @@ export function StudioWorkspace({ projectId }: Props) {
       throw new Error("This take could not be decoded for melody extraction. Try a WAV file.");
     }
 
-    const result = await api.extractMidi(wav, "hum.wav");
+    const referenceHz = current.melody?.tuning.reference_hz ?? 440;
+    const result = await api.extractMidi(wav, "hum.wav", referenceHz);
     if (result.status !== "completed") {
       throw new Error("Melody extraction did not complete.");
     }
@@ -332,13 +336,26 @@ export function StudioWorkspace({ projectId }: Props) {
       throw new Error("No pitched notes were detected in this take. Try a clearer hum with less silence.");
     }
 
+    const takeId = current.takes.find((take) => take.name === captured.name)?.id ?? current.takes[0]?.id ?? null;
+    const melodyState = {
+      takeId,
+      originalNotes: result.notes,
+      correctedNotes: null,
+      analysis: result.analysis ?? null,
+      key: null,
+      tuning: { ...DEFAULT_TUNING, ...(current.melody?.tuning ?? {}), tempo_bpm: current.tempoBpm, reference_hz: referenceHz },
+      applied: "original" as const,
+    };
+
     const existing = current.notesByTrack[lead.id] ?? [];
     if (existing.length > 0) {
       const confirmed = window.confirm(
         `Lead already has ${existing.length} MIDI note${existing.length === 1 ? "" : "s"}. Replace them with the extracted melody?`,
       );
       if (!confirmed) {
-        return "Extraction finished. Existing Lead notes were kept.";
+        persist({ ...sessionRef.current, melody: { ...melodyState, applied: null } });
+        setDock("melody");
+        return "Extraction finished. Existing Lead notes were kept. Open Melody to compare or apply notes.";
       }
     }
 
@@ -347,12 +364,56 @@ export function StudioWorkspace({ projectId }: Props) {
       throw new Error("Detected notes fell outside the current 4-bar arrangement.");
     }
 
-    persist(applyExtractedMelody(sessionRef.current, midiNotes));
-    setDock("piano");
+    persist({ ...applyExtractedMelody(sessionRef.current, midiNotes), melody: melodyState });
+    setDock("melody");
     const names = result.notes.slice(0, 6).map((note) => note.name).join(", ");
-    const message = `Wrote ${midiNotes.length} note${midiNotes.length === 1 ? "" : "s"} to Lead (${names}${result.notes.length > 6 ? ", …" : ""}). Original audio remains on Vocal / Hum.`;
+    const confidence =
+      result.analysis?.average_pitch_confidence == null
+        ? ""
+        : ` Mean pitch confidence ${result.analysis.average_pitch_confidence.toFixed(2)}.`;
+    const message = `Wrote ${midiNotes.length} original note${midiNotes.length === 1 ? "" : "s"} to Lead (${names}${result.notes.length > 6 ? ", …" : ""}).${confidence} Original audio remains on Vocal / Hum.`;
     setExtractStatus(message);
     return message;
+  }
+
+  async function handleTuneMelody(options: TuningOptions) {
+    const current = sessionRef.current;
+    if (!current.melody?.originalNotes.length) return;
+    setTuningBusy(true);
+    try {
+      const tuned = await api.tuneMelody(current.melody.originalNotes, options);
+      persist({
+        ...current,
+        melody: {
+          ...current.melody,
+          correctedNotes: tuned.corrected_notes,
+          key: tuned.key,
+          tuning: options,
+        },
+      });
+    } catch (error) {
+      setEngineError(error instanceof Error ? error.message : "Melody correction failed.");
+    } finally {
+      setTuningBusy(false);
+    }
+  }
+
+  function applyMelodyNotes(kind: "original" | "corrected") {
+    const current = sessionRef.current;
+    const source = kind === "corrected" ? current.melody?.correctedNotes : current.melody?.originalNotes;
+    if (!source?.length) {
+      setEngineError(kind === "corrected" ? "Preview a correction before writing corrected notes." : "No original melody is stored.");
+      return;
+    }
+    const midiNotes = extractedNotesToMidi(source, current.tempoBpm);
+    persist({
+      ...applyExtractedMelody(current, midiNotes),
+      melody: current.melody ? { ...current.melody, applied: kind } : current.melody,
+    });
+    setDock("piano");
+    setExtractStatus(
+      `Wrote ${midiNotes.length} ${kind} note${midiNotes.length === 1 ? "" : "s"} to Lead. Original recording remains on Vocal / Hum.`,
+    );
   }
 
   const timelineTracks = useMemo(() => {
@@ -439,6 +500,9 @@ export function StudioWorkspace({ projectId }: Props) {
           <DockTab active={dock === "record"} onClick={() => setDock("record")}>
             Record
           </DockTab>
+          <DockTab active={dock === "melody"} onClick={() => setDock("melody")}>
+            Melody
+          </DockTab>
         </div>
         <div className="min-h-0 flex-1 overflow-hidden">
           {dock === "piano" ? (
@@ -449,6 +513,15 @@ export function StudioWorkspace({ projectId }: Props) {
             ) : (
               <PianoRoll notes={selectedNotes} playhead={playhead} onChange={updateNotes} />
             )
+          ) : dock === "melody" ? (
+            <MelodyAssistant
+              melody={session.melody ?? null}
+              tempoBpm={session.tempoBpm}
+              busy={tuningBusy}
+              onTune={handleTuneMelody}
+              onApplyOriginal={() => applyMelodyNotes("original")}
+              onApplyCorrected={() => applyMelodyNotes("corrected")}
+            />
           ) : (
             <div className="h-full overflow-auto">
               <RecordDeck

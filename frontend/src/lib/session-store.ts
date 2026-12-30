@@ -8,7 +8,7 @@ import {
   normalizeTrack,
   seedNotes,
 } from "@/lib/studio";
-import type { ExtractedMidiNote } from "@/lib/types";
+import type { ExtractedMidiNote, KeyEstimate, MelodyAnalysis, TuningOptions } from "@/lib/types";
 
 export const SESSION_VERSION = 1;
 export const PENDING_INSTRUMENT_KEY = "hum2music.pendingInstrument";
@@ -27,6 +27,28 @@ export type TakeMeta = {
   createdAt: string;
 };
 
+export type MelodySessionState = {
+  takeId: string | null;
+  originalNotes: ExtractedMidiNote[];
+  correctedNotes: ExtractedMidiNote[] | null;
+  analysis: MelodyAnalysis | null;
+  key: KeyEstimate | null;
+  tuning: TuningOptions;
+  applied: "original" | "corrected" | null;
+};
+
+export const DEFAULT_TUNING: TuningOptions = {
+  reference_hz: 440,
+  apply_pitch_correction: false,
+  apply_scale_correction: false,
+  correction_strength: 0,
+  quantize: false,
+  quantize_resolution: "sixteenth",
+  tempo_bpm: 120,
+  preserve_expression: true,
+  key_label: null,
+};
+
 export type StudioSession = {
   version: number;
   projectId: string | null;
@@ -37,6 +59,7 @@ export type StudioSession = {
   tracks: StudioTrack[];
   notesByTrack: Record<string, MidiNote[]>;
   takes: TakeMeta[];
+  melody?: MelodySessionState | null;
 };
 
 const DB_NAME = "hum2music-audio";
@@ -58,6 +81,7 @@ export function emptySession(projectId: string | null, tempoBpm = 120): StudioSe
     tracks,
     notesByTrack: { [tracks[0].id]: seedNotes() },
     takes: [],
+    melody: null,
   };
 }
 
@@ -92,7 +116,13 @@ export function normalizeSession(session: StudioSession): StudioSession {
   });
   const masterVolume =
     typeof session.masterVolume === "number" ? Math.max(0, Math.min(1, session.masterVolume)) : 0.86;
-  return { ...session, tracks, notesByTrack, takes, masterVolume };
+  const melody = session.melody
+    ? {
+        ...session.melody,
+        tuning: { ...DEFAULT_TUNING, ...session.melody.tuning, tempo_bpm: session.tempoBpm },
+      }
+    : null;
+  return { ...session, tracks, notesByTrack, takes, masterVolume, melody };
 }
 
 export function saveSession(session: StudioSession): void {
@@ -138,6 +168,8 @@ export function extractedNotesToMidi(notes: ExtractedMidiNote[], tempoBpm: numbe
         startStep,
         durationSteps: Math.min(durationSteps, TOTAL_STEPS - startStep),
         velocity: Math.max(1, Math.min(127, Math.round(note.velocity))),
+        confidence: note.confidence,
+        uncertain: Boolean(note.uncertain),
       },
     ];
   });

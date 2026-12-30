@@ -14,6 +14,7 @@ Phase 3 adds the first working humming-to-MIDI pipeline. A take is recorded or u
 - Existing Lead notes are replaced only after confirmation.
 - Playback uses the existing Web Audio MIDI preview engine.
 - Phase 3.1/3.2 enhancements: sample-based Grand Piano playback, master volume, take deletion, and piano-roll editing. See `docs/PHASE3_ENHANCEMENTS.md`.
+- Phase 3.3 improves pitch tracking, segmentation, analysis, and optional tuning. See `docs/PHASE3_3.md`.
 
 ## Honest limits
 

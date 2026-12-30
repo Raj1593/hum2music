@@ -73,6 +73,34 @@ class ExtractedNoteRead(BaseModel):
     duration: float = Field(gt=0)
     velocity: int = Field(ge=1, le=127)
     confidence: float = Field(ge=0, le=1)
+    midi_float: float | None = None
+    cents_offset: float | None = None
+    uncertain: bool = False
+    original_note: int | None = None
+
+
+class UncertainSectionRead(BaseModel):
+    start: float
+    end: float
+    reason: str
+
+
+class MelodyAnalysisRead(BaseModel):
+    duration: float
+    pitch_min_hz: float | None = None
+    pitch_max_hz: float | None = None
+    pitch_min_note: str | None = None
+    pitch_max_note: str | None = None
+    note_count: int
+    average_pitch_confidence: float | None = None
+    average_pitch_confidence_definition: str
+    unvoiced_ratio: float
+    voiced_ratio: float
+    uncertain_note_count: int
+    uncertain_sections: list[UncertainSectionRead] = []
+    reference_hz: float
+    processing_status: str
+    algorithm: str
 
 
 class ExtractMidiResponse(BaseModel):
@@ -83,3 +111,34 @@ class ExtractMidiResponse(BaseModel):
     algorithm: str
     note_count: int
     notes: list[ExtractedNoteRead]
+    analysis: MelodyAnalysisRead | None = None
+    reference_hz: float = 440.0
+
+
+class TuneMelodyRequest(BaseModel):
+    notes: list[ExtractedNoteRead]
+    reference_hz: float = Field(default=440.0, ge=400.0, le=480.0)
+    apply_pitch_correction: bool = False
+    apply_scale_correction: bool = False
+    correction_strength: float = Field(default=0.0, ge=0.0, le=1.0)
+    quantize: bool = False
+    quantize_resolution: str = Field(default="sixteenth", pattern="^(bar|half|quarter|eighth|sixteenth|off)$")
+    tempo_bpm: float = Field(default=120.0, ge=40.0, le=240.0)
+    preserve_expression: bool = True
+    key_label: str | None = None
+
+
+class KeyEstimateRead(BaseModel):
+    tonic: str | None = None
+    mode: str | None = None
+    label: str | None = None
+    confidence: float
+    accepted: bool
+
+
+class TuneMelodyResponse(BaseModel):
+    original_notes: list[ExtractedNoteRead]
+    corrected_notes: list[ExtractedNoteRead]
+    key: KeyEstimateRead
+    applied: bool
+    reference_hz: float

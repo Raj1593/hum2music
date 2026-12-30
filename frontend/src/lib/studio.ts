@@ -3,7 +3,7 @@ export const STEPS_PER_BEAT = 4;
 export const ARRANGEMENT_BARS = 4;
 export const TOTAL_STEPS = ARRANGEMENT_BARS * BEATS_PER_BAR * STEPS_PER_BEAT;
 export const PIANO_LOW = 36; // C2
-export const PIANO_HIGH = 84; // C6
+export const PIANO_HIGH = 96; // C7
 export const TRACK_LANE_HEIGHT = 92;
 
 export type StudioClip = {
@@ -35,6 +35,8 @@ export type MidiNote = {
   startStep: number;
   durationSteps: number;
   velocity: number;
+  confidence?: number;
+  uncertain?: boolean;
 };
 
 export const TRACK_COLORS = ["#f59e0b", "#38bdf8", "#a78bfa", "#34d399", "#fb7185", "#f97316"];

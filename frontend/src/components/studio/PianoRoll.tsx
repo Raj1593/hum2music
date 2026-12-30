@@ -409,13 +409,21 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
                 role="button"
                 tabIndex={-1}
                 aria-label={`${midiName(note.pitch)} note`}
-                title={`${midiName(note.pitch)} · vel ${note.velocity} · drag to move, edges to resize`}
+                title={`${midiName(note.pitch)} · vel ${note.velocity}${
+                  typeof note.confidence === "number" ? ` · conf ${note.confidence.toFixed(2)}` : ""
+                }${note.uncertain ? " · uncertain" : ""} · drag to move, edges to resize`}
                 onPointerDown={(event) => beginDrag(event, note, "move")}
                 onPointerEnter={() => setHoveredId(note.id)}
                 onPointerLeave={() => setHoveredId((current) => (current === note.id ? null : current))}
                 className={cn(
                   "absolute z-20 h-[22px] min-w-2 cursor-grab touch-none rounded-sm border px-1 text-[10px] leading-[22px] text-zinc-950",
-                  selected ? "border-sky-200 bg-amber-200" : hovered ? "border-amber-100 bg-amber-400" : "border-amber-200/40 bg-amber-500",
+                  selected
+                    ? "border-sky-200 bg-amber-200"
+                    : note.uncertain
+                      ? "border-rose-200 bg-rose-400"
+                      : hovered
+                        ? "border-amber-100 bg-amber-400"
+                        : "border-amber-200/40 bg-amber-500",
                   draftNotes && selected && "cursor-grabbing ring-1 ring-sky-300",
                 )}
                 style={{

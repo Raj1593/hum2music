@@ -108,6 +108,8 @@ def test_api_extract_midi_success() -> None:
     assert body["notes"]
     note = body["notes"][0]
     assert {"note", "name", "start", "duration", "velocity", "confidence"} <= set(note)
+    assert body["analysis"]["processing_status"] == "completed"
+    assert body["analysis"]["note_count"] == body["note_count"]
 
 
 def test_api_rejects_invalid_audio() -> None:

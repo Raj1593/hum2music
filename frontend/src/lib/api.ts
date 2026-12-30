@@ -1,4 +1,14 @@
-import type { AppSettings, ExtractMidiResponse, Health, Instrument, Project, Ready } from "./types";
+import type {
+  AppSettings,
+  ExtractMidiResponse,
+  ExtractedMidiNote,
+  Health,
+  Instrument,
+  Project,
+  Ready,
+  TuneMelodyResponse,
+  TuningOptions,
+} from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -73,11 +83,17 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
-  extractMidi: (file: Blob, filename = "hum.wav") => {
+  extractMidi: (file: Blob, filename = "hum.wav", referenceHz = 440) => {
     const form = new FormData();
     form.append("file", file, filename);
+    form.append("reference_hz", String(referenceHz));
     return upload<ExtractMidiResponse>("/api/v1/audio/extract-midi", form);
   },
+  tuneMelody: (notes: ExtractedMidiNote[], options: TuningOptions) =>
+    request<TuneMelodyResponse>("/api/v1/audio/tune-melody", {
+      method: "POST",
+      body: JSON.stringify({ notes, ...options }),
+    }),
 };
 
 export { API_URL };
