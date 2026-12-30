@@ -4,6 +4,8 @@ Measures how closely the existing pYIN transcriber matches hand-labelled melodie
 
 **Status: no real recordings have been supplied. Real-world accuracy evaluation is pending.** See [BASELINE.md](BASELINE.md) for synthetic results.
 
+The extended suite is described in [V2.md](V2.md), with v1 results after the P1.2 octave fix in [p1.2-v1-results.json](p1.2-v1-results.json) and a recording plan in [COLLECTION_PLAN.md](COLLECTION_PLAN.md).
+
 ## Layout
 
 ```

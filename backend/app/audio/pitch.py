@@ -137,26 +137,23 @@ def _median_filter_midi(midi: np.ndarray, voiced: np.ndarray, width: int) -> np.
 
 
 def _correct_octave_jumps(midi: np.ndarray, voiced_flag: np.ndarray) -> np.ndarray:
+    # Only brief glitches are corrected. Pulling frames toward the median of the
+    # whole recording would also flatten genuine octave leaps.
     corrected = midi.copy()
     voiced_values = corrected[np.isfinite(corrected) & voiced_flag]
     if voiced_values.size < 4:
         return corrected
-    global_median = float(np.median(voiced_values))
     for index in range(len(corrected)):
         if not np.isfinite(corrected[index]):
             continue
         local = corrected[max(0, index - 6) : index + 7]
         local = local[np.isfinite(local)]
-        reference = float(np.median(local)) if local.size else global_median
+        reference = float(np.median(local))
         delta = corrected[index] - reference
         if abs(abs(delta) - 12.0) <= OCTAVE_TOLERANCE:
             corrected[index] = corrected[index] - 12.0 * np.sign(delta)
         elif abs(abs(delta) - 24.0) <= OCTAVE_TOLERANCE:
             corrected[index] = corrected[index] - 24.0 * np.sign(delta)
-        elif abs(corrected[index] - global_median) >= 11.2 and abs(corrected[index] - 12.0 - global_median) < 1.0:
-            corrected[index] -= 12.0
-        elif abs(corrected[index] - global_median) >= 11.2 and abs(corrected[index] + 12.0 - global_median) < 1.0:
-            corrected[index] += 12.0
     return corrected
 
 
