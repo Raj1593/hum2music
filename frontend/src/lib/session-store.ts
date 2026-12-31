@@ -1,12 +1,12 @@
 import type { MidiNote, StudioTrack } from "@/lib/studio";
 import {
   arrangementStepsForContent,
+  clampTempo,
   defaultTracks,
   isAudioTrack,
   isMidiTrack,
   normalizeTrack,
   secondsPerStep,
-  seedNotes,
   takeLengthSteps,
 } from "@/lib/studio";
 import type { ExtractedMidiNote, KeyEstimate, MelodyAnalysis, TuningOptions } from "@/lib/types";
@@ -70,19 +70,46 @@ export function sessionKey(projectId?: string | null): string {
   return projectId ? `hum2music.session.${projectId}` : "hum2music.session.untitled";
 }
 
-export function emptySession(projectId: string | null, tempoBpm = 120): StudioSession {
+export const DEFAULT_TEMPO_BPM = 120;
+
+export function resolveDefaultTempo(savedTempo?: number | null): number {
+  if (typeof savedTempo !== "number" || !Number.isFinite(savedTempo)) return DEFAULT_TEMPO_BPM;
+  return clampTempo(savedTempo);
+}
+
+export function emptySession(projectId: string | null, tempoBpm = DEFAULT_TEMPO_BPM): StudioSession {
   const tracks = defaultTracks();
   return {
     version: SESSION_VERSION,
     projectId,
-    tempoBpm,
+    tempoBpm: resolveDefaultTempo(tempoBpm),
     looping: true,
     masterVolume: 0.86,
     selectedTrackId: tracks[0]?.id ?? "t1",
     tracks,
-    notesByTrack: { [tracks[0].id]: seedNotes() },
+    notesByTrack: {},
     takes: [],
     melody: null,
+  };
+}
+
+export function newProjectCreatePayload(
+  input: { name: string; description?: string; tempo_bpm: number },
+): {
+  name: string;
+  description?: string;
+  tempo_bpm: number;
+  tracks: { name: string; instrument_id: string }[];
+  session: Record<string, unknown>;
+} {
+  const tempoBpm = resolveDefaultTempo(input.tempo_bpm);
+  const session = emptySession(null, tempoBpm);
+  return {
+    name: input.name,
+    description: input.description,
+    tempo_bpm: tempoBpm,
+    tracks: tracksForProjectSave(session),
+    session: session as unknown as Record<string, unknown>,
   };
 }
 
@@ -183,11 +210,20 @@ export function sessionFromProject(projectId: string, raw: Record<string, unknow
   if (!raw || !Array.isArray(raw.tracks)) return null;
   const parsed = raw as unknown as StudioSession;
   if (parsed.version !== SESSION_VERSION) return null;
+  const tempo = typeof parsed.tempoBpm === "number" ? parsed.tempoBpm : tempoBpm;
+  const base = emptySession(projectId, tempo);
+  const notesByTrack =
+    parsed.notesByTrack && typeof parsed.notesByTrack === "object" && !Array.isArray(parsed.notesByTrack)
+      ? parsed.notesByTrack
+      : {};
   return normalizeSession({
-    ...emptySession(projectId, tempoBpm),
+    ...base,
     ...parsed,
     projectId,
-    tempoBpm: typeof parsed.tempoBpm === "number" ? parsed.tempoBpm : tempoBpm,
+    tempoBpm: tempo,
+    tracks: parsed.tracks,
+    notesByTrack,
+    takes: Array.isArray(parsed.takes) ? parsed.takes : [],
   });
 }
 

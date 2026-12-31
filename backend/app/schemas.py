@@ -22,7 +22,7 @@ class ProjectTrackSave(BaseModel):
 class ProjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     description: str | None = Field(default=None, max_length=2000)
-    tempo_bpm: int = Field(default=120, ge=40, le=240)
+    tempo_bpm: int | None = Field(default=None, ge=40, le=240)
     tracks: list[ProjectTrackSave] | None = None
     session: dict[str, Any] | None = None
 

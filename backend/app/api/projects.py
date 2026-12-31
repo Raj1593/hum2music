@@ -15,7 +15,7 @@ from app import quotas, take_storage
 from app.config import get_settings
 from app.db import get_db
 from app.identity import Owner, get_current_owner
-from app.models import IdempotencyKey, Project, ProjectTake, Track
+from app.models import AppSetting, IdempotencyKey, Project, ProjectTake, Track
 from app.schemas import is_supported_session, ProjectCreate, ProjectRead, ProjectSave, ProjectSaveAs, ProjectTrackSave, StorageUsage, TakeRead
 from app.upload_limits import LimitedBodyRoute
 
@@ -50,6 +50,106 @@ def _same_updated_at(stored: datetime, expected: datetime) -> bool:
 def _next_updated_at(stored: datetime) -> datetime:
     # Strictly increasing, so every save produces a new version.
     return max(datetime.now(timezone.utc), _as_utc(stored) + timedelta(microseconds=1))
+
+
+DEFAULT_TEMPO_BPM = 120
+DEFAULT_PROJECT_TRACKS = [
+    ProjectTrackSave(name="Lead", instrument_id="grand-piano"),
+    ProjectTrackSave(name="Bass", instrument_id="finger-bass"),
+    ProjectTrackSave(name="Drums", instrument_id="drum-kit"),
+    ProjectTrackSave(name="Vocal / Hum", instrument_id="grand-piano"),
+]
+
+
+def _default_tempo(db: Session) -> int:
+    row = db.get(AppSetting, "default_tempo_bpm")
+    if row is None:
+        return DEFAULT_TEMPO_BPM
+    try:
+        tempo = int(row.value)
+    except (TypeError, ValueError):
+        return DEFAULT_TEMPO_BPM
+    return tempo if 40 <= tempo <= 240 else DEFAULT_TEMPO_BPM
+
+
+def _default_session(project_id: uuid.UUID, tempo_bpm: int) -> dict:
+    return {
+        "version": 1,
+        "projectId": str(project_id),
+        "tempoBpm": tempo_bpm,
+        "looping": True,
+        "masterVolume": 0.86,
+        "selectedTrackId": "t1",
+        "tracks": [
+            {
+                "id": "t1",
+                "name": "Lead",
+                "instrumentId": "grand-piano",
+                "kind": "midi",
+                "color": "#f59e0b",
+                "muted": False,
+                "solo": False,
+                "armed": True,
+                "volume": 0.9,
+                "clips": [{"id": "c1", "startStep": 0, "lengthSteps": 32, "label": "MIDI clip", "kind": "midi"}],
+            },
+            {
+                "id": "t2",
+                "name": "Bass",
+                "instrumentId": "finger-bass",
+                "kind": "midi",
+                "color": "#38bdf8",
+                "muted": False,
+                "solo": False,
+                "armed": False,
+                "volume": 0.74,
+                "clips": [{"id": "c2", "startStep": 0, "lengthSteps": 32, "label": "MIDI clip", "kind": "midi"}],
+            },
+            {
+                "id": "t3",
+                "name": "Drums",
+                "instrumentId": "drum-kit",
+                "kind": "midi",
+                "color": "#a78bfa",
+                "muted": False,
+                "solo": False,
+                "armed": False,
+                "volume": 0.9,
+                "clips": [{"id": "c3", "startStep": 0, "lengthSteps": 64, "label": "Pattern", "kind": "midi"}],
+            },
+            {
+                "id": "t4",
+                "name": "Vocal / Hum",
+                "instrumentId": "grand-piano",
+                "kind": "audio",
+                "color": "#34d399",
+                "muted": False,
+                "solo": False,
+                "armed": False,
+                "volume": 0.7,
+                "clips": [],
+            },
+        ],
+        "notesByTrack": {},
+        "takes": [],
+        "melody": None,
+    }
+
+
+def _tracks_from_session(session: dict | None) -> list[ProjectTrackSave] | None:
+    if not session or not isinstance(session.get("tracks"), list):
+        return None
+    tracks: list[ProjectTrackSave] = []
+    for item in session["tracks"]:
+        if not isinstance(item, dict) or not item.get("name"):
+            return None
+        tracks.append(
+            ProjectTrackSave(
+                name=str(item["name"]),
+                instrument_id=str(item.get("instrumentId") or item.get("instrument_id") or "grand-piano"),
+            )
+        )
+    return tracks or None
 
 
 def _replace_tracks(project: Project, tracks: list[ProjectTrackSave]) -> None:
@@ -97,11 +197,12 @@ def list_projects(db: Session = Depends(get_db), owner: Owner = Depends(get_curr
 def create_project(
     payload: ProjectCreate, db: Session = Depends(get_db), owner: Owner = Depends(get_current_owner)
 ) -> Project:
+    tempo_bpm = payload.tempo_bpm if payload.tempo_bpm is not None else _default_tempo(db)
     project = Project(
         owner_id=owner.id,
         name=payload.name.strip(),
         description=payload.description,
-        tempo_bpm=payload.tempo_bpm,
+        tempo_bpm=tempo_bpm,
         status="draft",
         session_json=payload.session,
     )
@@ -110,8 +211,11 @@ def create_project(
     if payload.session:
         session = dict(payload.session)
         session["projectId"] = str(project.id)
+        session["tempoBpm"] = tempo_bpm
         project.session_json = session
-    tracks = payload.tracks or [ProjectTrackSave(name="Track 1", instrument_id="grand-piano")]
+    else:
+        project.session_json = _default_session(project.id, tempo_bpm)
+    tracks = payload.tracks or _tracks_from_session(project.session_json) or list(DEFAULT_PROJECT_TRACKS)
     _replace_tracks(project, tracks)
     db.commit()
     return _load_project(db, project.id, owner)
@@ -215,7 +319,7 @@ def save_as_project(
             owner_id=owner.id,
             name=request.name.strip(),
             description=request.description,
-            tempo_bpm=request.tempo_bpm,
+            tempo_bpm=request.tempo_bpm if request.tempo_bpm is not None else _default_tempo(db),
             status="draft",
         )
         db.add(project)
@@ -223,7 +327,7 @@ def save_as_project(
         project.session_json = take_storage.copy_takes_for_new_project(
             db, project_id, request.session, source_id, uploads
         )
-        _replace_tracks(project, request.tracks or [ProjectTrackSave(name="Track 1", instrument_id="grand-piano")])
+        _replace_tracks(project, request.tracks or _tracks_from_session(request.session) or list(DEFAULT_PROJECT_TRACKS))
         if request.request_id is not None:
             db.add(IdempotencyKey(owner_id=owner.id, key=request.request_id, project_id=project_id, request_hash=_request_hash(request)))
         db.commit()

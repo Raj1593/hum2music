@@ -7,24 +7,26 @@ type Props = {
   open: boolean;
   busy: boolean;
   error: string | null;
+  defaultTempo?: number;
   onClose: () => void;
   onCreate: (payload: { name: string; description?: string; tempo_bpm: number }) => Promise<void>;
 };
 
-export function CreateProjectModal({ open, busy, error, onClose, onCreate }: Props) {
+export function CreateProjectModal({ open, busy, error, defaultTempo = 120, onClose, onCreate }: Props) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [tempo, setTempo] = useState(120);
+  const [tempo, setTempo] = useState(defaultTempo);
   const titleId = useId();
 
   useEffect(() => {
     if (!open) return;
+    setTempo(defaultTempo);
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, defaultTempo]);
 
   if (!open) return null;
 
@@ -37,7 +39,7 @@ export function CreateProjectModal({ open, busy, error, onClose, onCreate }: Pro
     });
     setName("");
     setDescription("");
-    setTempo(120);
+    setTempo(defaultTempo);
   }
 
   return (

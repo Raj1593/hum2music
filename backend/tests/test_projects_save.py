@@ -118,7 +118,8 @@ def test_save_rejects_stale_overwrite() -> None:
     assert response.status_code == 409
     loaded = client.get(f"/api/v1/projects/{project['id']}").json()
     assert loaded["tempo_bpm"] == 110
-    assert loaded["session"] is None
+    assert loaded["session"]["notesByTrack"] == {}
+    assert [track["name"] for track in loaded["tracks"]] == ["Lead", "Bass", "Drums", "Vocal / Hum"]
 
 
 def test_save_rejects_session_from_another_project() -> None:
@@ -133,7 +134,8 @@ def test_save_rejects_session_from_another_project() -> None:
     )
     assert response.status_code == 409
     loaded = client.get(f"/api/v1/projects/{first['id']}").json()
-    assert loaded["session"] is None
+    assert loaded["session"]["projectId"] == first["id"]
+    assert loaded["session"]["notesByTrack"] == {}
 
 
 def test_save_as_creates_independent_project() -> None:

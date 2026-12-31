@@ -95,6 +95,7 @@ export function resolveSession(remote: Project): ResolvedSession {
   };
 
   if (!backend) {
+    // A missing server session is not the same as a saved empty session.
     const session = local ? { ...local, tempoBpm: local.tempoBpm || remote.tempo_bpm } : emptySession(remote.id, remote.tempo_bpm);
     // An empty fingerprint marks this copy as unsaved work based on the current version.
     writeSyncState(remote.id, base, null);

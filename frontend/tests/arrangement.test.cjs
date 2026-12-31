@@ -180,6 +180,12 @@ test("longer arrangements survive save and reopen", () => {
 
 test("existing four-bar sessions keep their timing and default length", () => {
   const session = store.emptySession("legacy", 120);
+  session.notesByTrack = {
+    t1: [
+      { id: "n1", pitch: 60, startStep: 0, durationSteps: 4, velocity: 96 },
+      { id: "n7", pitch: 60, startStep: 28, durationSteps: 4, velocity: 90 },
+    ],
+  };
   const reopened = store.sessionFromProject("legacy", JSON.parse(JSON.stringify(session)), 120);
   assert.ok(reopened);
   assert.deepEqual(

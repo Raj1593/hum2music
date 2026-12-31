@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { ApiError, api } from "@/lib/api";
+import { newProjectCreatePayload, resolveDefaultTempo } from "@/lib/session-store";
 import type { Health, Project, Ready } from "@/lib/types";
 
 export default function DashboardPage() {
@@ -17,17 +18,20 @@ export default function DashboardPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [defaultTempo, setDefaultTempo] = useState(120);
 
   const refresh = useCallback(async () => {
     try {
-      const [projectList, healthStatus, readyStatus] = await Promise.all([
+      const [projectList, healthStatus, readyStatus, settings] = await Promise.all([
         api.listProjects(),
         api.health(),
         api.ready(),
+        api.getSettings().catch(() => null),
       ]);
       setProjects(projectList);
       setHealth(healthStatus);
       setReady(readyStatus);
+      setDefaultTempo(resolveDefaultTempo(settings?.default_tempo_bpm));
       setLoadError(null);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Cannot reach the API. Start the backend.";
@@ -43,7 +47,7 @@ export default function DashboardPage() {
     setBusy(true);
     setCreateError(null);
     try {
-      const created = await api.createProject(payload);
+      const created = await api.createProject(newProjectCreatePayload(payload));
       setModalOpen(false);
       await refresh();
       window.location.href = `/studio?project=${created.id}`;
@@ -132,6 +136,7 @@ export default function DashboardPage() {
         open={modalOpen}
         busy={busy}
         error={createError}
+        defaultTempo={defaultTempo}
         onClose={() => setModalOpen(false)}
         onCreate={handleCreate}
       />
