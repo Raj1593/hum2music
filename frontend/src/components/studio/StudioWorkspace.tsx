@@ -35,6 +35,7 @@ import {
   deleteTakeFromSession,
   DEFAULT_TUNING,
   emptySession,
+  arrangementStepsForSession,
   extractedNotesToMidi,
   leadMidiTrack,
   loadSession,
@@ -48,7 +49,16 @@ import {
   type StudioSession,
   type TakeMeta,
 } from "@/lib/session-store";
-import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, type MidiNote, type StudioClip, type StudioTrack } from "@/lib/studio";
+import {
+  STEPS_PER_BEAT,
+  clampPlayhead,
+  isAudioTrack,
+  takeLengthSteps,
+  transportAfterStep,
+  type MidiNote,
+  type StudioClip,
+  type StudioTrack,
+} from "@/lib/studio";
 import type { Instrument, Project, TuningOptions } from "@/lib/types";
 
 type Dock = "piano" | "record" | "melody";
@@ -765,22 +775,24 @@ export function StudioWorkspace({ projectId }: Props) {
     let frame = 0;
     const tick = () => {
       const nextHead = studioEngine.currentPlayhead();
-      if (nextHead >= TOTAL_STEPS) {
-        if (sessionRef.current.looping) {
-          if (!restartingRef.current) {
-            restartingRef.current = true;
-            void startPlayback(0, true).finally(() => {
-              restartingRef.current = false;
-            });
-          }
-          frame = window.requestAnimationFrame(tick);
-          return;
+      const arrangementSteps = arrangementStepsForSession(sessionRef.current);
+      const transport = transportAfterStep(nextHead, arrangementSteps, sessionRef.current.looping);
+      if (transport.looped) {
+        if (!restartingRef.current) {
+          restartingRef.current = true;
+          void startPlayback(0, true).finally(() => {
+            restartingRef.current = false;
+          });
         }
+        frame = window.requestAnimationFrame(tick);
+        return;
+      }
+      if (transport.ended) {
         playGenRef.current += 1;
         transportRef.current = "stopped";
         studioEngine.finish();
         setPlaying(false);
-        setPlayhead(TOTAL_STEPS);
+        setPlayhead(transport.playhead);
         return;
       }
       setPlayhead(nextHead);
@@ -808,13 +820,15 @@ export function StudioWorkspace({ projectId }: Props) {
       setEngineError(null);
       await takesLoadingRef.current;
       if (gen !== playGenRef.current) return;
+      const arrangementSteps = arrangementStepsForSession(sessionRef.current);
       await studioEngine.play({
         tempoBpm: sessionRef.current.tempoBpm,
-        playhead: fromStep,
+        playhead: clampPlayhead(fromStep, arrangementSteps),
         looping: sessionRef.current.looping,
         tracks: sessionRef.current.tracks,
         notesByTrack: sessionRef.current.notesByTrack,
         takes: engineTakes(),
+        arrangementSteps,
         keepTails,
       });
       if (gen !== playGenRef.current) {
@@ -840,7 +854,8 @@ export function StudioWorkspace({ projectId }: Props) {
       setPlayhead(pausedAt);
       return;
     }
-    await startPlayback(playhead >= TOTAL_STEPS ? 0 : playhead);
+    const arrangementSteps = arrangementStepsForSession(sessionRef.current);
+    await startPlayback(playhead >= arrangementSteps ? 0 : playhead);
   }
 
   function handleStop() {
@@ -947,8 +962,8 @@ export function StudioWorkspace({ projectId }: Props) {
     }
 
     const midiNotes = extractedNotesToMidi(result.notes, current.tempoBpm);
-    if (midiNotes.length === 0) {
-      throw new Error("Detected notes fell outside the current 4-bar arrangement.");
+    if (midiNotes.length !== result.notes.length) {
+      throw new Error("Extracted notes could not be placed on the Lead track.");
     }
 
     persist({ ...applyExtractedMelody(sessionRef.current, midiNotes), melody: melodyState });
@@ -1013,6 +1028,11 @@ export function StudioWorkspace({ projectId }: Props) {
   const selectedTrack = session.tracks.find((track) => track.id === session.selectedTrackId);
   const selectedIsAudio = selectedTrack ? isAudioTrack(selectedTrack) : false;
   const selectedNotes = selectedIsAudio ? [] : (session.notesByTrack[session.selectedTrackId] ?? []);
+  const arrangementSteps = arrangementStepsForSession(session);
+
+  useEffect(() => {
+    setPlayhead((current) => clampPlayhead(current, arrangementSteps));
+  }, [arrangementSteps]);
   const projectName = project?.name ?? "Untitled session";
 
   if (blocked) {
@@ -1157,12 +1177,14 @@ export function StudioWorkspace({ projectId }: Props) {
           tracks={timelineTracks}
           selectedId={session.selectedTrackId}
           playhead={playhead}
+          arrangementSteps={arrangementSteps}
           lanesRef={laneScrollRef}
           onLanesScroll={(event) => syncArrangementScroll(event.currentTarget, trackScrollRef.current)}
           onSelect={(id) => persist({ ...session, selectedTrackId: id })}
           onSeek={(step) => {
-            setPlayhead(step);
-            if (playing) void startPlayback(step);
+            const next = clampPlayhead(step, arrangementSteps);
+            setPlayhead(next);
+            if (playing) void startPlayback(next);
           }}
         />
       </div>
@@ -1185,7 +1207,7 @@ export function StudioWorkspace({ projectId }: Props) {
                 Vocal / Hum plays recorded microphone audio only. Select a MIDI track to edit piano-roll notes.
               </div>
             ) : (
-              <PianoRoll notes={selectedNotes} playhead={playhead} onChange={updateNotes} />
+              <PianoRoll notes={selectedNotes} playhead={playhead} arrangementSteps={arrangementSteps} onChange={updateNotes} />
             )
           ) : dock === "melody" ? (
             <MelodyAssistant
@@ -1241,11 +1263,11 @@ function clipsForTrack(track: StudioTrack, notes: MidiNote[], takes: TakeMeta[],
     });
   }
   for (const take of takes.filter((item) => item.trackId === track.id && isAudioTrack(track))) {
-    const lengthSteps = Math.max(STEPS_PER_BEAT, Math.round(take.duration / (60 / tempoBpm / STEPS_PER_BEAT)));
+    const lengthSteps = Math.max(STEPS_PER_BEAT, takeLengthSteps(take.duration, tempoBpm));
     clips.push({
       id: take.id,
       startStep: take.startStep,
-      lengthSteps: Math.min(TOTAL_STEPS - take.startStep, lengthSteps),
+      lengthSteps,
       label: take.name,
       kind: "audio",
     });

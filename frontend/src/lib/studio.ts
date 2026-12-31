@@ -2,11 +2,18 @@ import type { Articulation, TrackPerformance } from "@/lib/instruments/types";
 
 export const BEATS_PER_BAR = 4;
 export const STEPS_PER_BEAT = 4;
-export const ARRANGEMENT_BARS = 4;
-export const TOTAL_STEPS = ARRANGEMENT_BARS * BEATS_PER_BAR * STEPS_PER_BEAT;
+export const STEPS_PER_BAR = BEATS_PER_BAR * STEPS_PER_BEAT;
+/** Existing projects open as 4 bars. Longer content grows the arrangement. */
+export const MIN_ARRANGEMENT_BARS = 4;
+export const ARRANGEMENT_BARS = MIN_ARRANGEMENT_BARS;
+export const TOTAL_STEPS = ARRANGEMENT_BARS * STEPS_PER_BAR;
 export const PIANO_LOW = 36; // C2
 export const PIANO_HIGH = 96; // C7
 export const TRACK_LANE_HEIGHT = 92;
+/** Matches the backend analysis ceiling so extracted phrases can be placed in full. */
+export const MAX_AUDIO_SECONDS = 60;
+export const MIN_TEMPO_BPM = 40;
+export const MAX_TEMPO_BPM = 240;
 
 export type StudioClip = {
   id: string;
@@ -61,6 +68,56 @@ export function formatTimecode(step: number, tempoBpm: number): string {
   const secs = Math.floor(seconds % 60);
   const frames = Math.floor((seconds % 1) * 100);
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${String(frames).padStart(2, "0")}`;
+}
+
+export function clampTempo(tempoBpm: number): number {
+  if (!Number.isFinite(tempoBpm)) return 120;
+  return Math.min(MAX_TEMPO_BPM, Math.max(MIN_TEMPO_BPM, tempoBpm));
+}
+
+export function secondsPerStep(tempoBpm: number): number {
+  return 60 / clampTempo(tempoBpm) / STEPS_PER_BEAT;
+}
+
+export function barsForSteps(steps: number): number {
+  const safe = Number.isFinite(steps) ? Math.max(0, steps) : 0;
+  return Math.max(MIN_ARRANGEMENT_BARS, Math.ceil(safe / STEPS_PER_BAR) || MIN_ARRANGEMENT_BARS);
+}
+
+export function arrangementStepsForContent(contentEndStep: number): number {
+  return barsForSteps(contentEndStep) * STEPS_PER_BAR;
+}
+
+export function takeLengthSteps(durationSeconds: number, tempoBpm: number): number {
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return 0;
+  return Math.max(1, Math.round(durationSeconds / secondsPerStep(tempoBpm)));
+}
+
+export function playbackDurationSeconds(arrangementSteps: number, tempoBpm: number): number {
+  return Math.max(0, arrangementSteps) * secondsPerStep(tempoBpm);
+}
+
+export function clampPlayhead(step: number, arrangementSteps: number): number {
+  const end = Math.max(TOTAL_STEPS, arrangementSteps);
+  if (!Number.isFinite(step)) return 0;
+  return Math.max(0, Math.min(end, step));
+}
+
+export function transportAfterStep(
+  playhead: number,
+  arrangementSteps: number,
+  looping: boolean,
+): { playhead: number; ended: boolean; looped: boolean } {
+  const end = Math.max(TOTAL_STEPS, arrangementSteps);
+  if (playhead < end) return { playhead, ended: false, looped: false };
+  if (looping) return { playhead: 0, ended: false, looped: true };
+  return { playhead: end, ended: true, looped: false };
+}
+
+export function seekStepForBar(barIndex: number, arrangementBars: number): number {
+  const bars = Math.max(MIN_ARRANGEMENT_BARS, arrangementBars);
+  const index = Math.max(0, Math.min(bars - 1, Math.floor(barIndex)));
+  return index * STEPS_PER_BAR;
 }
 
 export function defaultTracks(): StudioTrack[] {

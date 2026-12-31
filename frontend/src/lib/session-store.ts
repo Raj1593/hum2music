@@ -1,12 +1,13 @@
 import type { MidiNote, StudioTrack } from "@/lib/studio";
 import {
-  STEPS_PER_BEAT,
-  TOTAL_STEPS,
+  arrangementStepsForContent,
   defaultTracks,
   isAudioTrack,
   isMidiTrack,
   normalizeTrack,
+  secondsPerStep,
   seedNotes,
+  takeLengthSteps,
 } from "@/lib/studio";
 import type { ExtractedMidiNote, KeyEstimate, MelodyAnalysis, TuningOptions } from "@/lib/types";
 
@@ -292,23 +293,41 @@ export function leadMidiTrack(session: StudioSession): StudioTrack | undefined {
 }
 
 export function extractedNotesToMidi(notes: ExtractedMidiNote[], tempoBpm: number): MidiNote[] {
-  const secondsPerStep = 60 / tempoBpm / STEPS_PER_BEAT;
-  return notes.flatMap((note, index) => {
-    const startStep = Math.max(0, Math.round(note.start / secondsPerStep));
-    if (startStep >= TOTAL_STEPS) return [];
-    const durationSteps = Math.max(1, Math.round(note.duration / secondsPerStep));
-    return [
-      {
-        id: `ext-${Date.now()}-${index}-${note.note}`,
-        pitch: Math.max(0, Math.min(127, Math.round(note.note))),
-        startStep,
-        durationSteps: Math.min(durationSteps, TOTAL_STEPS - startStep),
-        velocity: Math.max(1, Math.min(127, Math.round(note.velocity))),
-        confidence: note.confidence,
-        uncertain: Boolean(note.uncertain),
-      },
-    ];
+  const stepSeconds = secondsPerStep(tempoBpm);
+  return notes.map((note, index) => {
+    const startStep = Math.max(0, Math.round(note.start / stepSeconds));
+    const durationSteps = Math.max(1, Math.round(note.duration / stepSeconds));
+    return {
+      id: `ext-${Date.now()}-${index}-${note.note}`,
+      pitch: Math.max(0, Math.min(127, Math.round(note.note))),
+      startStep,
+      durationSteps,
+      velocity: Math.max(1, Math.min(127, Math.round(note.velocity))),
+      confidence: note.confidence,
+      uncertain: Boolean(note.uncertain),
+    };
   });
+}
+
+export function contentEndStep(session: Pick<StudioSession, "notesByTrack" | "takes" | "tempoBpm">): number {
+  let end = 0;
+  for (const notes of Object.values(session.notesByTrack ?? {})) {
+    for (const note of notes ?? []) {
+      if (!note || !Number.isFinite(note.startStep) || !Number.isFinite(note.durationSteps)) continue;
+      end = Math.max(end, note.startStep + Math.max(0, note.durationSteps));
+    }
+  }
+  for (const take of session.takes ?? []) {
+    if (!take) continue;
+    end = Math.max(end, Math.max(0, take.startStep) + takeLengthSteps(take.duration, session.tempoBpm));
+  }
+  return end;
+}
+
+export function arrangementStepsForSession(
+  session: Pick<StudioSession, "notesByTrack" | "takes" | "tempoBpm">,
+): number {
+  return arrangementStepsForContent(contentEndStep(session));
 }
 
 export function applyExtractedMelody(

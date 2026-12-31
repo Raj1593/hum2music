@@ -192,8 +192,8 @@ export default function RecordPage() {
     }
 
     const midiNotes = extractedNotesToMidi(result.notes, current.tempoBpm);
-    if (midiNotes.length === 0) {
-      throw new Error("Detected notes fell outside the current 4-bar arrangement.");
+    if (midiNotes.length !== result.notes.length) {
+      throw new Error("Extracted notes could not be placed on the Lead track.");
     }
 
     const next = { ...applyExtractedMelody(current, midiNotes), melody: melodyState };

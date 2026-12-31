@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/safety.test.cjs tests/piano.test.cjs",
+    "test": "node --test tests/safety.test.cjs tests/piano.test.cjs tests/arrangement.test.cjs",
     "test:audio": "node tests/browser/piano.e2e.cjs"
   },
   "dependencies": {

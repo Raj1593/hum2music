@@ -2,7 +2,16 @@ import { performNotes } from "@/lib/instruments/performance";
 import type { SamplerInstrument } from "@/lib/instruments/sampler";
 import type { PerformanceControls, SampleLoadProgress, SampleRequest, TrackPerformance } from "@/lib/instruments/types";
 import { describePianoProgress, isPianoInstrument, PIANO_PROFILE, pianoSampler, type PianoSampleStatus } from "@/lib/piano-sampler";
-import { STEPS_PER_BEAT, TOTAL_STEPS, isAudioTrack, isMidiTrack, trackAudible, type MidiNote, type StudioTrack } from "@/lib/studio";
+import {
+  STEPS_PER_BEAT,
+  TOTAL_STEPS,
+  arrangementStepsForContent,
+  isAudioTrack,
+  isMidiTrack,
+  trackAudible,
+  type MidiNote,
+  type StudioTrack,
+} from "@/lib/studio";
 
 export type EngineTake = {
   id: string;
@@ -18,6 +27,7 @@ type PlayOptions = {
   tracks: StudioTrack[];
   notesByTrack: Record<string, MidiNote[]>;
   takes: EngineTake[];
+  arrangementSteps?: number;
   /** Let release tails from the previous pass ring into this one. */
   keepTails?: boolean;
 };
@@ -81,6 +91,7 @@ export class StudioEngine {
   private startStep = 0;
   private tempoBpm = 120;
   private looping = true;
+  private arrangementSteps = TOTAL_STEPS;
   private playGeneration = 0;
   private masterVolume = 0.86;
   playing = false;
@@ -176,13 +187,14 @@ export class StudioEngine {
     }
     this.tempoBpm = options.tempoBpm;
     this.looping = options.looping;
+    this.arrangementSteps = resolveArrangementSteps(options.arrangementSteps, options.notesByTrack, options.takes, options.tempoBpm);
     this.startStep = options.playhead;
     this.startedAt = context.currentTime + START_DELAY;
     this.playing = true;
     this.applyMix(options.tracks);
 
     const stepSeconds = secondsPerStep(options.tempoBpm);
-    const remainingSteps = Math.max(0, TOTAL_STEPS - options.playhead);
+    const remainingSteps = Math.max(0, this.arrangementSteps - options.playhead);
     const windowSeconds = remainingSteps * stepSeconds;
     const tracksById = new Map(options.tracks.map((track) => [track.id, track]));
 
@@ -190,7 +202,7 @@ export class StudioEngine {
       if (!isMidiTrack(track)) continue;
       const notes = options.notesByTrack[track.id] ?? [];
       if (usesPiano(track)) {
-        this.schedulePiano(context, track, notes, options.playhead, stepSeconds, windowSeconds);
+        this.schedulePiano(context, track, notes, options.playhead, stepSeconds, windowSeconds, this.arrangementSteps);
         continue;
       }
       for (const note of notes) {
@@ -232,7 +244,7 @@ export class StudioEngine {
   }
 
   hasReachedEnd(): boolean {
-    return this.playing && !this.looping && this.currentPlayhead() >= TOTAL_STEPS - 0.001;
+    return this.playing && !this.looping && this.currentPlayhead() >= this.arrangementSteps - 0.001;
   }
 
   masterRms(): number {
@@ -331,11 +343,12 @@ export class StudioEngine {
   }
 
   private requestsFor(tracks: StudioTrack[], notesByTrack: Record<string, MidiNote[]>): SampleRequest[] {
+    const endStep = resolveArrangementSteps(undefined, notesByTrack, [], this.tempoBpm);
     return tracks.filter(usesPiano).flatMap((track) =>
       performNotes(notesByTrack[track.id] ?? [], this.performanceFor(track), PIANO_PROFILE.capabilities, {
         origin: 0,
         fromStep: 0,
-        endStep: TOTAL_STEPS,
+        endStep,
         secondsPerStep: 0.125,
       }).map(({ pitch, velocity }) => ({ pitch, velocity })),
     );
@@ -364,6 +377,7 @@ export class StudioEngine {
     playhead: number,
     stepSeconds: number,
     windowSeconds: number,
+    arrangementSteps: number,
   ): void {
     if (notes.length === 0) return;
     let instrument = this.instruments.get(track.id);
@@ -377,7 +391,7 @@ export class StudioEngine {
       performNotes(notes, controls, instrument.capabilities, {
         origin: this.startedAt,
         fromStep: playhead,
-        endStep: TOTAL_STEPS,
+        endStep: arrangementSteps,
         secondsPerStep: stepSeconds,
       }),
     );
@@ -500,6 +514,28 @@ export class StudioEngine {
 
 function usesPiano(track: StudioTrack): boolean {
   return isMidiTrack(track) && isPianoInstrument(track.instrumentId);
+}
+
+function resolveArrangementSteps(
+  requested: number | undefined,
+  notesByTrack: Record<string, MidiNote[]>,
+  takes: EngineTake[],
+  tempoBpm: number,
+): number {
+  if (typeof requested === "number" && Number.isFinite(requested) && requested > 0) {
+    return Math.max(TOTAL_STEPS, requested);
+  }
+  let end = 0;
+  for (const notes of Object.values(notesByTrack)) {
+    for (const note of notes ?? []) {
+      end = Math.max(end, note.startStep + note.durationSteps);
+    }
+  }
+  const stepSeconds = 60 / tempoBpm / STEPS_PER_BEAT;
+  for (const take of takes) {
+    end = Math.max(end, take.startStep + take.buffer.duration / stepSeconds);
+  }
+  return arrangementStepsForContent(end);
 }
 
 export const studioEngine = new StudioEngine();

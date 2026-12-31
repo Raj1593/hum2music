@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 type Props = {
   notes: MidiNote[];
   playhead: number;
+  arrangementSteps?: number;
   onChange: (notes: MidiNote[]) => void;
 };
 
@@ -26,7 +27,8 @@ type DragState = {
 const ROW_HEIGHT = 22;
 const LABEL_WIDTH = 48;
 
-export function PianoRoll({ notes, playhead, onChange }: Props) {
+export function PianoRoll({ notes, playhead, arrangementSteps = TOTAL_STEPS, onChange }: Props) {
+  const totalSteps = Math.max(TOTAL_STEPS, arrangementSteps);
   const pitches = useMemo(() => {
     const rows: number[] = [];
     for (let pitch = PIANO_HIGH; pitch >= PIANO_LOW; pitch -= 1) rows.push(pitch);
@@ -198,7 +200,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
     if (!grid) return;
     const rect = grid.getBoundingClientRect();
     const width = Math.max(1, rect.width - LABEL_WIDTH);
-    const deltaSteps = ((event.clientX - drag.originX) / width) * TOTAL_STEPS;
+    const deltaSteps = ((event.clientX - drag.originX) / width) * totalSteps;
     const deltaPitch = -Math.round((event.clientY - drag.originY) / ROW_HEIGHT);
     const next = drag.startNotes.map((note) => {
       if (!drag.selectedIds.includes(note.id)) return note;
@@ -263,7 +265,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
       setCursor((current) => ({ ...current, step: Math.max(0, current.step - 1) }));
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      setCursor((current) => ({ ...current, step: Math.min(TOTAL_STEPS - 1, current.step + 1) }));
+      setCursor((current) => ({ ...current, step: Math.min(totalSteps - 1, current.step + 1) }));
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       createOrSelect(cursor.pitch, cursor.step, false);
@@ -358,7 +360,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
         onPointerCancel={endDrag}
         className="relative min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
       >
-        <div className="relative min-w-[720px]">
+        <div className="relative" style={{ minWidth: Math.max(720, totalSteps * 12) }}>
           {pitches.map((pitch) => (
             <div key={pitch} role="row" className="flex h-[22px]">
               <div
@@ -370,7 +372,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
                 {midiName(pitch)}
               </div>
               <div className="relative flex flex-1">
-                {Array.from({ length: TOTAL_STEPS }, (_, step) => {
+                {Array.from({ length: totalSteps }, (_, step) => {
                   const focused = cursor.pitch === pitch && cursor.step === step;
                   return (
                     <button
@@ -428,8 +430,8 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
                 )}
                 style={{
                   top: row * ROW_HEIGHT,
-                  left: `calc(${LABEL_WIDTH}px + (100% - ${LABEL_WIDTH}px) * ${note.startStep / TOTAL_STEPS})`,
-                  width: `calc((100% - ${LABEL_WIDTH}px) * ${note.durationSteps / TOTAL_STEPS})`,
+                  left: `calc(${LABEL_WIDTH}px + (100% - ${LABEL_WIDTH}px) * ${note.startStep / totalSteps})`,
+                  width: `calc((100% - ${LABEL_WIDTH}px) * ${note.durationSteps / totalSteps})`,
                 }}
               >
                 <span
@@ -447,7 +449,7 @@ export function PianoRoll({ notes, playhead, onChange }: Props) {
           <div
             className="pointer-events-none absolute inset-y-0 z-30 w-px bg-amber-300/80"
             style={{
-              left: `calc(${LABEL_WIDTH}px + (100% - ${LABEL_WIDTH}px) * ${Math.min(playhead, TOTAL_STEPS) / TOTAL_STEPS})`,
+              left: `calc(${LABEL_WIDTH}px + (100% - ${LABEL_WIDTH}px) * ${Math.min(playhead, totalSteps) / totalSteps})`,
             }}
           />
         </div>
