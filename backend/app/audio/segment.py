@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from app.audio.pitch import MAX_MIDI, MIN_MIDI, PitchTrack, midi_note_name
+from app.audio.pitch import MAX_MIDI, MIN_MIDI, PitchTrack, is_tail_fragment, midi_note_name
 
 MIN_NOTE_SECONDS = 0.07
 MAX_GAP_FILL_SECONDS = 0.045
@@ -286,6 +286,10 @@ def _split_one(note: SegmentedNote, track: PitchTrack) -> list[SegmentedNote]:
         return [note]
 
     cuts = [0] + valleys + [region.size]
+    cuts = _drop_tail_cuts(cuts, start_idx, track)
+    if len(cuts) == 2:
+        return [note]
+
     pieces: list[SegmentedNote] = []
     for left, right in zip(cuts, cuts[1:]):
         if right - left < 3:
@@ -320,6 +324,18 @@ def _split_one(note: SegmentedNote, track: PitchTrack) -> list[SegmentedNote]:
             )
         )
     return pieces or [note]
+
+
+def _drop_tail_cuts(cuts: list[int], offset: int, track: PitchTrack) -> list[int]:
+    """Keep a decaying tail joined to its note, so the note keeps its full length."""
+    if track.guarded is None or not track.guarded.any():
+        return cuts
+    at = lambda i: float(track.times[min(offset + i, len(track.times) - 1)])
+    kept = [cuts[0]]
+    for cut, after in zip(cuts[1:-1], cuts[2:]):
+        if not is_tail_fragment(track, (at(kept[-1]), at(cut)), (at(cut), at(after))):
+            kept.append(cut)
+    return kept + [cuts[-1]]
 
 
 def _merge_fragments(notes: list[SegmentedNote], hop_seconds: float) -> list[SegmentedNote]:

@@ -9,6 +9,8 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import butter, sosfilt
 
+from app.audio.drone import detect_drone
+
 logger = logging.getLogger(__name__)
 
 ANALYSIS_SR = 22050
@@ -17,6 +19,8 @@ PEAK_TARGET = 0.89
 ABS_SILENCE_RMS = 0.008
 FRAME_LENGTH = 2048
 HOP_LENGTH = 256
+LOW_LEVEL_MIN_RMS = 0.001  # -60 dBFS before normalisation
+LOW_LEVEL_MIN_FRAMES = 9
 
 
 class AudioDecodeError(ValueError):
@@ -37,6 +41,10 @@ class PreprocessedAudio:
     peak: float
     noise_floor: float
     silent: bool
+    low_level: bool = False
+    drone_hz: float | None = None
+    # Normalised audio before drone removal, used if removal fails or no other melody is found.
+    fallback_samples: np.ndarray | None = None
 
 
 def load_mono(path: str | Path) -> tuple[np.ndarray, int]:
@@ -73,8 +81,17 @@ def preprocess_audio(
     raw_peak = float(np.max(np.abs(samples))) if samples.size else 0.0
     noise_floor = _estimate_noise_floor(samples, sample_rate)
     silent = raw_peak <= 1e-6 or raw_rms < ABS_SILENCE_RMS
+    low_level, drone_hz, fallback = False, None, None
     if not silent:
         samples = _normalize_peak(samples)
+    elif raw_peak > 1e-6 and _has_sustained_level(samples, sample_rate):
+        drone = detect_drone(samples, sample_rate)
+        samples = _normalize_peak(samples)
+        # With nothing left after removal the tone stands alone, so it is kept as a note.
+        if drone is not None and _has_sustained_level(drone.residual, sample_rate):
+            fallback, drone_hz = samples, drone.fundamental_hz
+            samples = _normalize_peak(drone.residual)
+        silent, low_level = False, True
     return PreprocessedAudio(
         samples=samples.astype(np.float32),
         sample_rate=sample_rate,
@@ -84,7 +101,20 @@ def preprocess_audio(
         peak=raw_peak,
         noise_floor=noise_floor,
         silent=silent,
+        low_level=low_level,
+        drone_hz=drone_hz,
+        fallback_samples=fallback,
     )
+
+
+def _has_sustained_level(audio: np.ndarray, sample_rate: int) -> bool:
+    """True when any stretch of the clip is loud enough, however much silence surrounds it."""
+    run = 0
+    for loud in frame_rms(audio, sample_rate) >= LOW_LEVEL_MIN_RMS:
+        run = run + 1 if loud else 0
+        if run >= LOW_LEVEL_MIN_FRAMES:
+            return True
+    return False
 
 
 def frame_rms(audio: np.ndarray, sample_rate: int) -> np.ndarray:

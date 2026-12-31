@@ -91,4 +91,5 @@ def track(path, conditions: dict):
         return None
     rms = frame_rms(prepared.samples, prepared.sample_rate)
     floor = float(np.percentile(rms, 15)) if rms.size else prepared.noise_floor
-    return track_pitch(prepared.samples, prepared.sample_rate, reference_hz=conditions["reference_hz"], noise_floor=floor)
+    return track_pitch(prepared.samples, prepared.sample_rate, reference_hz=conditions["reference_hz"], noise_floor=floor,
+                       low_level=prepared.low_level, drone_hz=prepared.drone_hz, fallback_audio=prepared.fallback_samples)

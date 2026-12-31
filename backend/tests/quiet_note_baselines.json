@@ -1,0 +1,3250 @@
+{
+ "description": "Detector output before P1.4.1. 'snapshots' must stay exactly equal; 'max_false_notes' must not increase.",
+ "source_commit": "2a3281fd3bc047060965aed5e091ae411c6dc4fa",
+ "transcriber_source_sha256": "ed7b3036d852e29137880cb2321844e48536995f202c9fb7fa14189c6d51fd84",
+ "conditions": {
+  "max_duration_seconds": 60.0,
+  "min_duration_seconds": 0.12,
+  "analysis_sample_rate": 22050,
+  "reference_hz": 440.0
+ },
+ "environment": {
+  "python": "3.13.3",
+  "platform": "Windows",
+  "librosa": "1.0.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "numba": "0.68.1",
+  "soundfile": "0.13.1"
+ },
+ "snapshots": {
+  "v1/standard_1": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.5,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 0.2786,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9511,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 0.7779,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9332,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 59,
+     "name": "B3",
+     "start": 1.2887,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9538,
+     "midi_float": 59.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 1.7763,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9292,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.2756,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.963,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 59,
+     "name": "B3",
+     "start": 2.7864,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9598,
+     "midi_float": 59.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.5,
+    "pitch_min_hz": 195.998,
+    "pitch_max_hz": 295.366,
+    "pitch_min_note": "G3",
+    "pitch_max_note": "D4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9483,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2185,
+    "voiced_ratio": 0.7815,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7314,
+      "end": 0.7779,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.2423,
+      "end": 1.2887,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.2407,
+      "end": 2.2872,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.74,
+      "end": 2.7864,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.2392,
+      "end": 3.5,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v1/standard_2": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 44100,
+   "duration": 3.5,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.2902,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.955,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 0.7895,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9683,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 1.2887,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9639,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 1.7763,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9716,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 2.2756,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9796,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 2.7864,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9678,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.5,
+    "pitch_min_hz": 261.626,
+    "pitch_max_hz": 351.251,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "F4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9677,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2152,
+    "voiced_ratio": 0.7848,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.7415,
+      "end": 1.7879,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.2407,
+      "end": 2.2872,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.74,
+      "end": 2.7864,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.2392,
+      "end": 3.5,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v1/standard_3": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 48000,
+   "duration": 3.5,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 0.2786,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9281,
+     "midi_float": 50.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 53,
+     "name": "F3",
+     "start": 0.7663,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9377,
+     "midi_float": 53.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 1.2771,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9409,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 1.7763,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.943,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 53,
+     "name": "F3",
+     "start": 2.3104,
+     "duration": 0.4412,
+     "velocity": 120,
+     "confidence": 0.8564,
+     "midi_float": 53.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 2.7748,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9186,
+     "midi_float": 50.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.5,
+    "pitch_min_hz": 146.832,
+    "pitch_max_hz": 221.274,
+    "pitch_min_note": "D3",
+    "pitch_max_note": "A3",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9208,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2285,
+    "voiced_ratio": 0.7715,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7314,
+      "end": 0.7779,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.2307,
+      "end": 1.2771,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.7415,
+      "end": 1.7879,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.2407,
+      "end": 2.3104,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.7283,
+      "end": 2.7748,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.2392,
+      "end": 3.5,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v1/standard_4": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 44100,
+   "duration": 3.5,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 0.2786,
+     "duration": 0.4644,
+     "velocity": 120,
+     "confidence": 0.9606,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 69,
+     "name": "A4",
+     "start": 0.7895,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.8717,
+     "midi_float": 69.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 71,
+     "name": "B4",
+     "start": 1.2887,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9742,
+     "midi_float": 71.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 72,
+     "name": "C5",
+     "start": 1.7763,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9701,
+     "midi_float": 72.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 71,
+     "name": "B4",
+     "start": 2.2756,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9745,
+     "midi_float": 71.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 2.7864,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9815,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.5,
+    "pitch_min_hz": 391.995,
+    "pitch_max_hz": 524.765,
+    "pitch_min_note": "G4",
+    "pitch_max_note": "C5",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9554,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2219,
+    "voiced_ratio": 0.7781,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7314,
+      "end": 0.7895,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.2423,
+      "end": 1.2887,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.2407,
+      "end": 2.2872,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.74,
+      "end": 2.7864,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.2392,
+      "end": 3.5,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v1/sustained_1": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.8,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 0.2786,
+     "duration": 1.5673,
+     "velocity": 120,
+     "confidence": 0.9744,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 1.9853,
+     "duration": 1.579,
+     "velocity": 120,
+     "confidence": 0.9746,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.8,
+    "pitch_min_hz": 195.998,
+    "pitch_max_hz": 221.274,
+    "pitch_min_note": "G3",
+    "pitch_max_note": "A3",
+    "note_count": 2,
+    "average_pitch_confidence": 0.9745,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.1799,
+    "voiced_ratio": 0.8201,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.8344,
+      "end": 1.9737,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.541,
+      "end": 3.8,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v1/octave_change_1": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.8,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 0.2786,
+     "duration": 0.5224,
+     "velocity": 120,
+     "confidence": 0.9251,
+     "midi_float": 50.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 0.8475,
+     "duration": 0.4992,
+     "velocity": 120,
+     "confidence": 0.9868,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 1.4048,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.954,
+     "midi_float": 50.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 1.9505,
+     "duration": 0.4992,
+     "velocity": 120,
+     "confidence": 0.9842,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.4497,
+     "duration": 0.5573,
+     "velocity": 120,
+     "confidence": 0.9681,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 3.0534,
+     "duration": 0.4992,
+     "velocity": 120,
+     "confidence": 0.9489,
+     "midi_float": 50.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.8,
+    "pitch_min_hz": 146.832,
+    "pitch_max_hz": 296.22,
+    "pitch_min_note": "D3",
+    "pitch_max_note": "D4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9612,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2195,
+    "voiced_ratio": 0.7805,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7895,
+      "end": 0.8475,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3351,
+      "end": 1.4048,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.8808,
+      "end": 1.9389,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.9838,
+      "end": 3.0534,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.541,
+      "end": 3.8,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v1/slide_2": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 44100,
+   "duration": 4.1,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 58,
+     "name": "A#3",
+     "start": 0.2786,
+     "duration": 0.1393,
+     "velocity": 120,
+     "confidence": 0.6524,
+     "midi_float": 58.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.4876,
+     "duration": 0.6734,
+     "velocity": 120,
+     "confidence": 0.8776,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 1.161,
+     "duration": 0.1509,
+     "velocity": 120,
+     "confidence": 0.5895,
+     "midi_float": 61.875,
+     "cents_offset": -12.5,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 1.3816,
+     "duration": 0.6734,
+     "velocity": 120,
+     "confidence": 0.8951,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 2.055,
+     "duration": 0.1625,
+     "velocity": 120,
+     "confidence": 0.581,
+     "midi_float": 59.9,
+     "cents_offset": -10.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.2175,
+     "duration": 0.7314,
+     "velocity": 120,
+     "confidence": 0.9305,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 63,
+     "name": "D#4",
+     "start": 3.007,
+     "duration": 0.1045,
+     "velocity": 120,
+     "confidence": 0.68,
+     "midi_float": 63.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 3.1811,
+     "duration": 0.6618,
+     "velocity": 120,
+     "confidence": 0.9646,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 4.1,
+    "pitch_min_hz": 225.793,
+    "pitch_max_hz": 349.228,
+    "pitch_min_note": "A3",
+    "pitch_max_note": "F4",
+    "note_count": 8,
+    "average_pitch_confidence": 0.7713,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.1667,
+    "voiced_ratio": 0.8333,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.1378,
+      "end": 1.1842,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.0317,
+      "end": 2.0782,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.8313,
+      "end": 4.1,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v1/vibrato_3": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 48000,
+   "duration": 4.1,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 0.2902,
+     "duration": 0.8475,
+     "velocity": 120,
+     "confidence": 0.769,
+     "midi_float": 50.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    },
+    {
+     "note": 53,
+     "name": "F3",
+     "start": 1.1842,
+     "duration": 0.8824,
+     "velocity": 120,
+     "confidence": 0.7865,
+     "midi_float": 53.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 2.0782,
+     "duration": 0.8707,
+     "velocity": 120,
+     "confidence": 0.792,
+     "midi_float": 57.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    },
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 2.9954,
+     "duration": 0.8591,
+     "velocity": 120,
+     "confidence": 0.7923,
+     "midi_float": 55.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 4.1,
+    "pitch_min_hz": 144.31,
+    "pitch_max_hz": 227.101,
+    "pitch_min_note": "D3",
+    "pitch_max_note": "A#3",
+    "note_count": 4,
+    "average_pitch_confidence": 0.785,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.1695,
+    "voiced_ratio": 0.8305,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.1262,
+      "end": 1.1842,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.0317,
+      "end": 2.0782,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.9373,
+      "end": 2.9838,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.8429,
+      "end": 4.1,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/octave_up_low": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.33,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 40,
+     "name": "E2",
+     "start": 0.3367,
+     "duration": 0.4644,
+     "velocity": 120,
+     "confidence": 0.8808,
+     "midi_float": 40.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 40,
+     "name": "E2",
+     "start": 0.894,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.8718,
+     "midi_float": 40.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 43,
+     "name": "G2",
+     "start": 1.428,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.8881,
+     "midi_float": 43.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 40,
+     "name": "E2",
+     "start": 1.9969,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.8581,
+     "midi_float": 40.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 52,
+     "name": "E3",
+     "start": 2.5658,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9448,
+     "midi_float": 52.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.33,
+    "pitch_min_hz": 82.407,
+    "pitch_max_hz": 165.769,
+    "pitch_min_note": "E2",
+    "pitch_max_note": "E3",
+    "note_count": 5,
+    "average_pitch_confidence": 0.8887,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2648,
+    "voiced_ratio": 0.7352,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.3367,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7895,
+      "end": 0.894,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3584,
+      "end": 1.4164,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9273,
+      "end": 1.9853,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.4961,
+      "end": 2.5542,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.065,
+      "end": 3.33,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/octave_up_mid": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 44100,
+   "duration": 2.76,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 0.2786,
+     "duration": 0.5224,
+     "velocity": 120,
+     "confidence": 0.952,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 0.8591,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9524,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 1.428,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9575,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 1.9969,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9859,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 2.76,
+    "pitch_min_hz": 195.998,
+    "pitch_max_hz": 394.266,
+    "pitch_min_note": "G3",
+    "pitch_max_note": "G4",
+    "note_count": 4,
+    "average_pitch_confidence": 0.9619,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2605,
+    "voiced_ratio": 0.7395,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7895,
+      "end": 0.8475,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3584,
+      "end": 1.4164,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9273,
+      "end": 1.9853,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.4961,
+      "end": 2.76,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/octave_down_mid": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 48000,
+   "duration": 2.19,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 0.2786,
+     "duration": 0.5224,
+     "velocity": 120,
+     "confidence": 0.982,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 0.8591,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9893,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 1.428,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9588,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 2.19,
+    "pitch_min_hz": 195.998,
+    "pitch_max_hz": 393.129,
+    "pitch_min_note": "G3",
+    "pitch_max_note": "G4",
+    "note_count": 3,
+    "average_pitch_confidence": 0.9767,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.3069,
+    "voiced_ratio": 0.6931,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7895,
+      "end": 0.8475,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3584,
+      "end": 1.428,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9273,
+      "end": 2.19,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/octave_short": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.35,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 0.2786,
+     "duration": 0.6734,
+     "velocity": 120,
+     "confidence": 0.9615,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 69,
+     "name": "A4",
+     "start": 1.0217,
+     "duration": 0.2322,
+     "velocity": 119,
+     "confidence": 0.9582,
+     "midi_float": 69.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 1.3351,
+     "duration": 0.6618,
+     "velocity": 120,
+     "confidence": 0.9683,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 69,
+     "name": "A4",
+     "start": 2.0782,
+     "duration": 0.267,
+     "velocity": 120,
+     "confidence": 0.9718,
+     "midi_float": 69.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 2.4381,
+     "duration": 0.6734,
+     "velocity": 120,
+     "confidence": 0.9692,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.35,
+    "pitch_min_hz": 220.0,
+    "pitch_max_hz": 441.273,
+    "pitch_min_note": "A3",
+    "pitch_max_note": "A4",
+    "note_count": 5,
+    "average_pitch_confidence": 0.9658,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2664,
+    "voiced_ratio": 0.7336,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.9404,
+      "end": 1.0217,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.2423,
+      "end": 1.3235,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9853,
+      "end": 2.0782,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.3336,
+      "end": 2.4265,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.0883,
+      "end": 3.35,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/quiet_level_25": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.9,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 0.2786,
+     "duration": 0.5224,
+     "velocity": 120,
+     "confidence": 0.946,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 0.8591,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9597,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 59,
+     "name": "B3",
+     "start": 1.428,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.965,
+     "midi_float": 59.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 1.9969,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9635,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.5658,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9731,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 59,
+     "name": "B3",
+     "start": 3.1347,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.962,
+     "midi_float": 59.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.9,
+    "pitch_min_hz": 195.998,
+    "pitch_max_hz": 295.366,
+    "pitch_min_note": "G3",
+    "pitch_max_note": "D4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9615,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2143,
+    "voiced_ratio": 0.7857,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7895,
+      "end": 0.8475,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3584,
+      "end": 1.4164,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9273,
+      "end": 1.9853,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.4961,
+      "end": 2.5542,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.065,
+      "end": 3.1231,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.6339,
+      "end": 3.9,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/quiet_level_35": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.9,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.2902,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9633,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 0.8591,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9718,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 1.428,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9768,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 1.9969,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9765,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 2.5658,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9753,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 3.1347,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9741,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.9,
+    "pitch_min_hz": 261.626,
+    "pitch_max_hz": 395.407,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "G4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.973,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2143,
+    "voiced_ratio": 0.7857,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7895,
+      "end": 0.8475,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3584,
+      "end": 1.4164,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9273,
+      "end": 1.9853,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.4961,
+      "end": 2.5542,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.065,
+      "end": 3.1231,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.6339,
+      "end": 3.9,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/quiet_contrast_12": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.9,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.2902,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9724,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 0.8707,
+     "duration": 0.476,
+     "velocity": 74,
+     "confidence": 0.9891,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 1.428,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.9803,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 2.0085,
+     "duration": 0.476,
+     "velocity": 74,
+     "confidence": 0.9903,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 2.5658,
+     "duration": 0.5108,
+     "velocity": 120,
+     "confidence": 0.983,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 3.1463,
+     "duration": 0.476,
+     "velocity": 74,
+     "confidence": 0.974,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.9,
+    "pitch_min_hz": 261.626,
+    "pitch_max_hz": 349.228,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "F4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9815,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.25,
+    "voiced_ratio": 0.75,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7895,
+      "end": 0.8707,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3351,
+      "end": 1.4164,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9273,
+      "end": 2.0085,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.4729,
+      "end": 2.5542,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.065,
+      "end": 3.1463,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.6107,
+      "end": 3.9,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/quiet_snr_5": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.9,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 48,
+     "name": "C3",
+     "start": 0.2554,
+     "duration": 0.5341,
+     "velocity": 112,
+     "confidence": 0.6021,
+     "midi_float": 48.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 52,
+     "name": "E3",
+     "start": 0.8475,
+     "duration": 0.5224,
+     "velocity": 113,
+     "confidence": 0.6582,
+     "midi_float": 52.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    },
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 1.4396,
+     "duration": 0.4876,
+     "velocity": 113,
+     "confidence": 0.6543,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 53,
+     "name": "F3",
+     "start": 1.9969,
+     "duration": 0.4528,
+     "velocity": 115,
+     "confidence": 0.6302,
+     "midi_float": 53.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 52,
+     "name": "E3",
+     "start": 2.5774,
+     "duration": 0.5341,
+     "velocity": 112,
+     "confidence": 0.6157,
+     "midi_float": 52.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 3.1811,
+     "duration": 0.4644,
+     "velocity": 115,
+     "confidence": 0.6356,
+     "midi_float": 50.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.9,
+    "pitch_min_hz": 74.269,
+    "pitch_max_hz": 198.275,
+    "pitch_min_note": "D2",
+    "pitch_max_note": "G3",
+    "note_count": 6,
+    "average_pitch_confidence": 0.6327,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.253,
+    "voiced_ratio": 0.747,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.7779,
+      "end": 0.8475,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.3584,
+      "end": 1.4396,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.9156,
+      "end": 1.9969,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.4381,
+      "end": 2.5774,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.0999,
+      "end": 3.1811,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.6339,
+      "end": 3.9,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/slide_in_up_mid": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 4.36,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 0.2786,
+     "duration": 0.1277,
+     "velocity": 120,
+     "confidence": 0.6549,
+     "midi_float": 56.95,
+     "cents_offset": -5.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.5341,
+     "duration": 0.6618,
+     "velocity": 120,
+     "confidence": 0.9559,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 61,
+     "name": "C#4",
+     "start": 1.2423,
+     "duration": 0.1393,
+     "velocity": 120,
+     "confidence": 0.667,
+     "midi_float": 61.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 1.4396,
+     "duration": 0.7315,
+     "velocity": 120,
+     "confidence": 0.9408,
+     "midi_float": 63.9524,
+     "cents_offset": -4.76,
+     "uncertain": true
+    },
+    {
+     "note": 59,
+     "name": "B3",
+     "start": 2.2175,
+     "duration": 0.1277,
+     "velocity": 120,
+     "confidence": 0.6587,
+     "midi_float": 58.95,
+     "cents_offset": -5.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.4729,
+     "duration": 0.6618,
+     "velocity": 120,
+     "confidence": 0.9671,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 3.1811,
+     "duration": 0.1393,
+     "velocity": 120,
+     "confidence": 0.6596,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 3.4482,
+     "duration": 0.6618,
+     "velocity": 120,
+     "confidence": 0.9687,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 4.36,
+    "pitch_min_hz": 214.355,
+    "pitch_max_hz": 349.228,
+    "pitch_min_note": "A3",
+    "pitch_max_note": "F4",
+    "note_count": 8,
+    "average_pitch_confidence": 0.8091,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.1649,
+    "voiced_ratio": 0.8351,
+    "uncertain_note_count": 1,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.1842,
+      "end": 1.2423,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.1595,
+      "end": 2.2175,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.1231,
+      "end": 3.1811,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 4.0983,
+      "end": 4.36,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/slide_between_mid": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.8,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.3251,
+     "duration": 0.6502,
+     "velocity": 120,
+     "confidence": 0.8503,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 63,
+     "name": "D#4",
+     "start": 1.0217,
+     "duration": 0.0813,
+     "velocity": 120,
+     "confidence": 0.3372,
+     "midi_float": 62.95,
+     "cents_offset": -5.0,
+     "uncertain": true
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 1.1029,
+     "duration": 0.0813,
+     "velocity": 120,
+     "confidence": 0.3413,
+     "midi_float": 64.85,
+     "cents_offset": -15.0,
+     "uncertain": true
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 1.2423,
+     "duration": 0.5573,
+     "velocity": 120,
+     "confidence": 0.837,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.0434,
+     "duration": 0.5805,
+     "velocity": 120,
+     "confidence": 0.8554,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 63,
+     "name": "D#4",
+     "start": 2.6239,
+     "duration": 0.0929,
+     "velocity": 120,
+     "confidence": 0.6564,
+     "midi_float": 63.3,
+     "cents_offset": 30.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 2.7167,
+     "duration": 0.1045,
+     "velocity": 120,
+     "confidence": 0.6831,
+     "midi_float": 64.35,
+     "cents_offset": 35.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 2.8212,
+     "duration": 0.6734,
+     "velocity": 120,
+     "confidence": 0.9016,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.8,
+    "pitch_min_hz": 261.626,
+    "pitch_max_hz": 391.995,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "G4",
+    "note_count": 8,
+    "average_pitch_confidence": 0.6828,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.1707,
+    "voiced_ratio": 0.8293,
+    "uncertain_note_count": 2,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.3251,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.9636,
+      "end": 1.2423,
+      "reason": "low-confidence"
+     },
+     {
+      "start": 1.7995,
+      "end": 2.0085,
+      "reason": "low-confidence"
+     },
+     {
+      "start": 3.483,
+      "end": 3.8,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/expression_vib_5hz_80": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 5.4,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 50,
+     "name": "D3",
+     "start": 0.3367,
+     "duration": 1.4512,
+     "velocity": 120,
+     "confidence": 0.6033,
+     "midi_float": 50.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 53,
+     "name": "F3",
+     "start": 2.0201,
+     "duration": 1.4164,
+     "velocity": 120,
+     "confidence": 0.6183,
+     "midi_float": 53.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 3.6339,
+     "duration": 1.4513,
+     "velocity": 120,
+     "confidence": 0.632,
+     "midi_float": 57.0084,
+     "cents_offset": 0.84,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 5.4,
+    "pitch_min_hz": 142.652,
+    "pitch_max_hz": 229.078,
+    "pitch_min_note": "D3",
+    "pitch_max_note": "A#3",
+    "note_count": 3,
+    "average_pitch_confidence": 0.6179,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2017,
+    "voiced_ratio": 0.7983,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.3367,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.7763,
+      "end": 1.9853,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.4249,
+      "end": 3.6339,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 5.0736,
+      "end": 5.4,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/expression_drift_heavy": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 6.96,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 48,
+     "name": "C3",
+     "start": 0.2902,
+     "duration": 1.5557,
+     "velocity": 120,
+     "confidence": 0.8937,
+     "midi_float": 48.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    },
+    {
+     "note": 52,
+     "name": "E3",
+     "start": 1.9273,
+     "duration": 1.5325,
+     "velocity": 120,
+     "confidence": 0.92,
+     "midi_float": 52.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 3.5294,
+     "duration": 1.5557,
+     "velocity": 120,
+     "confidence": 0.9271,
+     "midi_float": 55.1,
+     "cents_offset": 10.0,
+     "uncertain": false
+    },
+    {
+     "note": 53,
+     "name": "F3",
+     "start": 5.1664,
+     "duration": 1.5325,
+     "velocity": 120,
+     "confidence": 0.9232,
+     "midi_float": 52.9,
+     "cents_offset": -10.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 6.96,
+    "pitch_min_hz": 129.31,
+    "pitch_max_hz": 201.159,
+    "pitch_min_note": "C3",
+    "pitch_max_note": "G3",
+    "note_count": 4,
+    "average_pitch_confidence": 0.916,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.1167,
+    "voiced_ratio": 0.8833,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.8344,
+      "end": 1.9273,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.4482,
+      "end": 3.5178,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 5.0736,
+      "end": 5.1664,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 6.6873,
+      "end": 6.96,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/timing_repeated": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.34,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.2786,
+     "duration": 0.4296,
+     "velocity": 120,
+     "confidence": 0.9625,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.7895,
+     "duration": 0.4063,
+     "velocity": 120,
+     "confidence": 0.9743,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 1.1958,
+     "duration": 0.4528,
+     "velocity": 120,
+     "confidence": 0.9546,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 1.7879,
+     "duration": 0.4063,
+     "velocity": 120,
+     "confidence": 0.9845,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 2.1943,
+     "duration": 0.418,
+     "velocity": 120,
+     "confidence": 0.9752,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 2.6703,
+     "duration": 0.418,
+     "velocity": 120,
+     "confidence": 0.974,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.34,
+    "pitch_min_hz": 261.626,
+    "pitch_max_hz": 331.537,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "E4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.9708,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2708,
+    "voiced_ratio": 0.7292,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.685,
+      "end": 0.7779,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.1842,
+      "end": 1.2307,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.637,
+      "end": 1.7763,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.6006,
+      "end": 2.6703,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.0766,
+      "end": 3.34,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/timing_legato": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 3.0,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.2902,
+     "duration": 0.418,
+     "velocity": 120,
+     "confidence": 0.9509,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 0.7082,
+     "duration": 0.3947,
+     "velocity": 120,
+     "confidence": 0.8001,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 1.1029,
+     "duration": 0.3831,
+     "velocity": 120,
+     "confidence": 0.8538,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 1.5441,
+     "duration": 0.3831,
+     "velocity": 120,
+     "confidence": 0.9197,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 1.9273,
+     "duration": 0.3831,
+     "velocity": 120,
+     "confidence": 0.8367,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 2.3104,
+     "duration": 0.4412,
+     "velocity": 120,
+     "confidence": 0.9209,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 3.0,
+    "pitch_min_hz": 261.626,
+    "pitch_max_hz": 349.228,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "F4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.8803,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2471,
+    "voiced_ratio": 0.7529,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.0797,
+      "end": 1.1262,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.4745,
+      "end": 1.5441,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.2872,
+      "end": 2.3336,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.74,
+      "end": 3.0,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/timing_mixed": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 7.66,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 55,
+     "name": "G3",
+     "start": 0.2786,
+     "duration": 0.209,
+     "velocity": 120,
+     "confidence": 0.8826,
+     "midi_float": 55.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 57,
+     "name": "A3",
+     "start": 0.5573,
+     "duration": 0.952,
+     "velocity": 120,
+     "confidence": 0.9496,
+     "midi_float": 57.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 59,
+     "name": "B3",
+     "start": 1.5673,
+     "duration": 0.3135,
+     "velocity": 120,
+     "confidence": 0.9193,
+     "midi_float": 59.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 1.9389,
+     "duration": 0.5573,
+     "velocity": 120,
+     "confidence": 0.9381,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.5658,
+     "duration": 0.2322,
+     "velocity": 120,
+     "confidence": 0.9247,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 59,
+     "name": "B3",
+     "start": 2.8677,
+     "duration": 1.2539,
+     "velocity": 120,
+     "confidence": 0.9533,
+     "midi_float": 59.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 4.1796,
+     "duration": 0.3599,
+     "velocity": 120,
+     "confidence": 0.9252,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 4.5976,
+     "duration": 0.267,
+     "velocity": 120,
+     "confidence": 0.9234,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 4.9226,
+     "duration": 0.7546,
+     "velocity": 120,
+     "confidence": 0.9596,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 5.7469,
+     "duration": 0.4528,
+     "velocity": 120,
+     "confidence": 0.9567,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 6.2578,
+     "duration": 0.2206,
+     "velocity": 120,
+     "confidence": 0.9231,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 6.548,
+     "duration": 0.8591,
+     "velocity": 120,
+     "confidence": 0.9482,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 7.66,
+    "pitch_min_hz": 195.998,
+    "pitch_max_hz": 349.228,
+    "pitch_min_note": "G3",
+    "pitch_max_note": "F4",
+    "note_count": 12,
+    "average_pitch_confidence": 0.9337,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.1788,
+    "voiced_ratio": 0.8212,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.476,
+      "end": 0.5573,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.4977,
+      "end": 1.5673,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.8692,
+      "end": 1.9389,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.4845,
+      "end": 2.5658,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.7864,
+      "end": 2.8677,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 4.1099,
+      "end": 4.1796,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 4.5279,
+      "end": 4.5976,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 4.853,
+      "end": 4.9226,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 5.6657,
+      "end": 5.7469,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 6.1881,
+      "end": 6.2578,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 6.4668,
+      "end": 6.548,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 7.3956,
+      "end": 7.66,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "v2/long_10s_sustain": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 10.0,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 0.4876,
+     "duration": 0.5689,
+     "velocity": 120,
+     "confidence": 0.9838,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 1.1029,
+     "duration": 0.5689,
+     "velocity": 120,
+     "confidence": 0.9854,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 69,
+     "name": "A4",
+     "start": 1.7183,
+     "duration": 0.3715,
+     "velocity": 120,
+     "confidence": 0.978,
+     "midi_float": 69.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 71,
+     "name": "B4",
+     "start": 2.1478,
+     "duration": 0.4644,
+     "velocity": 120,
+     "confidence": 0.9894,
+     "midi_float": 71.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 69,
+     "name": "A4",
+     "start": 2.6587,
+     "duration": 0.3715,
+     "velocity": 120,
+     "confidence": 0.978,
+     "midi_float": 69.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 72,
+     "name": "C5",
+     "start": 3.0883,
+     "duration": 3.065,
+     "velocity": 120,
+     "confidence": 0.9941,
+     "midi_float": 72.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 71,
+     "name": "B4",
+     "start": 7.0008,
+     "duration": 0.7779,
+     "velocity": 120,
+     "confidence": 0.9888,
+     "midi_float": 71.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 69,
+     "name": "A4",
+     "start": 7.8251,
+     "duration": 0.3599,
+     "velocity": 120,
+     "confidence": 0.9804,
+     "midi_float": 69.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 71,
+     "name": "B4",
+     "start": 8.2431,
+     "duration": 0.476,
+     "velocity": 120,
+     "confidence": 0.9859,
+     "midi_float": 71.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 8.7655,
+     "duration": 0.5689,
+     "velocity": 120,
+     "confidence": 0.9871,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 10.0,
+    "pitch_min_hz": 349.228,
+    "pitch_max_hz": 524.765,
+    "pitch_min_note": "F4",
+    "pitch_max_note": "C5",
+    "note_count": 10,
+    "average_pitch_confidence": 0.9851,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.2483,
+    "voiced_ratio": 0.7517,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.476,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.0333,
+      "end": 1.0913,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.6602,
+      "end": 1.7183,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.0782,
+      "end": 2.1362,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.6006,
+      "end": 2.6587,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.0186,
+      "end": 3.0766,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 6.1417,
+      "end": 7.0008,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 7.7555,
+      "end": 7.8135,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 8.1734,
+      "end": 8.2315,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 8.6959,
+      "end": 8.7539,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 9.3228,
+      "end": 10.0,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "sample/melody_c_e_g": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 1.6099,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.0,
+     "duration": 0.4992,
+     "velocity": 120,
+     "confidence": 0.8697,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 0.5108,
+     "duration": 0.5341,
+     "velocity": 120,
+     "confidence": 0.9143,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 67,
+     "name": "G4",
+     "start": 1.0333,
+     "duration": 0.5805,
+     "velocity": 120,
+     "confidence": 0.9402,
+     "midi_float": 67.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 1.6099,
+    "pitch_min_hz": 261.626,
+    "pitch_max_hz": 393.129,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "G4",
+    "note_count": 3,
+    "average_pitch_confidence": 0.9081,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.0288,
+    "voiced_ratio": 0.9712,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "sample/single_a4": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 1.0,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 69,
+     "name": "A4",
+     "start": 0.0,
+     "duration": 1.0101,
+     "velocity": 120,
+     "confidence": 0.9744,
+     "midi_float": 69.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 1.0,
+    "pitch_min_hz": 440.0,
+    "pitch_max_hz": 440.0,
+    "pitch_min_note": "A4",
+    "pitch_max_note": "A4",
+    "note_count": 1,
+    "average_pitch_confidence": 0.9744,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.0,
+    "voiced_ratio": 1.0,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "sample/noisy_d4": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 1.0,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 0.0,
+     "duration": 1.0101,
+     "velocity": 120,
+     "confidence": 0.9431,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 1.0,
+    "pitch_min_hz": 293.665,
+    "pitch_max_hz": 295.366,
+    "pitch_min_note": "D4",
+    "pitch_max_note": "D4",
+    "note_count": 1,
+    "average_pitch_confidence": 0.9431,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.0,
+    "voiced_ratio": 1.0,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  },
+  "custom/reverb_0.8s": {
+   "status": "completed",
+   "sample_rate": 22050,
+   "original_sample_rate": 22050,
+   "duration": 6.0,
+   "algorithm": "librosa.pyin",
+   "notes": [
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 0.2902,
+     "duration": 0.4644,
+     "velocity": 120,
+     "confidence": 0.9678,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 1.2887,
+     "duration": 0.5108,
+     "velocity": 111,
+     "confidence": 0.9824,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 62,
+     "name": "D4",
+     "start": 2.2988,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9664,
+     "midi_float": 62.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 65,
+     "name": "F4",
+     "start": 3.2856,
+     "duration": 0.4876,
+     "velocity": 120,
+     "confidence": 0.9773,
+     "midi_float": 65.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 64,
+     "name": "E4",
+     "start": 4.2725,
+     "duration": 0.5341,
+     "velocity": 109,
+     "confidence": 0.9665,
+     "midi_float": 64.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    },
+    {
+     "note": 60,
+     "name": "C4",
+     "start": 5.2941,
+     "duration": 0.4644,
+     "velocity": 120,
+     "confidence": 0.9533,
+     "midi_float": 60.0,
+     "cents_offset": 0.0,
+     "uncertain": false
+    }
+   ],
+   "analysis": {
+    "duration": 6.0,
+    "pitch_min_hz": 260.119,
+    "pitch_max_hz": 351.251,
+    "pitch_min_note": "C4",
+    "pitch_max_note": "F4",
+    "note_count": 6,
+    "average_pitch_confidence": 0.969,
+    "average_pitch_confidence_definition": "Mean of per-note confidence scores. Each note score combines pYIN voicing probability, local pitch stability in cents, and frame energy relative to the estimated noise floor. This is not a measured transcription accuracy percentage.",
+    "unvoiced_ratio": 0.5184,
+    "voiced_ratio": 0.4816,
+    "uncertain_note_count": 0,
+    "uncertain_sections": [
+     {
+      "start": 0.0,
+      "end": 0.2786,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 0.743,
+      "end": 1.2887,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 1.7879,
+      "end": 2.2988,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 2.7748,
+      "end": 3.2856,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 3.7616,
+      "end": 4.2725,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 4.7949,
+      "end": 5.2941,
+      "reason": "unvoiced"
+     },
+     {
+      "start": 5.7469,
+      "end": 6.0,
+      "reason": "unvoiced"
+     }
+    ],
+    "reference_hz": 440.0,
+    "processing_status": "completed",
+    "algorithm": "librosa.pyin"
+   },
+   "reference_hz": 440.0
+  }
+ },
+ "max_false_notes": {
+  "v2/negative_white": 2,
+  "v2/negative_pink": 4,
+  "v2/negative_brown": 5,
+  "v2/negative_hum": 0,
+  "v2/negative_clicks": 0,
+  "v2/negative_silence": 0,
+  "sample/silence": 0
+ }
+}

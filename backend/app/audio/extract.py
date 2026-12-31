@@ -96,6 +96,9 @@ def extract_midi_from_file(
         prepared.sample_rate,
         reference_hz=reference,
         noise_floor=noise_floor,
+        low_level=prepared.low_level,
+        drone_hz=prepared.drone_hz,
+        fallback_audio=prepared.fallback_samples,
     )
     segmented = segment_notes(track)
     notes = [_to_extracted(note) for note in segmented]

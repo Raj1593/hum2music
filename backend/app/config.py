@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import List
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,6 +38,14 @@ class Settings(BaseSettings):
     max_audio_duration_seconds: float = 60.0
     min_audio_duration_seconds: float = 0.12
     analysis_sample_rate: int = 22050
+
+    @field_validator("analysis_sample_rate")
+    @classmethod
+    def _supported_analysis_rate(cls, value: int) -> int:
+        # Frame-count thresholds in app.audio are calibrated for this rate only.
+        if value != 22050:
+            raise ValueError("analysis_sample_rate must be 22050; the detector is calibrated for that rate.")
+        return value
 
     @property
     def cors_origin_list(self) -> List[str]:
