@@ -25,6 +25,7 @@ type Props = {
   onMasterVolume: (volume: number) => void;
   onSave: () => void;
   onSaveAs: () => void;
+  onExportMidi: () => void;
   onRetrySave: () => void;
   onReloadSaved: () => void;
 };
@@ -56,6 +57,7 @@ export function TransportBar({
   onMasterVolume,
   onSave,
   onSaveAs,
+  onExportMidi,
   onRetrySave,
   onReloadSaved,
 }: Props) {
@@ -91,6 +93,9 @@ export function TransportBar({
         </Button>
         <Button variant="ghost" onClick={onSaveAs} disabled={saveStatus === "saving"}>
           Save As
+        </Button>
+        <Button variant="ghost" onClick={onExportMidi} aria-label="Export MIDI">
+          Export MIDI
         </Button>
         <p className={`min-w-[8.5rem] text-xs font-medium ${statusClass}`} aria-live="polite">
           {STATUS_LABEL[saveStatus]}

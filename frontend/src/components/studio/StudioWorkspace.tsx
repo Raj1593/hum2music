@@ -11,6 +11,8 @@ import { TransportBar, type SaveStatus } from "@/components/studio/TransportBar"
 import { SaveProjectModal } from "@/components/SaveProjectModal";
 import { ApiError, api } from "@/lib/api";
 import { blobToWavBlob } from "@/lib/audio";
+import { downloadBlob, exportFilename } from "@/lib/download";
+import { midiBlob } from "@/lib/midi-export";
 import { studioEngine, type EngineTake } from "@/lib/engine";
 import { consumeRecoveryNotice } from "@/lib/build-version";
 import { LEAVE_WARNING, setLeaveGuard, setReloadBlocker, setWorkPreserver } from "@/lib/leave-guard";
@@ -1035,6 +1037,18 @@ export function StudioWorkspace({ projectId }: Props) {
   }, [arrangementSteps]);
   const projectName = project?.name ?? "Untitled session";
 
+  function handleExportMidi() {
+    try {
+      const current = sessionRef.current;
+      downloadBlob(midiBlob(current), exportFilename(projectRef.current?.name ?? projectName, "mid"));
+      setEngineError(null);
+      setSaveNotice("MIDI exported");
+    } catch (error) {
+      setSaveNotice(null);
+      setEngineError(error instanceof Error ? error.message : "MIDI export failed.");
+    }
+  }
+
   if (blocked) {
     return (
       <div className="rounded-xl border border-red-900/60 bg-red-950/40 p-4 text-sm text-red-200" role="alert">
@@ -1070,6 +1084,7 @@ export function StudioWorkspace({ projectId }: Props) {
         onMasterVolume={(masterVolume) => persist({ ...session, masterVolume })}
         onSave={() => void saveCurrentProject()}
         onSaveAs={() => void openSaveAs()}
+        onExportMidi={handleExportMidi}
         onRetrySave={() => void saveCurrentProject()}
         onReloadSaved={discardAndReload}
       />
