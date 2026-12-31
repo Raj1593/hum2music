@@ -1,0 +1,5533 @@
+{
+ "schema_version": 2,
+ "conditions": {
+  "transcriber": "app.audio.extract.extract_midi_from_file (unmodified)",
+  "max_duration_seconds": 60.0,
+  "min_duration_seconds": 0.12,
+  "analysis_sample_rate": 22050,
+  "reference_hz": 440.0,
+  "onset_match_seconds": 0.1,
+  "pitch_match_cents": 50.0,
+  "fine_tolerance_cents": 25.0,
+  "octave_tolerance_cents": 50.0,
+  "frame_seconds": 0.01,
+  "tracking": false,
+  "subset": null,
+  "transcriber_source_sha256": "6431a1a12701c8387f92daf728a44a98253c1a03d365649645554b764f25f11c"
+ },
+ "environment": {
+  "python": "3.13.3",
+  "librosa": "1.0.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "numba": "0.68.1",
+  "soundfile": "0.13.1",
+  "mir_eval": "0.8.2"
+ },
+ "synthetic": {
+  "kind": "synthetic",
+  "dataset": "synthetic-p15.1",
+  "scope": "Synthetic audio only. These scores describe generated tones and are not evidence of accuracy on human voices.",
+  "status": "evaluated",
+  "supports": [
+   "midi_float",
+   "velocity"
+  ],
+  "duration_seconds": 60.89,
+  "recordings": 15,
+  "reference_notes": 53,
+  "estimated_notes": 104,
+  "legacy": {
+   "note_precision": 0.6277,
+   "note_recall": 0.75,
+   "note_f1": 0.6549,
+   "note_f1_with_offset": 0.5342,
+   "note_f1_100ms": 0.6789,
+   "onset_precision": 0.7297,
+   "onset_recall": 1.0,
+   "onset_f1": 0.7949,
+   "onset_f1_100ms": 0.7949,
+   "raw_pitch_accuracy": 0.9038,
+   "raw_chroma_accuracy": 0.9038,
+   "voicing_recall": 0.9824,
+   "overall_accuracy": 0.8761
+  },
+  "extended": {
+   "pitch_pairs": {
+    "status": "ok",
+    "value": 53,
+    "aggregation": "pooled"
+   },
+   "unmatched_reference_notes": {
+    "status": "ok",
+    "value": 0,
+    "aggregation": "pooled"
+   },
+   "unmatched_estimated_notes": {
+    "status": "ok",
+    "value": 51,
+    "aggregation": "pooled"
+   },
+   "pitch_pairs_without_float": {
+    "status": "ok",
+    "value": 0,
+    "aggregation": "pooled"
+   },
+   "octave_error_rate": {
+    "status": "ok",
+    "value": 0.0,
+    "aggregation": "pooled"
+   },
+   "false_notes": {
+    "status": "ok",
+    "value": 0,
+    "aggregation": "pooled"
+   },
+   "false_notes_per_minute": {
+    "status": "ok",
+    "value": 0.0,
+    "aggregation": "pooled"
+   },
+   "unmatched_notes_per_minute": {
+    "status": "ok",
+    "value": 61.0938,
+    "aggregation": "pooled"
+   },
+   "notes_per_reference": {
+    "status": "ok",
+    "value": 1.9623,
+    "aggregation": "pooled"
+   },
+   "slide_precision": {
+    "status": "not_supported",
+    "value": null,
+    "reason": "transcriber does not output slides",
+    "aggregation": "pooled"
+   },
+   "slide_recall": {
+    "status": "not_supported",
+    "value": null,
+    "reason": "transcriber does not output slides",
+    "aggregation": "pooled"
+   },
+   "slide_f1": {
+    "status": "not_supported",
+    "value": null,
+    "reason": "transcriber does not output slides",
+    "aggregation": "pooled"
+   },
+   "pitch_error_median_abs_cents": {
+    "status": "ok",
+    "value": 80.4632,
+    "aggregation": "clip_mean",
+    "clips": 14
+   },
+   "pitch_error_mean_signed_cents": {
+    "status": "ok",
+    "value": -66.3192,
+    "aggregation": "clip_mean",
+    "clips": 14
+   },
+   "pitch_accuracy_25c": {
+    "status": "ok",
+    "value": 0.7466,
+    "aggregation": "clip_mean",
+    "clips": 14
+   },
+   "voicing_false_alarm": {
+    "status": "ok",
+    "value": 0.1699,
+    "aggregation": "clip_mean",
+    "clips": 15
+   },
+   "dynamics_spearman": {
+    "status": "undefined",
+    "value": null,
+    "reason": "no applicable data",
+    "aggregation": "clip_mean",
+    "clips": 0
+   },
+   "timing_drift_ms_per_minute": {
+    "status": "undefined",
+    "value": null,
+    "reason": "no applicable data",
+    "aggregation": "clip_mean",
+    "clips": 0
+   },
+   "vibrato_rate_error_hz": {
+    "status": "not_supported",
+    "value": null,
+    "reason": "transcriber does not output vibrato"
+   },
+   "vibrato_depth_rel_error": {
+    "status": "not_supported",
+    "value": null,
+    "reason": "transcriber does not output vibrato"
+   },
+   "contour_error_median_abs_cents": {
+    "status": "not_supported",
+    "value": null,
+    "reason": "transcriber does not output contour"
+   },
+   "onset_error_mean_ms": {
+    "status": "ok",
+    "value": -0.4357,
+    "aggregation": "clip_mean",
+    "clips": 12
+   },
+   "onset_error_median_ms": {
+    "status": "ok",
+    "value": -1.2564,
+    "aggregation": "clip_mean",
+    "clips": 12
+   },
+   "onset_error_p90_abs_ms": {
+    "status": "ok",
+    "value": 26.0848,
+    "aggregation": "clip_mean",
+    "clips": 12
+   },
+   "offset_error_mean_ms": {
+    "status": "ok",
+    "value": -95.3201,
+    "aggregation": "clip_mean",
+    "clips": 12
+   },
+   "offset_error_median_ms": {
+    "status": "ok",
+    "value": -95.7125,
+    "aggregation": "clip_mean",
+    "clips": 12
+   },
+   "offset_error_p90_abs_ms": {
+    "status": "ok",
+    "value": 156.5732,
+    "aggregation": "clip_mean",
+    "clips": 12
+   }
+  },
+  "recall_by_level": {
+   "absolute_dbfs": {
+    "-inf..-50": {
+     "status": "undefined",
+     "value": null,
+     "reason": "no applicable data",
+     "notes": 0
+    },
+    "-50..-40": {
+     "status": "ok",
+     "value": 0.0,
+     "notes": 3
+    },
+    "-40..-30": {
+     "status": "undefined",
+     "value": null,
+     "reason": "no applicable data",
+     "notes": 0
+    },
+    "-30..-20": {
+     "status": "ok",
+     "value": 0.8222,
+     "notes": 45
+    },
+    "-20..0": {
+     "status": "ok",
+     "value": 0.6,
+     "notes": 5
+    }
+   },
+   "relative_db": {
+    "0..-6": {
+     "status": "ok",
+     "value": 0.7547,
+     "notes": 53
+    },
+    "-6..-12": {
+     "status": "undefined",
+     "value": null,
+     "reason": "no applicable data",
+     "notes": 0
+    },
+    "-12..-18": {
+     "status": "undefined",
+     "value": null,
+     "reason": "no applicable data",
+     "notes": 0
+    },
+    "-18..-24": {
+     "status": "undefined",
+     "value": null,
+     "reason": "no applicable data",
+     "notes": 0
+    },
+    "<-24": {
+     "status": "undefined",
+     "value": null,
+     "reason": "no applicable data",
+     "notes": 0
+    }
+   }
+  },
+  "by_category": {
+   "negative": {
+    "recordings": 1,
+    "reference_notes": 0,
+    "estimated_notes": 0,
+    "legacy": null,
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "pitch_accuracy_25c": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "onset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "slide": {
+    "recordings": 5,
+    "reference_notes": 19,
+    "estimated_notes": 66,
+    "legacy": {
+     "note_precision": 0.0908,
+     "note_recall": 0.3,
+     "note_f1": 0.1338,
+     "note_f1_with_offset": 0.0671,
+     "note_f1_100ms": 0.2009,
+     "onset_precision": 0.3765,
+     "onset_recall": 1.0,
+     "onset_f1": 0.5257,
+     "onset_f1_100ms": 0.5257,
+     "raw_pitch_accuracy": 0.7946,
+     "raw_chroma_accuracy": 0.7946,
+     "voicing_recall": 0.9549,
+     "overall_accuracy": 0.8016
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 19,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 47,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 167.9537,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 3.4737,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 215.809,
+      "aggregation": "clip_mean",
+      "clips": 5
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -195.3212,
+      "aggregation": "clip_mean",
+      "clips": 5
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7711,
+      "aggregation": "clip_mean",
+      "clips": 5
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.1526,
+      "aggregation": "clip_mean",
+      "clips": 5
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 25.95,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 25.9538,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 50.9677,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -152.9576,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -152.9538,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 188.8677,
+      "aggregation": "clip_mean",
+      "clips": 3
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "ok",
+       "value": 0.0,
+       "notes": 3
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 0.4286,
+       "notes": 14
+      },
+      "-20..0": {
+       "status": "ok",
+       "value": 0.0,
+       "notes": 2
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 0.3158,
+       "notes": 19
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "expression": {
+    "recordings": 6,
+    "reference_notes": 17,
+    "estimated_notes": 21,
+    "legacy": {
+     "note_precision": 0.8889,
+     "note_recall": 1.0,
+     "note_f1": 0.9167,
+     "note_f1_with_offset": 0.8333,
+     "note_f1_100ms": 0.9167,
+     "onset_precision": 0.8889,
+     "onset_recall": 1.0,
+     "onset_f1": 0.9167,
+     "onset_f1_100ms": 0.9167,
+     "raw_pitch_accuracy": 0.9506,
+     "raw_chroma_accuracy": 0.9506,
+     "voicing_recall": 0.9964,
+     "overall_accuracy": 0.9333
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 17,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 4,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 8.5837,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.2353,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 7.9067,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 8.0228,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.6034,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.1402,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -6.9783,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -8.1667,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 13.409,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -135.1338,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -135.3167,
+      "aggregation": "clip_mean",
+      "clips": 6
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 192.9954,
+      "aggregation": "clip_mean",
+      "clips": 6
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 17
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 17
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "timing": {
+    "recordings": 3,
+    "reference_notes": 17,
+    "estimated_notes": 17,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 0.7143,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 0.9921,
+     "raw_chroma_accuracy": 0.9921,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.8857
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 17,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.9921,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.315,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -13.7361,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -14.6462,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 26.5532,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 41.9449,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 40.7371,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 51.4343,
+      "aggregation": "clip_mean",
+      "clips": 3
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 14
+      },
+      "-20..0": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 3
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 17
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   }
+  },
+  "by_subcategory": {
+   "negative/silence": {
+    "recordings": 1,
+    "reference_notes": 0,
+    "estimated_notes": 0,
+    "legacy": null,
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "pitch_accuracy_25c": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "onset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "slide/in": {
+    "recordings": 2,
+    "reference_notes": 8,
+    "estimated_notes": 31,
+    "legacy": {
+     "note_precision": 0.0714,
+     "note_recall": 0.125,
+     "note_f1": 0.0909,
+     "note_f1_with_offset": 0.0909,
+     "note_f1_100ms": 0.1818,
+     "onset_precision": 0.369,
+     "onset_recall": 1.0,
+     "onset_f1": 0.5065,
+     "onset_f1_100ms": 0.5065,
+     "raw_pitch_accuracy": 0.8842,
+     "raw_chroma_accuracy": 0.8842,
+     "voicing_recall": 0.989,
+     "overall_accuracy": 0.8686
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 8,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 23,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 195.0673,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 3.875,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 294.5225,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -288.5113,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7947,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.1679,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 44.6,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 44.6,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 78.76,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 50.4773,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 50.4773,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 52.1573,
+      "aggregation": "clip_mean",
+      "clips": 1
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 0.125,
+       "notes": 8
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 0.125,
+       "notes": 8
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "slide/out": {
+    "recordings": 1,
+    "reference_notes": 4,
+    "estimated_notes": 20,
+    "legacy": {
+     "note_precision": 0.2,
+     "note_recall": 1.0,
+     "note_f1": 0.3333,
+     "note_f1_with_offset": 0.0,
+     "note_f1_100ms": 0.3333,
+     "onset_precision": 0.2,
+     "onset_recall": 1.0,
+     "onset_f1": 0.3333,
+     "onset_f1_100ms": 0.3333,
+     "raw_pitch_accuracy": 0.5905,
+     "raw_chroma_accuracy": 0.5905,
+     "voicing_recall": 0.9976,
+     "overall_accuracy": 0.6492
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 4,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 16,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 186.0465,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 5.0,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7357,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0938,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 0.0113,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 4.4932,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -428.9,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -428.8887,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 432.0359,
+      "aggregation": "clip_mean",
+      "clips": 1
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 4
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 4
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "slide/between": {
+    "recordings": 1,
+    "reference_notes": 4,
+    "estimated_notes": 9,
+    "legacy": {
+     "note_precision": 0.1111,
+     "note_recall": 0.25,
+     "note_f1": 0.1538,
+     "note_f1_with_offset": 0.1538,
+     "note_f1_100ms": 0.3077,
+     "onset_precision": 0.4444,
+     "onset_recall": 1.0,
+     "onset_f1": 0.6154,
+     "onset_f1_100ms": 0.6154,
+     "raw_pitch_accuracy": 0.8393,
+     "raw_chroma_accuracy": 0.8393,
+     "voicing_recall": 0.9571,
+     "overall_accuracy": 0.8529
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 4,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 5,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 123.5294,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 2.25,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 185.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -96.25,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7929,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0833,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 33.25,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 33.25,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 69.65,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -80.45,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -80.45,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 82.41,
+      "aggregation": "clip_mean",
+      "clips": 1
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 0.5,
+       "notes": 2
+      },
+      "-20..0": {
+       "status": "ok",
+       "value": 0.0,
+       "notes": 2
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 0.25,
+       "notes": 4
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "slide/quiet": {
+    "recordings": 1,
+    "reference_notes": 3,
+    "estimated_notes": 6,
+    "legacy": {
+     "note_precision": 0.0,
+     "note_recall": 0.0,
+     "note_f1": 0.0,
+     "note_f1_with_offset": 0.0,
+     "note_f1_100ms": 0.0,
+     "onset_precision": 0.5,
+     "onset_recall": 1.0,
+     "onset_f1": 0.6667,
+     "onset_f1_100ms": 0.6667,
+     "raw_pitch_accuracy": 0.775,
+     "raw_chroma_accuracy": 0.775,
+     "voicing_recall": 0.8417,
+     "overall_accuracy": 0.7685
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 3,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 111.1111,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 2.0,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 305.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -303.3333,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7375,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.25,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "onset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "ok",
+       "value": 0.0,
+       "notes": 3
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 0.0,
+       "notes": 3
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "expression/vibrato": {
+    "recordings": 3,
+    "reference_notes": 9,
+    "estimated_notes": 9,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 0.9929,
+     "raw_chroma_accuracy": 0.9929,
+     "voicing_recall": 0.9929,
+     "overall_accuracy": 0.9804
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 9,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 2.48,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 2.7122,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.3603,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0778,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 3.7409,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 1.9,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 6.4781,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 20.1409,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 18.2667,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 22.8981,
+      "aggregation": "clip_mean",
+      "clips": 3
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 9
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 9
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "expression/bend": {
+    "recordings": 2,
+    "reference_notes": 5,
+    "estimated_notes": 9,
+    "legacy": {
+     "note_precision": 0.6666,
+     "note_recall": 1.0,
+     "note_f1": 0.75,
+     "note_f1_with_offset": 0.5,
+     "note_f1_100ms": 0.75,
+     "onset_precision": 0.6666,
+     "onset_recall": 1.0,
+     "onset_f1": 0.75,
+     "onset_f1_100ms": 0.75,
+     "raw_pitch_accuracy": 0.8625,
+     "raw_chroma_accuracy": 0.8625,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.8549
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 5,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 4,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 29.4118,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.8,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 20.0,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 20.0,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7696,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.176,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -18.1166,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -19.25,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 20.33,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -463.8,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -463.8,
+      "aggregation": "clip_mean",
+      "clips": 2
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 512.9,
+      "aggregation": "clip_mean",
+      "clips": 2
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 5
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 5
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "expression/steady": {
+    "recordings": 1,
+    "reference_notes": 3,
+    "estimated_notes": 3,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 1.0,
+     "raw_chroma_accuracy": 1.0,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.9489
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 1.0,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.2556,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -16.8591,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -16.2,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 20.36,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 56.3742,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 60.9,
+      "aggregation": "clip_mean",
+      "clips": 1
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 63.4781,
+      "aggregation": "clip_mean",
+      "clips": 1
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 3
+      },
+      "-20..0": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 3
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   },
+   "timing/transition": {
+    "recordings": 3,
+    "reference_notes": 17,
+    "estimated_notes": 17,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 0.7143,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 0.9921,
+     "raw_chroma_accuracy": 0.9921,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.8857
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 17,
+      "aggregation": "pooled"
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0,
+      "aggregation": "pooled"
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "pooled"
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0,
+      "aggregation": "pooled"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides",
+      "aggregation": "pooled"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.9921,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.315,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data",
+      "aggregation": "clip_mean",
+      "clips": 0
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -13.7361,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -14.6462,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 26.5532,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 41.9449,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 40.7371,
+      "aggregation": "clip_mean",
+      "clips": 3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 51.4343,
+      "aggregation": "clip_mean",
+      "clips": 3
+     }
+    },
+    "recall_by_level": {
+     "absolute_dbfs": {
+      "-inf..-50": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-50..-40": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-40..-30": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-30..-20": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 14
+      },
+      "-20..0": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 3
+      }
+     },
+     "relative_db": {
+      "0..-6": {
+       "status": "ok",
+       "value": 1.0,
+       "notes": 17
+      },
+      "-6..-12": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-12..-18": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "-18..-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      },
+      "<-24": {
+       "status": "undefined",
+       "value": null,
+       "reason": "no applicable data",
+       "notes": 0
+      }
+     }
+    }
+   }
+  },
+  "items": [
+   {
+    "id": "p15_slide_in_short",
+    "category": "slide",
+    "subcategory": "in",
+    "sha256": "cf25a8d23f36de0c215a47239b28d6e5422e90742850a928ea1e02b8c323e9ab",
+    "sample_rate": 22050,
+    "duration_seconds": 3.56,
+    "reference_notes": 4,
+    "estimated_notes": 7,
+    "legacy": {
+     "note_precision": 0.1429,
+     "note_recall": 0.25,
+     "note_f1": 0.1818,
+     "note_f1_with_offset": 0.1818,
+     "note_f1_100ms": 0.3636,
+     "onset_precision": 0.5714,
+     "onset_recall": 1.0,
+     "onset_f1": 0.7273,
+     "onset_f1_100ms": 0.7273,
+     "raw_pitch_accuracy": 0.8889,
+     "raw_chroma_accuracy": 0.8889,
+     "voicing_recall": 0.9962,
+     "overall_accuracy": 0.8511
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 4
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 3
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 84.2697
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.75
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 94.045
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -82.0225
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.8621
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.2526
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 44.6
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 44.6
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 78.76
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 50.4773
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 50.4773
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 52.1573
+     }
+    }
+   },
+   {
+    "id": "p15_slide_in_long",
+    "category": "slide",
+    "subcategory": "in",
+    "sha256": "3130238d6230b9cfc2ade47ab7fba8a0e01c24d8e4271ab598596ece58c9b614",
+    "sample_rate": 22050,
+    "duration_seconds": 5.36,
+    "reference_notes": 4,
+    "estimated_notes": 24,
+    "legacy": {
+     "note_precision": 0.0,
+     "note_recall": 0.0,
+     "note_f1": 0.0,
+     "note_f1_with_offset": 0.0,
+     "note_f1_100ms": 0.0,
+     "onset_precision": 0.1667,
+     "onset_recall": 1.0,
+     "onset_f1": 0.2857,
+     "onset_f1_100ms": 0.2857,
+     "raw_pitch_accuracy": 0.8795,
+     "raw_chroma_accuracy": 0.8795,
+     "voicing_recall": 0.9818,
+     "overall_accuracy": 0.8862
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 4
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 20
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 268.6567
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 6.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 495.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -495.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7273
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0833
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "onset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     }
+    }
+   },
+   {
+    "id": "p15_slide_out_long",
+    "category": "slide",
+    "subcategory": "out",
+    "sha256": "ce32344cd24b4255cd7aa1ca8bcd7567f70c50f1508385d12eb41942926b25bb",
+    "sample_rate": 22050,
+    "duration_seconds": 5.16,
+    "reference_notes": 4,
+    "estimated_notes": 20,
+    "legacy": {
+     "note_precision": 0.2,
+     "note_recall": 1.0,
+     "note_f1": 0.3333,
+     "note_f1_with_offset": 0.0,
+     "note_f1_100ms": 0.3333,
+     "onset_precision": 0.2,
+     "onset_recall": 1.0,
+     "onset_f1": 0.3333,
+     "onset_f1_100ms": 0.3333,
+     "raw_pitch_accuracy": 0.5905,
+     "raw_chroma_accuracy": 0.5905,
+     "voicing_recall": 0.9976,
+     "overall_accuracy": 0.6492
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 4
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 16
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 186.0465
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 5.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7357
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0938
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -0.0
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 0.0113
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 4.4932
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -428.9
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -428.8887
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 432.0359
+     }
+    }
+   },
+   {
+    "id": "p15_slide_between",
+    "category": "slide",
+    "subcategory": "between",
+    "sha256": "94d776ecf8225857ad4771e3e4e2edf5ae3a0d748b69a347d18bf8dbf67f5048",
+    "sample_rate": 22050,
+    "duration_seconds": 3.4,
+    "reference_notes": 4,
+    "estimated_notes": 9,
+    "legacy": {
+     "note_precision": 0.1111,
+     "note_recall": 0.25,
+     "note_f1": 0.1538,
+     "note_f1_with_offset": 0.1538,
+     "note_f1_100ms": 0.3077,
+     "onset_precision": 0.4444,
+     "onset_recall": 1.0,
+     "onset_f1": 0.6154,
+     "onset_f1_100ms": 0.6154,
+     "raw_pitch_accuracy": 0.8393,
+     "raw_chroma_accuracy": 0.8393,
+     "voicing_recall": 0.9571,
+     "overall_accuracy": 0.8529
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 4
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 5
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 123.5294
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 2.25
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 185.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -96.25
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7929
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0833
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 33.25
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 33.25
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 69.65
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -80.45
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -80.45
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 82.41
+     }
+    }
+   },
+   {
+    "id": "p15_slide_quiet",
+    "category": "slide",
+    "subcategory": "quiet",
+    "sha256": "a705f997a8fd678326c711cf6e99557002f38f022a0a41ca3820c002dd15358a",
+    "sample_rate": 22050,
+    "duration_seconds": 3.24,
+    "reference_notes": 3,
+    "estimated_notes": 6,
+    "legacy": {
+     "note_precision": 0.0,
+     "note_recall": 0.0,
+     "note_f1": 0.0,
+     "note_f1_with_offset": 0.0,
+     "note_f1_100ms": 0.0,
+     "onset_precision": 0.5,
+     "onset_recall": 1.0,
+     "onset_f1": 0.6667,
+     "onset_f1_100ms": 0.6667,
+     "raw_pitch_accuracy": 0.775,
+     "raw_chroma_accuracy": 0.775,
+     "voicing_recall": 0.8417,
+     "overall_accuracy": 0.7685
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 3
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 111.1111
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 2.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 305.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": -303.3333
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.7375
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.25
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "onset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     }
+    }
+   },
+   {
+    "id": "p15_vib_narrow",
+    "category": "expression",
+    "subcategory": "vibrato",
+    "sha256": "554ee42e036f2eebafda04cded65a8445a06b29d0ed866454178324e55ac3570",
+    "sample_rate": 22050,
+    "duration_seconds": 5.1,
+    "reference_notes": 3,
+    "estimated_notes": 3,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 0.9929,
+     "raw_chroma_accuracy": 0.9929,
+     "voicing_recall": 0.9929,
+     "overall_accuracy": 0.9804
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.4929
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0778
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 3.7409
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 1.9
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 6.4781
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 20.1409
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 18.3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 22.8781
+     }
+    }
+   },
+   {
+    "id": "p15_vib_wide",
+    "category": "expression",
+    "subcategory": "vibrato",
+    "sha256": "e4f286e324f8217f8006693a596ccb9a2d473004222a494ff5b9b4299f90f3d8",
+    "sample_rate": 22050,
+    "duration_seconds": 5.1,
+    "reference_notes": 3,
+    "estimated_notes": 3,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 0.9929,
+     "raw_chroma_accuracy": 0.9929,
+     "voicing_recall": 0.9929,
+     "overall_accuracy": 0.9804
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 7.44
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 8.1367
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.1381
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0778
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 3.7409
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 1.9
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 6.4781
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 20.1409
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 18.2
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 22.9381
+     }
+    }
+   },
+   {
+    "id": "p15_vib_delayed",
+    "category": "expression",
+    "subcategory": "vibrato",
+    "sha256": "bb2fa28bbafada4df511b2e1fafc94e012d92c62110325ae18f16b92ccb9098b",
+    "sample_rate": 22050,
+    "duration_seconds": 5.1,
+    "reference_notes": 3,
+    "estimated_notes": 3,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 0.9929,
+     "raw_chroma_accuracy": 0.9929,
+     "voicing_recall": 0.9929,
+     "overall_accuracy": 0.9804
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.45
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0778
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 3.7409
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 1.9
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 6.4781
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 20.1409
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 18.3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 22.8781
+     }
+    }
+   },
+   {
+    "id": "p15_bend_rise_hold",
+    "category": "expression",
+    "subcategory": "bend",
+    "sha256": "9ca6381d48ec74dc985c5932a891ceded2b7f7a626b5a095ddb775e246abd3f8",
+    "sample_rate": 22050,
+    "duration_seconds": 4.56,
+    "reference_notes": 3,
+    "estimated_notes": 3,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 1.0,
+     "raw_chroma_accuracy": 1.0,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.9627
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 40.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 40.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.65
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.1771
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -15.9333
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -18.2
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 19.48
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 45.7
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 45.7
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 46.98
+     }
+    }
+   },
+   {
+    "id": "p15_bend_rise_return",
+    "category": "expression",
+    "subcategory": "bend",
+    "sha256": "d80c961bd58037ce636b3204595f73300f1266cd7ba96403abca3dca2a9646f9",
+    "sample_rate": 22050,
+    "duration_seconds": 3.6,
+    "reference_notes": 2,
+    "estimated_notes": 6,
+    "legacy": {
+     "note_precision": 0.3333,
+     "note_recall": 1.0,
+     "note_f1": 0.5,
+     "note_f1_with_offset": 0.0,
+     "note_f1_100ms": 0.5,
+     "onset_precision": 0.3333,
+     "onset_recall": 1.0,
+     "onset_f1": 0.5,
+     "onset_f1_100ms": 0.5,
+     "raw_pitch_accuracy": 0.725,
+     "raw_chroma_accuracy": 0.725,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.7472
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 2
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 4
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 66.6667
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 3.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.8893
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.175
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -20.3
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -20.3
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 21.18
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": -973.3
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": -973.3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 978.82
+     }
+    }
+   },
+   {
+    "id": "p15_step_legato",
+    "category": "timing",
+    "subcategory": "transition",
+    "sha256": "1fa632d469ae09f2c2d78603130857602ed72e0c0964ea03f79b391d319d0a1d",
+    "sample_rate": 22050,
+    "duration_seconds": 2.7,
+    "reference_notes": 6,
+    "estimated_notes": 6,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 0.9762,
+     "raw_chroma_accuracy": 0.9762,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.963
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 6
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 0.9762
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0833
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": 5.3704
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": 2.6227
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 19.1387
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 15.2704
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 11.6613
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 34.8387
+     }
+    }
+   },
+   {
+    "id": "p15_step_scale",
+    "category": "timing",
+    "subcategory": "transition",
+    "sha256": "7033798a7999c2dc6fc4e02254011b05356fbc1643dad2415b496c75c924e3bd",
+    "sample_rate": 22050,
+    "duration_seconds": 3.04,
+    "reference_notes": 7,
+    "estimated_notes": 7,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 0.1429,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 1.0,
+     "raw_chroma_accuracy": 1.0,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.8191
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 7
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.5093
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -21.6286
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -21.6
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 21.84
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 56.6143
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 58.3
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 58.44
+     }
+    }
+   },
+   {
+    "id": "p15_step_repeat",
+    "category": "timing",
+    "subcategory": "transition",
+    "sha256": "4e7e2865428fbcbd3edfccb0327a296b92c0bf5df6d425e924ae7da2678a4dcb",
+    "sample_rate": 22050,
+    "duration_seconds": 2.47,
+    "reference_notes": 4,
+    "estimated_notes": 4,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 1.0,
+     "raw_chroma_accuracy": 1.0,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.875
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 4
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.3523
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -24.95
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -24.9613
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 38.6809
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 53.95
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 52.25
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 61.0241
+     }
+    }
+   },
+   {
+    "id": "p15_steady",
+    "category": "expression",
+    "subcategory": "steady",
+    "sha256": "aa87dddd69681d39fef00a14243c95d0abe89e126cadb979ac9d61f662181ddd",
+    "sample_rate": 22050,
+    "duration_seconds": 4.5,
+    "reference_notes": 3,
+    "estimated_notes": 3,
+    "legacy": {
+     "note_precision": 1.0,
+     "note_recall": 1.0,
+     "note_f1": 1.0,
+     "note_f1_with_offset": 1.0,
+     "note_f1_100ms": 1.0,
+     "onset_precision": 1.0,
+     "onset_recall": 1.0,
+     "onset_f1": 1.0,
+     "onset_f1_100ms": 1.0,
+     "raw_pitch_accuracy": 1.0,
+     "raw_chroma_accuracy": 1.0,
+     "voicing_recall": 1.0,
+     "overall_accuracy": 0.9489
+    },
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 3
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "pitch_accuracy_25c": {
+      "status": "ok",
+      "value": 1.0
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.2556
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "ok",
+      "value": -16.8591
+     },
+     "onset_error_median_ms": {
+      "status": "ok",
+      "value": -16.2
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 20.36
+     },
+     "offset_error_mean_ms": {
+      "status": "ok",
+      "value": 56.3742
+     },
+     "offset_error_median_ms": {
+      "status": "ok",
+      "value": 60.9
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "ok",
+      "value": 63.4781
+     }
+    }
+   },
+   {
+    "id": "p15_silence",
+    "category": "negative",
+    "subcategory": "silence",
+    "sha256": "9954b1ec94cd58bd7debcf5e3a34585c545100427917cee822de476787090e3c",
+    "sample_rate": 22050,
+    "duration_seconds": 4.0,
+    "reference_notes": 0,
+    "estimated_notes": 0,
+    "legacy": null,
+    "extended": {
+     "pitch_pairs": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_reference_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "unmatched_estimated_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "pitch_pairs_without_float": {
+      "status": "ok",
+      "value": 0
+     },
+     "octave_error_rate": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "false_notes": {
+      "status": "ok",
+      "value": 0
+     },
+     "false_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "unmatched_notes_per_minute": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "notes_per_reference": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "slide_precision": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_recall": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "slide_f1": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output slides"
+     },
+     "pitch_error_median_abs_cents": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "pitch_error_mean_signed_cents": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "pitch_accuracy_25c": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "voicing_false_alarm": {
+      "status": "ok",
+      "value": 0.0
+     },
+     "dynamics_spearman": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "timing_drift_ms_per_minute": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "vibrato_rate_error_hz": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "vibrato_depth_rel_error": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output vibrato"
+     },
+     "contour_error_median_abs_cents": {
+      "status": "not_supported",
+      "value": null,
+      "reason": "transcriber does not output contour"
+     },
+     "onset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "onset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "onset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_mean_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_median_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     },
+     "offset_error_p90_abs_ms": {
+      "status": "undefined",
+      "value": null,
+      "reason": "no applicable data"
+     }
+    }
+   }
+  ]
+ },
+ "real": {
+  "kind": "real",
+  "dataset": "hum2music-real-p15",
+  "status": "pending",
+  "recordings": 0,
+  "reason": "No labelled recordings have been supplied.",
+  "scope": "Labelled real recordings. Scores apply to this set of performers and conditions."
+ }
+}

@@ -25,6 +25,7 @@ REQUIRES = {
     "pitch_pairs_without_float": "midi_float", "pitch_accuracy_25c": "midi_float",
     "dynamics_spearman": "velocity",
     "slide_precision": "slides", "slide_recall": "slides", "slide_f1": "slides",
+    "vibrato_precision": "vibrato", "vibrato_recall": "vibrato", "vibrato_f1": "vibrato",
     "vibrato_rate_error_hz": "vibrato", "vibrato_depth_rel_error": "vibrato",
     "contour_error_median_abs_cents": "contour",
 }
@@ -124,6 +125,18 @@ def frame_scores(times, ref_c, est_c):
     return rpa, vfa
 
 
+def _vibrato_counts(ref, est, matched):
+    """True positives need a matched note pair where both sides carry vibrato. Misses and extras count."""
+    matched_ref = {i for i, _ in matched}
+    matched_est = {j for _, j in matched}
+    tp = sum(1 for i, j in matched if ref[i].vibrato and est[j].vibrato)
+    fn = sum(1 for i, j in matched if ref[i].vibrato and not est[j].vibrato)
+    fp = sum(1 for i, j in matched if est[j].vibrato and not ref[i].vibrato)
+    fn += sum(1 for i, note in enumerate(ref) if note.vibrato and i not in matched_ref)
+    fp += sum(1 for j, note in enumerate(est) if note.vibrato and j not in matched_est)
+    return tp, tp + fp, tp + fn
+
+
 def ref_glides(ref):
     """{note index: set of (position, direction)}. A between-note glide counts once, on the earlier note."""
     out = {}
@@ -194,6 +207,7 @@ def raw_stats(ref, estimate: Estimate, duration, curves=None) -> dict:
     vib = [(ref[i].vibrato, est[j].vibrato) for i, j in matched if ref[i].vibrato and est[j].vibrato]
     s["vib_rate"] = float(np.mean([abs(b.rate_hz - a.rate_hz) for a, b in vib])) if vib else None
     s["vib_depth"] = float(np.mean([abs(b.depth_cents - a.depth_cents) / a.depth_cents for a, b in vib])) if vib else None
+    s["vibrato"] = _vibrato_counts(ref, est, matched)
 
     cerr = []
     for i, j in matched:
@@ -218,6 +232,7 @@ def _pooled(stats):
     pairs, n_ref = tot("pitch_pairs"), tot("n_ref")
     n_est_pos = sum(s["n_est"] for s in stats if s["n_ref"])
     p, r, f = _prf(*(sum(s["slides"][k] for s in stats) for k in range(3)))
+    vp, vr, vf = _prf(*(sum(s["vibrato"][k] for s in stats) for k in range(3)))
     return {
         "pitch_pairs": ok(pairs), "unmatched_reference_notes": ok(tot("unmatched_reference_notes")),
         "unmatched_estimated_notes": ok(tot("unmatched_estimated_notes")),
@@ -227,6 +242,7 @@ def _pooled(stats):
         "unmatched_notes_per_minute": ok(tot("unmatched_notes") / minutes),
         "notes_per_reference": val(n_est_pos / n_ref if n_ref else None),
         "slide_precision": val(p), "slide_recall": val(r), "slide_f1": val(f),
+        "vibrato_precision": val(vp), "vibrato_recall": val(vr), "vibrato_f1": val(vf),
     }
 
 

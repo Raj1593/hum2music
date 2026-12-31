@@ -33,6 +33,9 @@ class ExtractedNote:
     midi_float: float = 0.0
     cents_offset: float = 0.0
     uncertain: bool = False
+    slides: tuple = ()
+    vibrato: object | None = None
+    pitch_curve: tuple | None = None
 
 
 @dataclass(frozen=True)
@@ -133,6 +136,9 @@ def _to_extracted(note: SegmentedNote) -> ExtractedNote:
         midi_float=note.midi_float,
         cents_offset=note.cents_offset,
         uncertain=note.uncertain,
+        slides=note.slides,
+        vibrato=note.vibrato,
+        pitch_curve=note.pitch_curve,
     )
 
 

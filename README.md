@@ -141,6 +141,8 @@ npm run build
 - [Phase 3 notes](docs/PHASE3.md)
 - [Phase 3.3 melody accuracy](docs/PHASE3_3.md)
 - [P1.4.1 quiet-note detection](docs/P1.4.1.md)
+- [P1.5 expressive pitch detection](docs/P1.5.md)
+- [P1.5 expressive benchmark](benchmark/P15.md)
 - [Phase 4.1 sampled piano engine](docs/PHASE4_1.md)
 - [Backup and migrations](docs/BACKUP_AND_MIGRATIONS.md)
 - [Benchmark framework](benchmark/README.md)

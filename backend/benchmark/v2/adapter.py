@@ -7,7 +7,7 @@ import numpy as np
 
 from benchmark.v2.schema import Vibrato
 
-# Optional attributes a future transcriber note may carry. The current ExtractedNote has none of them.
+# Optional attributes a transcriber note may carry. ExtractedNote now provides slides, vibrato and pitch_curve.
 OPTIONAL_FIELDS = {"slides": "slides", "vibrato": "vibrato", "contour": "pitch_curve"}
 
 

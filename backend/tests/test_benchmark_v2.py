@@ -224,7 +224,7 @@ def test_adapter_validates_midi_float():
     default = ExtractedNote(60, "C4", 1.0, 1.0, 90, 0.9)
     bad = ExtractedNote(60, "C4", 2.0, 1.0, 90, 0.9, 60.2, -20.0)
     est = adapter.adapt(SimpleNamespace(notes=[good, default, bad]), ExtractedNote)
-    assert est.supports == NOW
+    assert est.supports == ALL
     assert [n.midi_float for n in est.notes] == [60.2, None, None]
     assert adapter.valid_midi_float(60, None, 0) is None and adapter.valid_midi_float(60, float("nan"), 0) is None
     m = M.clip_metrics(M.raw_stats([R(60, 0, 1), R(60, 1, 2)], est, 4.0))
@@ -290,6 +290,10 @@ def test_expression_metrics_with_supported_output():
     m = score(ref, est, 5.0, ALL)
     assert v(m, "slide_precision") == v(m, "slide_recall") == v(m, "slide_f1") == 0.5
     assert v(m, "vibrato_rate_error_hz") == 0.5 and v(m, "vibrato_depth_rel_error") == pytest.approx(0.2)
+    assert v(m, "vibrato_precision") == v(m, "vibrato_recall") == v(m, "vibrato_f1") == 1.0
+    missed = score([R(65, 3, 4, vibrato=Vibrato(5, 50)), R(67, 5, 6)],
+                   [N(65, 3, 4), N(67, 5, 6, vibrato=Vibrato(5, 40))], 7.0, ALL)
+    assert v(missed, "vibrato_precision") == 0.0 and v(missed, "vibrato_recall") == 0.0 and v(missed, "vibrato_f1") == 0.0
     m = score([R(60, 0, 1)], [N(60, 0, 1, contour=(0.01, np.full(100, 60.1)))], 2.0, ALL)
     assert v(m, "contour_error_median_abs_cents") == pytest.approx(10)
 

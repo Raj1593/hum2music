@@ -28,6 +28,9 @@ class SegmentedNote:
     midi_float: float
     cents_offset: float
     uncertain: bool
+    slides: tuple = ()
+    vibrato: object | None = None
+    pitch_curve: tuple | None = None
 
 
 def segment_notes(track: PitchTrack) -> list[SegmentedNote]:
@@ -42,7 +45,9 @@ def segment_notes(track: PitchTrack) -> list[SegmentedNote]:
         for note in notes
         if note.duration >= MIN_NOTE_SECONDS and note.confidence >= 0.28
     ]
-    return filtered
+    from app.audio.expression import apply_expression
+
+    return apply_expression(filtered, track)
 
 
 def _identity_contour(track: PitchTrack) -> np.ndarray:
